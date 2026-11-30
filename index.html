@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuaderno Aéreo</title>
+<meta name="description" content="Referencia de figuras de telas, cuerda lisa y trapecio para consultar durante el entrenamiento.">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno Aéreo">
+<style>
+:root{
+  --bg:#0f1115; --surface:#171a21; --surface-2:#1f232c; --line:#2b303b;
+  --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705;
+  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5;
+  --radius:14px;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
+         --text:#151821; --muted:#5c6575; --accent:#a67c00;
+         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+header{
+  position:sticky; top:0; z-index:20; background:var(--bg);
+  padding:calc(12px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--line);
+}
+h1{font-size:19px;margin:0 0 10px;letter-spacing:.2px}
+h1 span{color:var(--muted);font-weight:400;font-size:14px}
+.search{
+  width:100%; padding:13px 14px; font-size:16px; color:var(--text);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  -webkit-appearance:none;
+}
+.search::placeholder{color:var(--muted)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; padding:9px 14px; min-height:40px; font-size:14px; font-weight:500;
+  background:var(--surface); color:var(--muted);
+  border:1px solid var(--line); border-radius:999px; cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip.fav[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
+main{padding:14px 16px 40px}
+.count{color:var(--muted);font-size:13px;margin:0 0 12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  padding:14px; min-height:64px; color:var(--text);
+  background:var(--surface); border:1px solid var(--line);
+  border-left:4px solid var(--ap); border-radius:var(--radius); cursor:pointer;
+  font:inherit;
+}
+.card:active{background:var(--surface-2)}
+.card-main{flex:1;min-width:0}
+.card-name{font-weight:600;font-size:16px}
+.card-meta{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.level{color:var(--ap);font-size:12px;letter-spacing:2px;flex:0 0 auto}
+.star{
+  flex:0 0 auto; width:44px; height:44px; display:grid; place-items:center;
+  background:none;border:none;cursor:pointer;font-size:20px;color:var(--line);
+}
+.star[aria-pressed="true"]{color:var(--accent)}
+.empty{color:var(--muted);text-align:center;padding:48px 16px}
+dialog{
+  width:100%; max-width:640px; max-height:92vh; margin:auto auto 0; padding:0;
+  background:var(--surface); color:var(--text);
+  border:none; border-radius:18px 18px 0 0; overflow:auto;
+}
+@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.sheet{padding:20px 20px calc(28px + env(safe-area-inset-bottom))}
+.sheet-top{position:sticky;top:0;background:var(--surface);padding-top:4px;margin:-4px -20px 0;padding-inline:20px}
+.grabber{width:38px;height:4px;background:var(--line);border-radius:2px;margin:6px auto 12px}
+.sheet h2{margin:0;font-size:22px;line-height:1.25}
+.sheet h2:focus{outline:none}
+.sheet .alias{color:var(--muted);font-size:14px;margin-top:2px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.tag{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.tag.ap{color:var(--ap);border-color:var(--ap)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:22px 0 8px}
+ol,.sheet ul{margin:0;padding-left:20px;display:block}
+ol li,.sheet ul li{margin-bottom:8px}
+.sheet ul{list-style:disc}
+.safety{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:22px;font-size:14px}
+.safety strong{color:var(--accent);display:block;margin-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.sheet-actions{display:flex;gap:10px;margin-top:26px}
+.btn{
+  flex:1; padding:14px; min-height:48px; font:inherit; font-weight:600; cursor:pointer;
+  background:var(--surface-2); color:var(--text); border:1px solid var(--line); border-radius:var(--radius);
+}
+.btn.primary[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cuaderno Aéreo <span>· telas, cuerda, trapecio</span></h1>
+  <input id="q" class="search" type="search" placeholder="Buscar figura…" autocomplete="off" enterkeyhint="search" aria-label="Buscar figura">
+  <div class="filters" id="filters" role="group" aria-label="Filtros"></div>
+</header>
+<main>
+  <p class="count" id="count"></p>
+  <ul id="list"></ul>
+</main>
+<footer>
+  Guía de repaso, no un sustituto de tu profe.<br>Las caídas, siempre con colchoneta y supervisión.
+</footer>
+<dialog id="sheet"><div class="sheet" id="sheet-body"></div></dialog>
+<script src="tricks.js"></script>
+<script>
+const NIVELES = {1:'Básico',2:'Intermedio',3:'Avanzado'};
+const FAV_KEY = 'cuaderno-aereo:favs';
+
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch (e) {}
+const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} };
+
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const state = { q: '', aparato: null, nivel: null, soloFavs: false };
+
+const els = {
+  q: document.getElementById('q'),
+  filters: document.getElementById('filters'),
+  list: document.getElementById('list'),
+  count: document.getElementById('count'),
+  sheet: document.getElementById('sheet'),
+  sheetBody: document.getElementById('sheet-body')
+};
+
+function buildFilters() {
+  const mk = (label, pressed, onClick, cls) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (cls ? ' ' + cls : '');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  els.filters.replaceChildren();
+  els.filters.append(mk('★ Entrenando', state.soloFavs, () => {
+    state.soloFavs = !state.soloFavs; buildFilters(); render();
+  }, 'fav'));
+  for (const [key, ap] of Object.entries(APARATOS)) {
+    els.filters.append(mk(ap.nombre, state.aparato === key, () => {
+      state.aparato = state.aparato === key ? null : key; buildFilters(); render();
+    }));
+  }
+  for (const n of [1, 2, 3]) {
+    els.filters.append(mk(NIVELES[n], state.nivel === n, () => {
+      state.nivel = state.nivel === n ? null : n; buildFilters(); render();
+    }));
+  }
+}
+
+function matches(t) {
+  if (state.aparato && t.aparato !== state.aparato) return false;
+  if (state.nivel && t.nivel !== state.nivel) return false;
+  if (state.soloFavs && !favs.has(t.id)) return false;
+  if (!state.q) return true;
+  const hay = norm([t.nombre, t.alias, APARATOS[t.aparato].nombre, ...t.pasos].join(' '));
+  return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+
+function card(t) {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'card';
+  btn.type = 'button';
+  btn.style.setProperty('--ap', `var(--${t.aparato})`);
+  btn.addEventListener('click', () => openSheet(t));
+
+  const main = document.createElement('div');
+  main.className = 'card-main';
+  const name = document.createElement('div');
+  name.className = 'card-name';
+  name.textContent = t.nombre;
+  const meta = document.createElement('div');
+  meta.className = 'card-meta';
+  meta.textContent = `${APARATOS[t.aparato].nombre} · ${t.alias}`;
+  main.append(name, meta);
+
+  const lvl = document.createElement('span');
+  lvl.className = 'level';
+  lvl.textContent = '●'.repeat(t.nivel) + '○'.repeat(3 - t.nivel);
+  lvl.setAttribute('aria-label', NIVELES[t.nivel]);
+
+  btn.append(main, lvl);
+
+  const star = document.createElement('button');
+  star.className = 'star';
+  star.type = 'button';
+  star.textContent = '★';
+  star.setAttribute('aria-pressed', String(favs.has(t.id)));
+  star.setAttribute('aria-label', `Marcar ${t.nombre} como en entrenamiento`);
+  star.addEventListener('click', e => { e.stopPropagation(); toggleFav(t.id); });
+
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:4px';
+  row.append(btn, star);
+  li.append(row);
+  return li;
+}
+
+function toggleFav(id) {
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  saveFavs();
+  render();
+  if (els.sheet.open && els.sheet.dataset.id === id) {
+    const b = els.sheetBody.querySelector('.primary');
+    if (b) { b.setAttribute('aria-pressed', String(favs.has(id))); b.textContent = favs.has(id) ? '★ Entrenando' : '☆ Marcar'; }
+  }
+}
+
+function render() {
+  const found = TRUCOS.filter(matches);
+  els.list.replaceChildren(...found.map(card));
+  els.count.textContent = found.length
+    ? `${found.length} ${found.length === 1 ? 'figura' : 'figuras'}`
+    : '';
+  if (!found.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = state.soloFavs && !favs.size
+      ? 'Aún no has marcado ninguna figura. Toca la ★ de las que estés trabajando.'
+      : 'Nada por aquí. Prueba con otra búsqueda.';
+    els.list.replaceChildren(p);
+  }
+}
+
+function section(title, items, ordered) {
+  const h = document.createElement('h3');
+  h.textContent = title;
+  const l = document.createElement(ordered ? 'ol' : 'ul');
+  for (const it of items) {
+    const li = document.createElement('li');
+    li.textContent = it;
+    l.append(li);
+  }
+  return [h, l];
+}
+
+function openSheet(t) {
+  els.sheet.dataset.id = t.id;
+  const b = els.sheetBody;
+  b.replaceChildren();
+  b.style.setProperty('--ap', `var(--${t.aparato})`);
+
+  const top = document.createElement('div');
+  top.className = 'sheet-top';
+  const grab = document.createElement('div');
+  grab.className = 'grabber';
+  const h2 = document.createElement('h2');
+  h2.textContent = t.nombre;
+  const alias = document.createElement('div');
+  alias.className = 'alias';
+  alias.textContent = t.alias;
+  top.append(grab, h2, alias);
+
+  const tags = document.createElement('div');
+  tags.className = 'tags';
+  const t1 = document.createElement('span');
+  t1.className = 'tag ap';
+  t1.textContent = APARATOS[t.aparato].nombre;
+  const t2 = document.createElement('span');
+  t2.className = 'tag';
+  t2.textContent = NIVELES[t.nivel];
+  tags.append(t1, t2);
+
+  b.append(top, tags);
+  b.append(...section('Cómo se ejecuta', t.pasos, true));
+  b.append(...section('Antes de intentarlo', t.requisitos, false));
+  if (t.errores) b.append(...section('Errores comunes', t.errores, false));
+
+  if (t.seguridad) {
+    const s = document.createElement('div');
+    s.className = 'safety';
+    const strong = document.createElement('strong');
+    strong.textContent = 'Seguridad';
+    s.append(strong, document.createTextNode(t.seguridad));
+    b.append(s);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'sheet-actions';
+  const fav = document.createElement('button');
+  fav.className = 'btn primary';
+  fav.type = 'button';
+  fav.setAttribute('aria-pressed', String(favs.has(t.id)));
+  fav.textContent = favs.has(t.id) ? '★ Entrenando' : '☆ Marcar';
+  fav.addEventListener('click', () => toggleFav(t.id));
+  const close = document.createElement('button');
+  close.className = 'btn';
+  close.type = 'button';
+  close.textContent = 'Cerrar';
+  close.addEventListener('click', () => els.sheet.close());
+  actions.append(fav, close);
+  b.append(actions);
+
+  els.sheet.showModal();
+  els.sheet.scrollTop = 0;
+  h2.tabIndex = -1;
+  h2.focus({ preventScroll: true });
+}
+
+els.sheet.addEventListener('click', e => {
+  if (e.target === els.sheet) els.sheet.close();
+});
+els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
+
+buildFilters();
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
