@@ -3,8 +3,9 @@
 Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps) pensada para
 consultar desde el móvil durante el entrenamiento.
 
-- 41 figuras con pasos, prerrequisitos, errores comunes y notas de seguridad.
-- Búsqueda que ignora tildes, filtros por aparato y nivel.
+- 53 figuras (18 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
+- Generador de combos que solo encadena figuras compatibles.
 - Marca las figuras que estás trabajando (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
@@ -18,7 +19,8 @@ Sitio estático sin dependencias ni build: se despliega tal cual.
 
 Las figuras están en `tricks.js`. Añadir una es meter un objeto más en `TRUCOS`
 con `id`, `nombre`, `alias`, `aparato`, `nivel` (1-3), `pasos`, `requisitos`,
-y opcionalmente `errores` y `seguridad`.
+y opcionalmente `errores`, `seguridad` y `dinamico: true` (caídas, giros,
+batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
 
 ### Combos
 
@@ -27,6 +29,8 @@ El generador de combos encadena figuras según de dónde se entra a cada una:
 - `desde`: lista de `id` de las figuras desde las que se llega a esta
   (p. ej. la sirena va `desde:['tel-llave-cadera']`). Sin `desde`, la figura
   es de inicio y un combo puede empezar por ella.
+- `inicio: true`: la figura puede empezar un combo aunque tenga `desde`
+  (p. ej. la subida al trapecio, que se hace desde el suelo o desde los batidos).
 - `final: true`: la figura solo puede cerrar un combo: las caídas que sueltan
   la envoltura y las figuras que no te devuelven a la posición de entrada
   (como la dislocación en straps).

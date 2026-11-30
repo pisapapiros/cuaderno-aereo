@@ -121,6 +121,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
 .vuelta{color:var(--muted);font-size:13px;padding:0 4px 0 18px}
 .combo-note{color:var(--muted);font-size:13px;margin:14px 0 0}
 .combo-empty{color:var(--muted);text-align:center;padding:32px 16px 8px}
+.dyn{
+  display:inline-block; padding:1px 7px; vertical-align:2px;
+  font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+  color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-radius:999px;
+}
 </style>
 </head>
 <body>
@@ -144,6 +149,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
     <div class="ctl"><span class="ctl-label" id="lbl-aparato">Aparato</span><div class="chips" id="c-aparato" role="group" aria-labelledby="lbl-aparato"></div></div>
     <div class="ctl"><span class="ctl-label" id="lbl-nivel">Nivel máximo</span><div class="chips" id="c-nivel" role="group" aria-labelledby="lbl-nivel"></div></div>
     <div class="ctl"><span class="ctl-label" id="lbl-largo">Figuras</span><div class="chips" id="c-largo" role="group" aria-labelledby="lbl-largo"></div></div>
+    <div class="ctl"><span class="ctl-label" id="lbl-tipo">Tipo</span><div class="chips" id="c-tipo" role="group" aria-labelledby="lbl-tipo"></div></div>
     <button class="btn cta" type="button" id="c-generar">Generar combo</button>
     <div id="c-result" aria-live="polite"></div>
   </section>
@@ -162,7 +168,7 @@ try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} };
 
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const state = { q: '', aparato: null, nivel: null, soloFavs: false };
+const state = { q: '', aparato: null, nivel: null, soloFavs: false, soloDinamicos: false };
 
 const els = {
   q: document.getElementById('q'),
@@ -187,6 +193,9 @@ function buildFilters() {
   els.filters.append(mk('★ Entrenando', state.soloFavs, () => {
     state.soloFavs = !state.soloFavs; buildFilters(); render();
   }, 'fav'));
+  els.filters.append(mk('Dinámicos', state.soloDinamicos, () => {
+    state.soloDinamicos = !state.soloDinamicos; buildFilters(); render();
+  }));
   for (const [key, ap] of Object.entries(APARATOS)) {
     els.filters.append(mk(ap.nombre, state.aparato === key, () => {
       state.aparato = state.aparato === key ? null : key; buildFilters(); render();
@@ -203,8 +212,9 @@ function matches(t) {
   if (state.aparato && t.aparato !== state.aparato) return false;
   if (state.nivel && t.nivel !== state.nivel) return false;
   if (state.soloFavs && !favs.has(t.id)) return false;
+  if (state.soloDinamicos && !t.dinamico) return false;
   if (!state.q) return true;
-  const hay = norm([t.nombre, t.alias, APARATOS[t.aparato].nombre, ...t.pasos].join(' '));
+  const hay = norm([t.nombre, t.alias, APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
   return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
 
@@ -221,6 +231,12 @@ function card(t) {
   const name = document.createElement('div');
   name.className = 'card-name';
   name.textContent = t.nombre;
+  if (t.dinamico) {
+    const dyn = document.createElement('span');
+    dyn.className = 'dyn';
+    dyn.textContent = 'Dinámico';
+    name.append(' ', dyn);
+  }
   const meta = document.createElement('div');
   meta.className = 'card-meta';
   meta.textContent = `${APARATOS[t.aparato].nombre} · ${t.alias}`;
@@ -314,6 +330,12 @@ function openSheet(t) {
   t2.className = 'tag';
   t2.textContent = NIVELES[t.nivel];
   tags.append(t1, t2);
+  if (t.dinamico) {
+    const t3 = document.createElement('span');
+    t3.className = 'tag';
+    t3.textContent = 'Dinámico';
+    tags.append(t3);
+  }
 
   b.append(top, tags);
   b.append(...section('Cómo se ejecuta', t.pasos, true));
@@ -357,11 +379,13 @@ const porId = Object.fromEntries(TRUCOS.map(t => [t.id, t]));
 const salidas = {};
 for (const t of TRUCOS) for (const d of t.desde || []) (salidas[d] ||= []).push(t);
 
-const combo = { aparato: 'telas', nivelMax: 2, largo: 4, ultimo: null };
+const TIPOS = { mezcla: 'Mezcla', estaticos: 'Solo estáticos', dinamico: 'Con dinámico' };
+const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', ultimo: null };
 const cEls = {
   aparato: document.getElementById('c-aparato'),
   nivel: document.getElementById('c-nivel'),
   largo: document.getElementById('c-largo'),
+  tipo: document.getElementById('c-tipo'),
   result: document.getElementById('c-result')
 };
 const azar = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -369,9 +393,9 @@ const azar = arr => arr[Math.floor(Math.random() * arr.length)];
 // Un intento: empieza en una figura de inicio y va encadenando figuras que salen
 // de la posición actual. Si no hay salida, deshace hasta la posición anterior
 // ("vuelve a …") y sigue desde ahí. Las caídas solo pueden ir al final.
-function intentoCombo({ aparato, nivelMax, largo }) {
-  const vale = t => t.aparato === aparato && t.nivel <= nivelMax;
-  const inicios = TRUCOS.filter(t => vale(t) && !(t.desde && t.desde.length));
+function intentoCombo({ aparato, nivelMax, largo, tipo }) {
+  const vale = t => t.aparato === aparato && t.nivel <= nivelMax && !(tipo === 'estaticos' && t.dinamico);
+  const inicios = TRUCOS.filter(t => vale(t) && (t.inicio || !(t.desde && t.desde.length)));
   if (!inicios.length) return [];
   const primero = azar(inicios);
   const pasos = [{ tipo: 'figura', t: primero }];
@@ -405,13 +429,18 @@ function intentoCombo({ aparato, nivelMax, largo }) {
 const figurasDe = pasos => pasos.filter(p => p.tipo === 'figura').length;
 const firma = pasos => pasos.map(p => p.tipo[0] + p.t.id).join('|');
 
+const conDinamico = pasos => pasos.some(p => p.tipo === 'figura' && p.t.dinamico);
+// Con "Con dinámico", un combo que incluye alguno gana siempre a uno que no.
+const puntos = pasos => figurasDe(pasos) + (combo.tipo === 'dinamico' && conDinamico(pasos) ? 100 : 0);
+
 function generarCombo() {
   let mejor = [];
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 120; i++) {
     const p = intentoCombo(combo);
     const distinto = !combo.ultimo || firma(p) !== combo.ultimo;
-    if (figurasDe(p) > figurasDe(mejor) || (figurasDe(p) === figurasDe(mejor) && distinto && Math.random() < .5)) mejor = p;
-    if (figurasDe(mejor) >= combo.largo && distinto) break;
+    if (puntos(p) > puntos(mejor) || (puntos(p) === puntos(mejor) && distinto && Math.random() < .5)) mejor = p;
+    const completo = figurasDe(mejor) >= combo.largo && (combo.tipo !== 'dinamico' || conDinamico(mejor));
+    if (completo && distinto) break;
   }
   combo.ultimo = firma(mejor);
   return mejor;
@@ -435,6 +464,8 @@ function buildComboControls() {
     chip(NIVELES[n], combo.nivelMax === n, cambia('nivelMax', n))));
   cEls.largo.replaceChildren(...[3, 4, 5].map(n =>
     chip(String(n), combo.largo === n, cambia('largo', n))));
+  cEls.tipo.replaceChildren(...Object.entries(TIPOS).map(([k, label]) =>
+    chip(label, combo.tipo === k, cambia('tipo', k))));
 }
 
 function mostrarCombo() {
@@ -461,12 +492,19 @@ function mostrarCombo() {
   }
   out.push(ol);
 
-  const hechas = figurasDe(pasos);
-  if (hechas < combo.largo) {
+  const filtro = `Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`;
+  const nota = texto => {
     const note = document.createElement('p');
     note.className = 'combo-note';
-    note.textContent = `Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()} solo se pueden encadenar ${hechas} figuras. Sube el nivel máximo para combos más largos.`;
+    note.textContent = texto;
     out.push(note);
+  };
+  if (combo.tipo === 'dinamico' && !conDinamico(pasos)) {
+    nota(`${filtro} no hay ningún dinámico que se pueda encadenar. Sube el nivel máximo o elige «Mezcla».`);
+  }
+  const hechas = figurasDe(pasos);
+  if (hechas < combo.largo) {
+    nota(`${filtro}${combo.tipo === 'estaticos' ? ' y solo estáticos' : ''} solo se pueden encadenar ${hechas} figuras. Sube el nivel máximo para combos más largos.`);
   }
 
   const riesgo = pasos.filter(p => p.tipo === 'figura' && (p.t.seguridad || p.t.nivel === 3)).map(p => p.t);
