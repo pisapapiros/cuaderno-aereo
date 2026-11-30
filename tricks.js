@@ -159,6 +159,30 @@ const TRUCOS = [
     errores:['Envoltura incompleta.','Cuerpo blando al frenar.'],
     seguridad:'Colchoneta y supervisión siempre. La cuerda quema: ropa larga y nunca piel descubierta en la zona de la envoltura.' },
 
+  { id:'cue-lazo-muneca', nombre:'Lazo de muñeca', alias:'Hand loop', aparato:'cuerda', nivel:2,
+    pasos:['Haz el lazo en la cuerda a la altura que te marque tu profe y comprueba que no se corre.','Mete la mano hasta que el lazo quede ajustado en la muñeca y agarra la cuerda por encima.','Cuelga con el hombro activo, lejos de la oreja.','Usa la otra mano en la cuerda para estabilizarte hasta que la colgada sea sólida.'],
+    requisitos:['Colgada a un brazo en barra.','Hombros activos en colgadas largas.'],
+    errores:['Lazo flojo que se escurre hacia la mano.','Hombro pasivo, colgando de la articulación.'],
+    seguridad:'Toda la carga va a una muñeca y un hombro: revisa el lazo antes de cada subida y empieza con tiempos cortos.' },
+
+  { id:'cue-piruetas', nombre:'Piruetas', alias:'Pirouettes / spins', aparato:'cuerda', nivel:2, desde:['cue-lazo-muneca'], dinamico:true,
+    pasos:['Desde el lazo de muñeca, pega el cuerpo a la cuerda en línea con el brazo.','Inicia el giro con un impulso de cadera, o deja que alguien gire la cuerda desde abajo.','Cierra el cuerpo (brazo libre y piernas pegados) para girar más rápido y ábrelo para frenar.','Frena del todo antes de cambiar de figura o bajar.'],
+    requisitos:['Lazo de muñeca sólido.','Giro en llave de pie cómodo.'],
+    errores:['Separarse del eje y convertir el giro en un balanceo.','Dejar que el hombro ceda con la fuerza del giro.'],
+    seguridad:'Marea y carga mucho el hombro: pocas vueltas al principio y para en cuanto te marees.' },
+
+  { id:'cue-fuetes', nombre:'Fuetes', alias:'Fouettés', aparato:'cuerda', nivel:3, desde:['cue-lazo-muneca'], dinamico:true,
+    pasos:['Desde el lazo de muñeca, genera un balanceo circular alrededor de la cuerda.','En cada vuelta, lanza las piernas hacia fuera y recógelas para dar el latigazo.','Mantén el hombro del lazo activo y el cuerpo largo en todas las vueltas.','Reduce el impulso poco a poco hasta quedarte quieta antes de soltar.'],
+    requisitos:['Piruetas controladas.','Mucha fuerza de hombro y de agarre.','Supervisión de tu profe.'],
+    errores:['Hombro que cede en el latigazo.','Parar o soltar de golpe.'],
+    seguridad:'Fuerza centrífuga alta sobre la muñeca y el hombro. Solo con tu profe, con el lazo revisado y espacio libre alrededor.' },
+
+  { id:'cue-mortal', nombre:'Mortal en lazo de muñeca', alias:'Somersault', aparato:'cuerda', nivel:3, desde:['cue-lazo-muneca'], final:true, dinamico:true,
+    pasos:['Desde el lazo de muñeca, genera un balanceo controlado con el cuerpo largo.','En el punto que te marque tu profe, agrupa las rodillas al pecho.','Rota alrededor del agarre con el brazo del lazo estirado y el hombro activo.','Abre el cuerpo para recibir y frena el balanceo.'],
+    requisitos:['Fuetes y piruetas controlados.','Mortal en suelo o cama elástica.','Supervisión directa de tu profe.'],
+    errores:['Agrupar tarde y quedarse sin rotación.','Recibir con el hombro pasivo.'],
+    seguridad:'La figura con más riesgo de la cuerda. Nunca sin supervisión directa, colchoneta gruesa y progresiones previas en suelo.' },
+
   { id:'tra-subida', nombre:'Subida a la barra', alias:'Pullover', aparato:'trapecio', nivel:1, desde:['tra-batidos'], inicio:true,
     pasos:['Agarra la barra con las manos a la anchura de los hombros.','Lleva las rodillas al pecho y pasa las piernas por encima de la barra.','Rueda la cadera sobre la barra y siéntate.'],
     requisitos:['Colgada activa.','Compactar colgada.'],
@@ -238,7 +262,7 @@ const TRUCOS = [
     pasos:['Comprueba que los dos lazos están a la misma altura.','Mete cada mano en su lazo hasta que quede ajustado alrededor de la muñeca y agarra la correa por encima.','Cuelga con los brazos estirados y aleja los hombros de las orejas.','Mantén el cuerpo quieto, sin balancearte, de 10 a 20 segundos.'],
     requisitos:['Colgada activa en barra 30 segundos.'],
     errores:['Hombros pasivos, colgando de las articulaciones.','Lazo flojo que se desliza hacia la mano.'],
-    seguridad:'Revisa los lazos antes de cada subida: si uno se escurre de la muñeca, te suelta. Empieza siempre con los pies cerca del suelo.' },
+    seguridad:'Revisa los lazos antes de cada subida: si uno se escurre de la muñeca, te suelta. Empieza siempre con los pies cerca del suelo. Muchas figuras de straps se hacen con el aparato girando: apréndelas primero sin giro y añádelo cuando estén sólidas.' },
 
   { id:'str-un-brazo', nombre:'Colgada a un brazo', alias:'One-arm hang', aparato:'straps', nivel:2, desde:['str-colgada'],
     pasos:['Desde colgada activa, aprieta la escápula del brazo que se queda.','Suelta poco a poco la otra mano, sin dejar caer el hombro.','Frena el giro con el abdomen y la mano libre pegada al cuerpo.','Vuelve a agarrar la segunda correa antes de que el hombro ceda.'],
@@ -255,6 +279,17 @@ const TRUCOS = [
     pasos:['Desde invertida, abre las piernas en straddle.','Mantén la cadera encima de los hombros.','Cierra las piernas para volver a la invertida.'],
     requisitos:['Invertida en straps.'],
     errores:['Dejar caer la cadera al abrir.'] },
+
+  { id:'str-cascanueces', nombre:'Cascanueces', alias:'Nutcracker', aparato:'straps', nivel:2, desde:['str-invertida'],
+    pasos:['Desde invertida, con los brazos estirados y pegados al cuerpo, abre las piernas.','Pasa las piernas de forma que una de las correas quede entre ellas.','Junta las piernas con la correa en medio, sin perder la tensión de los brazos.','Mantén la cadera encima de los hombros y vuelve a la invertida por el mismo camino.'],
+    requisitos:['Invertida en straps controlada.','Straddle invertido.'],
+    errores:['Dejar caer la cadera al pasar las piernas.','Enganchar la correa con el pie al volver a la invertida.'] },
+
+  { id:'str-meathook', nombre:'Meat hook', alias:'Meathook / plancha invertida', aparato:'straps', nivel:3, desde:['str-invertida'],
+    pasos:['Desde invertida, bloquea los brazos pegados al cuerpo con el dorsal activo.','Lleva las piernas juntas y estiradas hacia un lado, fuera del eje de las correas.','Sujeta la línea del cuerpo con oblicuos y glúteo, sin que la cadera caiga.','Vuelve a la invertida por el mismo camino.'],
+    requisitos:['Invertida en straps sin impulso.','Mucha fuerza de dorsal y oblicuos.'],
+    errores:['Separar los brazos del cuerpo y perder el bloqueo.','Dejar caer la cadera y romper la línea.'],
+    seguridad:'Carga mucho el hombro y el costado: entra poco a poco, primero con las piernas agrupadas, y trabaja los dos lados.' },
 
   { id:'str-alemana', nombre:'Colgada alemana', alias:'German hang / Skin the cat', aparato:'straps', nivel:2, desde:['str-invertida'],
     pasos:['Desde invertida, sigue bajando las piernas por detrás con los brazos estirados.','Deja que los hombros vayan a extensión sin perder la activación.','Para en cuanto notes el estiramiento y aguanta un par de segundos.','Vuelve por el mismo camino hasta la invertida.'],
@@ -294,5 +329,17 @@ const TRUCOS = [
     pasos:['Desde colgada alemana, genera un balanceo controlado.','En el balanceo hacia atrás, empuja las correas hacia abajo y sube la cadera.','Gira por los hombros con los brazos estirados hasta la invertida.','Recibe la invertida con los hombros activos.'],
     requisitos:['Colgada alemana sin molestias.','Las progresiones que te marque tu profe.','Supervisión.'],
     errores:['Doblar los codos durante el giro.','Recibir con los hombros pasivos.'],
-    seguridad:'Riesgo alto de lesión de hombro. Solo con tu profe, con progresiones previas y nunca en frío.' }
+    seguridad:'Riesgo alto de lesión de hombro. Solo con tu profe, con progresiones previas y nunca en frío.' },
+
+  { id:'str-piruetas', nombre:'Piruetas en straps', alias:'Spins', aparato:'straps', nivel:2, desde:['str-un-brazo'], dinamico:true,
+    pasos:['Desde colgada a un brazo, alinea el cuerpo bajo el agarre con el hombro activo.','Inicia el giro con un impulso de cadera, o deja que alguien gire el aparato desde abajo.','Cierra el cuerpo (brazo libre y piernas pegados) para girar más rápido y ábrelo para frenar.','Frena del todo y vuelve a agarrar la segunda correa antes de cambiar de figura.'],
+    requisitos:['Colgada a un brazo sólida en ambos lados.','Colgada activa con giro sin marearte.'],
+    errores:['Separarse del eje y convertir el giro en un balanceo.','Dejar que el hombro ceda con la fuerza del giro.'],
+    seguridad:'Marea y carga mucho un solo hombro: pocas vueltas al principio, alterna lados y para en cuanto te marees.' },
+
+  { id:'str-fuetes', nombre:'Fuetes en straps', alias:'Fouettés', aparato:'straps', nivel:3, desde:['str-un-brazo'], dinamico:true,
+    pasos:['Desde colgada a un brazo, genera un balanceo circular alrededor del punto de anclaje.','En cada vuelta, lanza las piernas hacia fuera y recógelas para dar el latigazo.','Mantén el hombro del lazo activo y el cuerpo largo en todas las vueltas.','Reduce el impulso poco a poco y vuelve a agarrar la segunda correa antes de parar.'],
+    requisitos:['Piruetas en straps controladas.','Mucha fuerza de hombro y de agarre.','Supervisión de tu profe.'],
+    errores:['Hombro que cede en el latigazo.','Parar o soltar de golpe.'],
+    seguridad:'Fuerza centrífuga alta sobre la muñeca y el hombro. Solo con tu profe, con los lazos revisados y espacio libre alrededor.' }
 ];

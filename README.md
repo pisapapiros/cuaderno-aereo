@@ -3,7 +3,7 @@
 Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps) pensada para
 consultar desde el móvil durante el entrenamiento.
 
-- 53 figuras (18 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- 61 figuras (23 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles.
 - Marca las figuras que estás trabajando (se guardan en el navegador).
