@@ -20,6 +20,20 @@ Las figuras están en `tricks.js`. Añadir una es meter un objeto más en `TRUCO
 con `id`, `nombre`, `alias`, `aparato`, `nivel` (1-3), `pasos`, `requisitos`,
 y opcionalmente `errores` y `seguridad`.
 
+### Combos
+
+El generador de combos encadena figuras según de dónde se entra a cada una:
+
+- `desde`: lista de `id` de las figuras desde las que se llega a esta
+  (p. ej. la sirena va `desde:['tel-llave-cadera']`). Sin `desde`, la figura
+  es de inicio y un combo puede empezar por ella.
+- `final: true`: la figura solo puede cerrar un combo (las caídas que sueltan
+  la envoltura).
+
+Si una figura no tiene salida, el combo deshace hasta la posición anterior
+("vuelve a …") y sigue desde ahí. Una figura nueva sin `desde` nunca aparecerá
+a mitad de un combo, solo al principio.
+
 ## Aviso
 
 Es una guía de repaso, no un sustituto de tu profe. Las caídas, siempre con

@@ -102,17 +102,49 @@ ol li,.sheet ul li{margin-bottom:8px}
 }
 .btn.primary[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px;line-height:1.6}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.tab{flex:1;min-height:38px;padding:8px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--surface-2);color:var(--text)}
+.ctl{margin-bottom:16px}
+.ctl-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.btn.cta{width:100%;background:var(--accent);color:#111;border-color:var(--accent)}
+.combo{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px;counter-reset:paso}
+.combo .card{counter-increment:paso}
+.combo .card::before{
+  content:counter(paso); flex:0 0 auto; width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center; font-size:13px; font-weight:700;
+  background:var(--surface-2); color:var(--ap);
+}
+.vuelta{color:var(--muted);font-size:13px;padding:0 4px 0 18px}
+.combo-note{color:var(--muted);font-size:13px;margin:14px 0 0}
+.combo-empty{color:var(--muted);text-align:center;padding:32px 16px 8px}
 </style>
 </head>
 <body>
 <header>
   <h1>Cuaderno Aéreo <span>· telas, cuerda, trapecio</span></h1>
-  <input id="q" class="search" type="search" placeholder="Buscar figura…" autocomplete="off" enterkeyhint="search" aria-label="Buscar figura">
-  <div class="filters" id="filters" role="group" aria-label="Filtros"></div>
+  <div class="tabs" role="tablist" aria-label="Sección">
+    <button class="tab" type="button" role="tab" id="tab-figuras" aria-controls="view-figuras" aria-selected="true">Figuras</button>
+    <button class="tab" type="button" role="tab" id="tab-combos" aria-controls="view-combos" aria-selected="false">Combos</button>
+  </div>
+  <div id="figuras-tools">
+    <input id="q" class="search" type="search" placeholder="Buscar figura…" autocomplete="off" enterkeyhint="search" aria-label="Buscar figura">
+    <div class="filters" id="filters" role="group" aria-label="Filtros"></div>
+  </div>
 </header>
 <main>
-  <p class="count" id="count"></p>
-  <ul id="list"></ul>
+  <section id="view-figuras" role="tabpanel" aria-labelledby="tab-figuras">
+    <p class="count" id="count"></p>
+    <ul id="list"></ul>
+  </section>
+  <section id="view-combos" role="tabpanel" aria-labelledby="tab-combos" hidden>
+    <div class="ctl"><span class="ctl-label" id="lbl-aparato">Aparato</span><div class="chips" id="c-aparato" role="group" aria-labelledby="lbl-aparato"></div></div>
+    <div class="ctl"><span class="ctl-label" id="lbl-nivel">Nivel máximo</span><div class="chips" id="c-nivel" role="group" aria-labelledby="lbl-nivel"></div></div>
+    <div class="ctl"><span class="ctl-label" id="lbl-largo">Figuras</span><div class="chips" id="c-largo" role="group" aria-labelledby="lbl-largo"></div></div>
+    <button class="btn cta" type="button" id="c-generar">Generar combo</button>
+    <div id="c-result" aria-live="polite"></div>
+  </section>
 </main>
 <footer>
   Guía de repaso, no un sustituto de tu profe.<br>Las caídas, siempre con colchoneta y supervisión.
@@ -203,6 +235,7 @@ function card(t) {
   star.className = 'star';
   star.type = 'button';
   star.textContent = '★';
+  star.dataset.id = t.id;
   star.setAttribute('aria-pressed', String(favs.has(t.id)));
   star.setAttribute('aria-label', `Marcar ${t.nombre} como en entrenamiento`);
   star.addEventListener('click', e => { e.stopPropagation(); toggleFav(t.id); });
@@ -218,6 +251,7 @@ function toggleFav(id) {
   favs.has(id) ? favs.delete(id) : favs.add(id);
   saveFavs();
   render();
+  for (const s of document.querySelectorAll(`#c-result .star[data-id="${id}"]`)) s.setAttribute('aria-pressed', String(favs.has(id)));
   if (els.sheet.open && els.sheet.dataset.id === id) {
     const b = els.sheetBody.querySelector('.primary');
     if (b) { b.setAttribute('aria-pressed', String(favs.has(id))); b.textContent = favs.has(id) ? '★ Entrenando' : '☆ Marcar'; }
@@ -315,12 +349,170 @@ function openSheet(t) {
   h2.focus({ preventScroll: true });
 }
 
+/* ---------- Combos ---------- */
+
+const porId = Object.fromEntries(TRUCOS.map(t => [t.id, t]));
+const salidas = {};
+for (const t of TRUCOS) for (const d of t.desde || []) (salidas[d] ||= []).push(t);
+
+const combo = { aparato: 'telas', nivelMax: 2, largo: 4, ultimo: null };
+const cEls = {
+  aparato: document.getElementById('c-aparato'),
+  nivel: document.getElementById('c-nivel'),
+  largo: document.getElementById('c-largo'),
+  result: document.getElementById('c-result')
+};
+const azar = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// Un intento: empieza en una figura de inicio y va encadenando figuras que salen
+// de la posición actual. Si no hay salida, deshace hasta la posición anterior
+// ("vuelve a …") y sigue desde ahí. Las caídas solo pueden ir al final.
+function intentoCombo({ aparato, nivelMax, largo }) {
+  const vale = t => t.aparato === aparato && t.nivel <= nivelMax;
+  const inicios = TRUCOS.filter(t => vale(t) && !(t.desde && t.desde.length));
+  if (!inicios.length) return [];
+  const primero = azar(inicios);
+  const pasos = [{ tipo: 'figura', t: primero }];
+  const pila = [primero];
+  const usadas = new Set([primero.id]);
+  let n = 1;
+  while (n < largo && pila.length) {
+    const actual = pila[pila.length - 1];
+    const ultimoHueco = n === largo - 1;
+    const opciones = (salidas[actual.id] || [])
+      .filter(t => vale(t) && !usadas.has(t.id) && (!t.final || ultimoHueco));
+    if (opciones.length) {
+      const sig = azar(opciones);
+      pasos.push({ tipo: 'figura', t: sig });
+      usadas.add(sig.id);
+      pila.push(sig);
+      n++;
+      if (sig.final) break;
+    } else {
+      pila.pop();
+      if (!pila.length) break;
+      const base = pila[pila.length - 1];
+      if (pasos[pasos.length - 1].tipo === 'vuelta') pasos.pop();
+      pasos.push({ tipo: 'vuelta', t: base });
+    }
+  }
+  while (pasos.length && pasos[pasos.length - 1].tipo === 'vuelta') pasos.pop();
+  return pasos;
+}
+
+const figurasDe = pasos => pasos.filter(p => p.tipo === 'figura').length;
+const firma = pasos => pasos.map(p => p.tipo[0] + p.t.id).join('|');
+
+function generarCombo() {
+  let mejor = [];
+  for (let i = 0; i < 60; i++) {
+    const p = intentoCombo(combo);
+    const distinto = !combo.ultimo || firma(p) !== combo.ultimo;
+    if (figurasDe(p) > figurasDe(mejor) || (figurasDe(p) === figurasDe(mejor) && distinto && Math.random() < .5)) mejor = p;
+    if (figurasDe(mejor) >= combo.largo && distinto) break;
+  }
+  combo.ultimo = firma(mejor);
+  return mejor;
+}
+
+function chip(label, pressed, onClick) {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.type = 'button';
+  b.textContent = label;
+  b.setAttribute('aria-pressed', String(pressed));
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function buildComboControls() {
+  const cambia = (k, v) => () => { combo[k] = v; combo.ultimo = null; buildComboControls(); mostrarCombo(); };
+  cEls.aparato.replaceChildren(...Object.entries(APARATOS).map(([k, ap]) =>
+    chip(ap.nombre, combo.aparato === k, cambia('aparato', k))));
+  cEls.nivel.replaceChildren(...[1, 2, 3].map(n =>
+    chip(NIVELES[n], combo.nivelMax === n, cambia('nivelMax', n))));
+  cEls.largo.replaceChildren(...[3, 4, 5].map(n =>
+    chip(String(n), combo.largo === n, cambia('largo', n))));
+}
+
+function mostrarCombo() {
+  const pasos = generarCombo();
+  const out = [];
+  if (!pasos.length) {
+    const p = document.createElement('p');
+    p.className = 'combo-empty';
+    p.textContent = 'No hay figuras con estos filtros.';
+    cEls.result.replaceChildren(p);
+    return;
+  }
+  const ol = document.createElement('ol');
+  ol.className = 'combo';
+  for (const paso of pasos) {
+    if (paso.tipo === 'figura') {
+      ol.append(card(paso.t));
+    } else {
+      const li = document.createElement('li');
+      li.className = 'vuelta';
+      li.textContent = `↩ vuelve a ${paso.t.nombre.toLowerCase()}`;
+      ol.append(li);
+    }
+  }
+  out.push(ol);
+
+  const hechas = figurasDe(pasos);
+  if (hechas < combo.largo) {
+    const note = document.createElement('p');
+    note.className = 'combo-note';
+    note.textContent = `Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()} solo se pueden encadenar ${hechas} figuras. Sube el nivel máximo para combos más largos.`;
+    out.push(note);
+  }
+
+  const riesgo = pasos.filter(p => p.tipo === 'figura' && (p.t.seguridad || p.t.nivel === 3)).map(p => p.t);
+  const s = document.createElement('div');
+  s.className = 'safety';
+  const strong = document.createElement('strong');
+  strong.textContent = 'Seguridad';
+  s.append(strong);
+  if (riesgo.length) {
+    for (const t of riesgo) {
+      const line = document.createElement('div');
+      line.style.marginBottom = '6px';
+      const b = document.createElement('b');
+      b.textContent = t.nombre + ': ';
+      line.append(b, document.createTextNode(t.seguridad || 'Figura avanzada: trabájala con supervisión.'));
+      s.append(line);
+    }
+  }
+  s.append(document.createTextNode('Encadena cada transición a baja altura antes de subir, y prueba el combo con tu profe.'));
+  out.push(s);
+
+  cEls.result.replaceChildren(...out);
+}
+
+document.getElementById('c-generar').addEventListener('click', mostrarCombo);
+
+/* ---------- Pestañas ---------- */
+
+function setVista(v) {
+  const combos = v === 'combos';
+  document.getElementById('tab-figuras').setAttribute('aria-selected', String(!combos));
+  document.getElementById('tab-combos').setAttribute('aria-selected', String(combos));
+  document.getElementById('view-figuras').hidden = combos;
+  document.getElementById('view-combos').hidden = !combos;
+  document.getElementById('figuras-tools').hidden = combos;
+  if (combos && !cEls.result.childElementCount) mostrarCombo();
+  window.scrollTo(0, 0);
+}
+document.getElementById('tab-figuras').addEventListener('click', () => setVista('figuras'));
+document.getElementById('tab-combos').addEventListener('click', () => setVista('combos'));
+
 els.sheet.addEventListener('click', e => {
   if (e.target === els.sheet) els.sheet.close();
 });
 els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 buildFilters();
+buildComboControls();
 render();
 
 if ('serviceWorker' in navigator) {
