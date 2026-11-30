@@ -1,7 +1,7 @@
 {
   "name": "Cuaderno Aéreo",
   "short_name": "Aéreo",
-  "description": "Referencia de figuras de telas, cuerda lisa y trapecio para el entrenamiento.",
+  "description": "Referencia de figuras de telas, cuerda lisa, trapecio y straps para el entrenamiento.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

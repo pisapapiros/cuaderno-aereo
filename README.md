@@ -1,9 +1,9 @@
 # Cuaderno Aéreo
 
-Referencia de figuras de acrobacia aérea (telas, cuerda lisa y trapecio) pensada para
+Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps) pensada para
 consultar desde el móvil durante el entrenamiento.
 
-- 33 figuras con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- 41 figuras con pasos, prerrequisitos, errores comunes y notas de seguridad.
 - Búsqueda que ignora tildes, filtros por aparato y nivel.
 - Marca las figuras que estás trabajando (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
@@ -27,8 +27,9 @@ El generador de combos encadena figuras según de dónde se entra a cada una:
 - `desde`: lista de `id` de las figuras desde las que se llega a esta
   (p. ej. la sirena va `desde:['tel-llave-cadera']`). Sin `desde`, la figura
   es de inicio y un combo puede empezar por ella.
-- `final: true`: la figura solo puede cerrar un combo (las caídas que sueltan
-  la envoltura).
+- `final: true`: la figura solo puede cerrar un combo: las caídas que sueltan
+  la envoltura y las figuras que no te devuelven a la posición de entrada
+  (como la dislocación en straps).
 
 Si una figura no tiene salida, el combo deshace hasta la posición anterior
 ("vuelve a …") y sigue desde ahí. Una figura nueva sin `desde` nunca aparecerá

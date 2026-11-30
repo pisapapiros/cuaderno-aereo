@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cuaderno Aéreo</title>
-<meta name="description" content="Referencia de figuras de telas, cuerda lisa y trapecio para consultar durante el entrenamiento.">
+<meta name="description" content="Referencia de figuras de telas, cuerda lisa, trapecio y straps para consultar durante el entrenamiento.">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -15,13 +15,13 @@
 :root{
   --bg:#0f1115; --surface:#171a21; --surface-2:#1f232c; --line:#2b303b;
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705;
-  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5;
+  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0;
   --radius:14px;
 }
 @media (prefers-color-scheme: light){
   :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
          --text:#151821; --muted:#5c6575; --accent:#a67c00;
-         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; }
+         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -37,6 +37,7 @@ header{
 }
 h1{font-size:19px;margin:0 0 10px;letter-spacing:.2px}
 h1 span{color:var(--muted);font-weight:400;font-size:14px}
+@media(max-width:420px){h1 span{display:none}}
 .search{
   width:100%; padding:13px 14px; font-size:16px; color:var(--text);
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
@@ -110,7 +111,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .btn.cta{width:100%;background:var(--accent);color:#111;border-color:var(--accent)}
 .combo{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px;counter-reset:paso}
-.combo .card{counter-increment:paso}
+.combo > li, ul > li{min-width:0}
+.combo .card{counter-increment:paso;min-width:0}
 .combo .card::before{
   content:counter(paso); flex:0 0 auto; width:28px; height:28px; border-radius:50%;
   display:grid; place-items:center; font-size:13px; font-weight:700;
@@ -123,7 +125,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
 </head>
 <body>
 <header>
-  <h1>Cuaderno Aéreo <span>· telas, cuerda, trapecio</span></h1>
+  <h1>Cuaderno Aéreo <span>· telas, cuerda, trapecio, straps</span></h1>
   <div class="tabs" role="tablist" aria-label="Sección">
     <button class="tab" type="button" role="tab" id="tab-figuras" aria-controls="view-figuras" aria-selected="true">Figuras</button>
     <button class="tab" type="button" role="tab" id="tab-combos" aria-controls="view-combos" aria-selected="false">Combos</button>

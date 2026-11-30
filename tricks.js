@@ -1,7 +1,8 @@
 const APARATOS = {
   telas:  { nombre: 'Telas',       corto: 'TEL' },
   cuerda: { nombre: 'Cuerda lisa', corto: 'CUE' },
-  trapecio:{ nombre: 'Trapecio',   corto: 'TRA' }
+  trapecio:{ nombre: 'Trapecio',   corto: 'TRA' },
+  straps: { nombre: 'Straps',      corto: 'STR' }
 };
 
 const TRUCOS = [
@@ -178,5 +179,50 @@ const TRUCOS = [
     pasos:['Desde sentada, engancha las corvas y agarra las cuerdas.','Deja caer el tronco hacia atrás con control.','Frena el movimiento con las piernas y el abdomen.'],
     requisitos:['Colgada de rodillas sólida.','Fuerza de isquios.'],
     errores:['Soltar el control y caer de golpe.'],
-    seguridad:'Colchoneta y progresión: primero el movimiento a medio recorrido, con las manos siempre disponibles.' }
+    seguridad:'Colchoneta y progresión: primero el movimiento a medio recorrido, con las manos siempre disponibles.' },
+
+  { id:'str-colgada', nombre:'Colgada activa en straps', alias:'Active hang', aparato:'straps', nivel:1,
+    pasos:['Comprueba que los dos lazos están a la misma altura.','Mete cada mano en su lazo hasta que quede ajustado alrededor de la muñeca y agarra la correa por encima.','Cuelga con los brazos estirados y aleja los hombros de las orejas.','Mantén el cuerpo quieto, sin balancearte, de 10 a 20 segundos.'],
+    requisitos:['Colgada activa en barra 30 segundos.'],
+    errores:['Hombros pasivos, colgando de las articulaciones.','Lazo flojo que se desliza hacia la mano.'],
+    seguridad:'Revisa los lazos antes de cada subida: si uno se escurre de la muñeca, te suelta. Empieza siempre con los pies cerca del suelo.' },
+
+  { id:'str-un-brazo', nombre:'Colgada a un brazo', alias:'One-arm hang', aparato:'straps', nivel:2, desde:['str-colgada'],
+    pasos:['Desde colgada activa, aprieta la escápula del brazo que se queda.','Suelta poco a poco la otra mano, sin dejar caer el hombro.','Frena el giro con el abdomen y la mano libre pegada al cuerpo.','Vuelve a agarrar la segunda correa antes de que el hombro ceda.'],
+    requisitos:['Colgada activa sólida en ambos brazos.','Colgada a un brazo en barra.'],
+    errores:['Dejar que el hombro suba hacia la oreja.','Girar sin control.'],
+    seguridad:'Mucha carga en un solo hombro: tiempos cortos y alterna lados.' },
+
+  { id:'str-invertida', nombre:'Invertida en straps', alias:'Inversion', aparato:'straps', nivel:1, desde:['str-colgada'],
+    pasos:['Desde colgada activa, lleva las rodillas al pecho con el abdomen.','Rueda la cadera hacia arriba con los brazos estirados y pegados al cuerpo.','Estira las piernas hacia el techo hasta quedar cabeza abajo.','Baja por el mismo camino, sin dejarte caer.'],
+    requisitos:['Colgada activa estable.','Invertida en telas o cuerda.'],
+    errores:['Separar los brazos del cuerpo.','Subir con impulso en vez de con el abdomen.'] },
+
+  { id:'str-straddle', nombre:'Straddle invertido', alias:'Inverted straddle', aparato:'straps', nivel:1, desde:['str-invertida'],
+    pasos:['Desde invertida, abre las piernas en straddle.','Mantén la cadera encima de los hombros.','Cierra las piernas para volver a la invertida.'],
+    requisitos:['Invertida en straps.'],
+    errores:['Dejar caer la cadera al abrir.'] },
+
+  { id:'str-alemana', nombre:'Colgada alemana', alias:'German hang / Skin the cat', aparato:'straps', nivel:2, desde:['str-invertida'],
+    pasos:['Desde invertida, sigue bajando las piernas por detrás con los brazos estirados.','Deja que los hombros vayan a extensión sin perder la activación.','Para en cuanto notes el estiramiento y aguanta un par de segundos.','Vuelve por el mismo camino hasta la invertida.'],
+    requisitos:['Invertida controlada.','Movilidad de hombro en extensión.'],
+    errores:['Dejarse caer en la posición sin control.','Pasar del rango de movilidad que tienes.'],
+    seguridad:'Baja solo hasta donde llegue tu movilidad. Es la base de las dislocaciones: no la fuerces nunca.' },
+
+  { id:'str-front-lever', nombre:'Plancha frontal', alias:'Front lever', aparato:'straps', nivel:3, desde:['str-invertida'],
+    pasos:['Desde invertida con el cuerpo recto, empieza a bajar hacia delante, boca arriba.','Empuja las correas hacia la cadera con los brazos estirados.','Detente con el cuerpo horizontal y glúteo y abdomen apretados.'],
+    requisitos:['Plancha frontal agrupada en barra.','Mucha fuerza de dorsal y core.'],
+    errores:['Doblar los codos.','Arquear la zona lumbar.'] },
+
+  { id:'str-back-lever', nombre:'Plancha dorsal', alias:'Back lever', aparato:'straps', nivel:3, desde:['str-alemana'],
+    pasos:['Desde colgada alemana, sube el cuerpo hasta la horizontal, mirando al suelo.','Mantén los brazos estirados y las escápulas activas.','Aprieta glúteo y abdomen para que la cadera no caiga.'],
+    requisitos:['Colgada alemana cómoda.','Fuerza de hombro en extensión.'],
+    errores:['Cadera caída.','Doblar los codos.'],
+    seguridad:'Carga alta en hombro y bíceps. Progresa con la versión agrupada antes de estirar las piernas.' },
+
+  { id:'str-dislocacion', nombre:'Dislocación', alias:'Dislocate', aparato:'straps', nivel:3, desde:['str-invertida'], final:true,
+    pasos:['Desde invertida, extiende el cuerpo hacia arriba con las piernas juntas.','Abre los brazos hacia los lados mientras el cuerpo pasa por delante.','Gira por los hombros con los brazos estirados hasta volver a colgada.','Recibe el final del giro con los hombros activos, sin quedarte colgando de las articulaciones.'],
+    requisitos:['Colgada alemana sin molestias.','Mucha fuerza y movilidad de hombro.','Supervisión de tu profe.'],
+    errores:['Doblar los codos durante el giro.','Recibir el final con los hombros pasivos.'],
+    seguridad:'Una de las figuras con más riesgo de lesión de hombro. Solo con tu profe, con progresiones previas y nunca en frío.' }
 ];
