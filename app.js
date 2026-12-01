@@ -684,6 +684,10 @@ function dibujoCombo(pasos) {
       const { giro, centroGiro, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el aire.
       const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: n === 0 && !!fig.suelo };
+      // Hay dibujos sin hombros; al empalmarlos con otros que atan el aparato al
+      // hombro, cuentan como si estuvieran en el cuello.
+      fr.hombroI ||= fr.cuello;
+      fr.hombroD ||= fr.cuello;
       if (m > 0) {
         if (giro) fr.giro = giro;
         if (centroGiro) fr.centroGiro = centroGiro;
