@@ -374,9 +374,10 @@ function poseIntermedia(a, b, k, giro = 0, pivote = null) {
   const cA = pivote ? a[pivote] : centroPose(a), cB = pivote ? b[pivote] : centroPose(b);
   const c = lerpPunto(cA, cB, k);
   // Los dibujos son de frente: cabeza abajo, la pierna izquierda sigue a la
-  // izquierda. Al rotar 180° en el plano del dibujo pasaría a la derecha, así
-  // que en ese caso cada extremidad se empareja con la del otro lado.
-  const espejo = Math.abs((((giro % 360) + 360) % 360) - 180) < 1e-6;
+  // izquierda. Al rotar en el plano del dibujo más de 90° pasaría a la derecha,
+  // así que en ese caso cada extremidad se empareja con la del otro lado.
+  const g = ((giro % 360) + 360) % 360;
+  const espejo = g > 90 && g < 270;
   const pareja = j => !espejo ? j : j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
   for (const j of ARTICULACIONES) {
     if (!a[j] || !b[pareja(j)]) continue;

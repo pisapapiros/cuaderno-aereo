@@ -393,6 +393,107 @@ const DIBUJOS = {
         aparato: [['cuerda', [100, 0], [100, 128]], ['cuerda', [100, 128], 'rodillaD'],
                   ['cuerda', 'rodillaD', 'pieD'], ['envoltura', 'pieD'], ['cuerda', 'pieD', [100, 240]]] }
     ]
+  },
+
+  'cue-fuetes': {
+    aparato: [['cuerda', [100, 0], 'manoI'], ['lazo', 'manoI']],
+    fotogramas: [
+      // 1. Balanceo circular alrededor de la cuerda, colgada del lazo de muñeca.
+      { cabeza: [102, 77], cuello: [92, 88], cadera: [74, 137], hombroI: [84, 85], hombroD: [100, 91],
+        codoI: [92, 63], manoI: [100, 40], codoD: [98, 116], manoD: [88, 138],
+        rodillaI: [61, 166], pieI: [50, 196], rodillaD: [65, 168], pieD: [55, 198] },
+      // 2. Lanza las piernas hacia fuera para dar el latigazo.
+      { giro: -42, centroGiro: 'manoI',
+        cabeza: [126, 66], cuello: [126, 81], cadera: [146, 129], hombroI: [118, 85], hombroD: [135, 78],
+        codoI: [109, 62], manoI: [100, 40], codoD: [149, 98], manoD: [156, 121],
+        rodillaI: [167, 154], pieI: [188, 177], rodillaD: [169, 151], pieD: [192, 173] },
+      // 3. Hombro del lazo activo y cuerpo largo en la vuelta.
+      { giro: 44, centroGiro: 'manoI',
+        cabeza: [100, 77], cuello: [90, 88], cadera: [71, 136], hombroI: [82, 85], hombroD: [99, 91],
+        codoI: [91, 62], manoI: [100, 40], codoD: [95, 116], manoD: [84, 137],
+        rodillaI: [57, 165], pieI: [44, 194], rodillaD: [61, 167], pieD: [50, 197] },
+      // 4. Reduce el impulso hasta quedarte quieta.
+      { giro: -22, centroGiro: 'manoI',
+        cabeza: [114, 74], cuello: [109, 88], cadera: [109, 140], hombroI: [100, 88], hombroD: [118, 88],
+        codoI: [100, 64], manoI: [100, 40], codoD: [124, 112], manoD: [122, 136],
+        rodillaI: [107, 172], pieI: [106, 204], rodillaD: [111, 172], pieD: [112, 204] }
+    ]
+  },
+
+  'cue-llave-cadera': {
+    fotogramas: [
+      // 1. Invertida, con la cuerda en el pliegue de la cadera.
+      { cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [80, 150], manoI: [100, 132], codoD: [120, 156], manoD: [100, 144],
+        rodillaI: [96, 79], pieI: [92, 40], rodillaD: [104, 79], pieD: [108, 40],
+        aparato: [['cuerda', [100, 0], 'cadera'], ['linea', 'cadera', [100, 240]]] },
+      // 2. La cuerda pasa por delante de la cadera y las piernas se cruzan.
+      { cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [80, 150], manoI: [100, 132], codoD: [120, 156], manoD: [100, 144],
+        rodillaI: [104, 80], pieI: [111, 42], rodillaD: [96, 80], pieD: [89, 42],
+        aparato: [['cuerda', [100, 0], [100, 96]], ['cuerda', [100, 96], [113, 126]], ['linea', [113, 126], [100, 240]]] },
+      // 3. Bloqueo con el muslo; ya sin manos.
+      { cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [105, 80], pieI: [113, 42], rodillaD: [95, 80], pieD: [87, 42],
+        aparato: [['cuerda', [100, 0], [100, 96]], ['cuerda', [100, 96], [113, 126]], ['linea', [113, 126], [100, 240]]] }
+    ]
+  },
+
+  'str-dislocacion': {
+    aparato: [['anclaje', [100, 10]], ['linea', [100, 10], 'manoI'], ['lazo', 'manoI'],
+              ['linea', [100, 10], 'manoD'], ['lazo', 'manoD']],
+    fotogramas: [
+      // 1. Invertida, cuerpo extendido hacia arriba con las piernas juntas.
+      { cabeza: [100, 192], cuello: [100, 178], cadera: [100, 126],
+        hombroI: [91, 178], hombroD: [109, 178],
+        codoI: [88, 152], manoI: [86, 126], codoD: [112, 152], manoD: [114, 126],
+        rodillaI: [98, 86], pieI: [97, 46], rodillaD: [102, 86], pieD: [103, 46] },
+      // 2. Abre los brazos hacia los lados.
+      { cabeza: [100, 192], cuello: [100, 178], cadera: [100, 128],
+        hombroI: [91, 178], hombroD: [109, 178],
+        codoI: [70, 170], manoI: [48, 160], codoD: [130, 170], manoD: [152, 160],
+        rodillaI: [98, 88], pieI: [97, 48], rodillaD: [102, 88], pieD: [103, 48] },
+      // 3. Gira por los hombros, brazos estirados, hasta la colgada.
+      { giro: 180, centroGiro: 'cuello',
+        cabeza: [100, 107], cuello: [100, 121], cadera: [100, 172],
+        hombroI: [91, 121], hombroD: [109, 121],
+        codoI: [70, 100], manoI: [50, 80], codoD: [130, 100], manoD: [150, 80],
+        rodillaI: [98, 200], pieI: [97, 228], rodillaD: [102, 200], pieD: [103, 228] },
+      // 4. Recibe con los hombros activos.
+      { cabeza: [100, 107], cuello: [100, 121], cadera: [100, 172],
+        hombroI: [91, 121], hombroD: [109, 121],
+        codoI: [86, 96], manoI: [82, 72], codoD: [114, 96], manoD: [118, 72],
+        rodillaI: [98, 200], pieI: [97, 228], rodillaD: [102, 200], pieD: [103, 228] }
+    ]
+  },
+
+  'str-invertida-batido': {
+    aparato: [['anclaje', [100, 10]], ['linea', [100, 10], 'manoI'], ['lazo', 'manoI'],
+              ['linea', [100, 10], 'manoD'], ['lazo', 'manoD']],
+    fotogramas: [
+      // 1. Batidos: el cuerpo balancea colgado de las correas.
+      { cabeza: [70, 102], cuello: [66, 116], cadera: [50, 164], hombroI: [57, 113], hombroD: [74, 118],
+        codoI: [60, 87], manoI: [64, 63], codoD: [87, 96], manoD: [98, 75],
+        rodillaI: [39, 190], pieI: [30, 216], rodillaD: [43, 191], pieD: [35, 218] },
+      // 2. En el batido hacia delante, la cadera empieza a subir.
+      { cabeza: [125, 104], cuello: [129, 117], cadera: [141, 163], hombroI: [120, 120], hombroD: [137, 115],
+        codoI: [109, 97], manoI: [99, 75], codoD: [136, 89], manoD: [133, 65],
+        rodillaI: [119, 150], pieI: [138, 172], rodillaD: [154, 141], pieD: [148, 169] },
+      // 3. Termina en invertida, brazos estirados y pegados al cuerpo.
+      { giro: 195, cabeza: [100, 192], cuello: [100, 178], cadera: [100, 130],
+        hombroI: [91, 178], hombroD: [109, 178],
+        codoI: [88, 154], manoI: [86, 130], codoD: [112, 154], manoD: [114, 130],
+        rodillaI: [97, 90], pieI: [94, 50], rodillaD: [103, 90], pieD: [106, 50] },
+      // 4. Frena el balanceo en la invertida.
+      { cabeza: [100, 192], cuello: [100, 178], cadera: [100, 130],
+        hombroI: [91, 178], hombroD: [109, 178],
+        codoI: [88, 154], manoI: [86, 130], codoD: [112, 154], manoD: [114, 130],
+        rodillaI: [97, 90], pieI: [94, 50], rodillaD: [103, 90], pieD: [106, 50] }
+    ]
   }
 
 };
