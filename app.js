@@ -11,43 +11,101 @@ const tieneAnimacion = t => typeof DIBUJOS !== 'undefined' && !!DIBUJOS[t.id];
 
 const els = {
   q: document.getElementById('q'),
-  filters: document.getElementById('filters'),
+  favs: document.getElementById('f-favs'),
+  mas: document.getElementById('f-mas'),
+  badge: document.getElementById('f-badge'),
+  aparato: document.getElementById('f-aparato'),
+  panel: document.getElementById('f-panel'),
+  nivel: document.getElementById('f-nivel'),
+  solo: document.getElementById('f-solo'),
+  limpiar: document.getElementById('f-limpiar'),
   list: document.getElementById('list'),
   count: document.getElementById('count'),
   sheet: document.getElementById('sheet'),
   sheetBody: document.getElementById('sheet-body')
 };
 
+/* ---------- Iconos ---------- */
+
+// Trazos sobre un lienzo de 24×24. Heredan el color del texto (currentColor),
+// así que siguen al aparato y al modo claro/oscuro igual que los dibujos.
+const ICONOS = {
+  estrella: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  reproducir: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  pausa: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>',
+  anterior: '<path d="M15 5l-7 7 7 7"/>',
+  siguiente: '<path d="M9 5l7 7-7 7"/>',
+  vuelta: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>'
+};
+const RELLENOS = new Set(['reproducir', 'pausa']);
+
+function icono(nombre) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="ico ico-${nombre}${RELLENOS.has(nombre) ? ' ico-relleno' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONOS[nombre]}</svg>`;
+  return t.content.firstChild;
+}
+
+/* ---------- Botones que se marcan (chips y segmentos) ---------- */
+
+// Se crean una vez y pintarChips() solo cambia su aria-pressed: así no se
+// pierde el foco al pulsarlos con el teclado.
+const chips = [];
+function chip(label, activo, alPulsar, { cls = 'chip', ico, nombre } = {}) {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.type = 'button';
+  if (ico) b.append(icono(ico));
+  b.append(label);
+  if (nombre) b.setAttribute('aria-label', nombre);
+  b.addEventListener('click', alPulsar);
+  chips.push([b, activo]);
+  return b;
+}
+const pintarChips = () => {
+  for (const [b, activo] of chips) b.setAttribute('aria-pressed', String(activo()));
+};
+
+/* ---------- Filtros ---------- */
+
+const filtrosExtra = () => (state.nivel ? 1 : 0) + (state.soloDinamicos ? 1 : 0) + (state.soloAnimadas ? 1 : 0);
+
+function pintarFiltros() {
+  pintarChips();
+  els.favs.setAttribute('aria-pressed', String(state.soloFavs));
+  const n = filtrosExtra();
+  els.badge.textContent = String(n);
+  els.badge.hidden = !n;
+  els.mas.setAttribute('aria-label', n ? `Más filtros (${n} ${n === 1 ? 'activo' : 'activos'})` : 'Más filtros');
+  els.limpiar.hidden = !n;
+}
+
 function buildFilters() {
-  const mk = (label, pressed, onClick, cls) => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (cls ? ' ' + cls : '');
-    b.type = 'button';
-    b.textContent = label;
-    b.setAttribute('aria-pressed', String(pressed));
-    b.addEventListener('click', onClick);
-    return b;
-  };
-  els.filters.replaceChildren();
-  els.filters.append(mk('★ Entrenando', state.soloFavs, () => {
-    state.soloFavs = !state.soloFavs; buildFilters(); render();
-  }, 'fav'));
-  els.filters.append(mk('Dinámicos', state.soloDinamicos, () => {
-    state.soloDinamicos = !state.soloDinamicos; buildFilters(); render();
-  }));
-  els.filters.append(mk('▶ Con animación', state.soloAnimadas, () => {
-    state.soloAnimadas = !state.soloAnimadas; buildFilters(); render();
-  }));
-  for (const [key, ap] of Object.entries(APARATOS)) {
-    els.filters.append(mk(ap.nombre, state.aparato === key, () => {
-      state.aparato = state.aparato === key ? null : key; buildFilters(); render();
-    }));
-  }
-  for (const n of [1, 2, 3]) {
-    els.filters.append(mk(NIVELES[n], state.nivel === n, () => {
-      state.nivel = state.nivel === n ? null : n; buildFilters(); render();
-    }));
-  }
+  const cambia = fn => () => { fn(); pintarFiltros(); render(); };
+  els.aparato.append(
+    chip('Todos', () => state.aparato === null, cambia(() => { state.aparato = null; }), { cls: 'segmento' }),
+    ...Object.entries(APARATOS).map(([k, ap]) =>
+      chip(ap.breve || ap.nombre, () => state.aparato === k, cambia(() => { state.aparato = k; }),
+        { cls: 'segmento', nombre: ap.breve ? ap.nombre : null }))
+  );
+  els.nivel.append(...[1, 2, 3].map(n =>
+    chip(NIVELES[n], () => state.nivel === n, cambia(() => { state.nivel = state.nivel === n ? null : n; }))));
+  els.solo.append(
+    chip('Dinámicos', () => state.soloDinamicos, cambia(() => { state.soloDinamicos = !state.soloDinamicos; })),
+    chip('Con animación', () => state.soloAnimadas, cambia(() => { state.soloAnimadas = !state.soloAnimadas; }), { ico: 'reproducir' })
+  );
+  els.favs.append(icono('estrella'));
+  els.favs.addEventListener('click', cambia(() => { state.soloFavs = !state.soloFavs; }));
+  els.mas.prepend(icono('filtros'));
+  els.mas.addEventListener('click', () => {
+    const abrir = els.panel.hidden;
+    els.panel.hidden = !abrir;
+    els.mas.setAttribute('aria-expanded', String(abrir));
+  });
+  els.limpiar.addEventListener('click', () => {
+    cambia(() => { state.nivel = null; state.soloDinamicos = false; state.soloAnimadas = false; })();
+    els.mas.focus();
+  });
 }
 
 function matches(t) {
@@ -63,10 +121,12 @@ function matches(t) {
 
 function card(t) {
   const li = document.createElement('li');
+  const fila = document.createElement('div');
+  fila.className = 'fila';
+  fila.style.setProperty('--ap', `var(--${t.aparato})`);
   const btn = document.createElement('button');
   btn.className = 'card';
   btn.type = 'button';
-  btn.style.setProperty('--ap', `var(--${t.aparato})`);
   btn.addEventListener('click', () => openSheet(t));
 
   const main = document.createElement('div');
@@ -105,18 +165,21 @@ function card(t) {
   const star = document.createElement('button');
   star.className = 'star';
   star.type = 'button';
-  star.textContent = '★';
+  star.append(icono('estrella'));
   star.dataset.id = t.id;
   star.setAttribute('aria-pressed', String(favs.has(t.id)));
   star.setAttribute('aria-label', `Marcar ${t.nombre} como en entrenamiento`);
   star.addEventListener('click', e => { e.stopPropagation(); toggleFav(t.id); });
 
-  const row = document.createElement('div');
-  row.style.cssText = 'display:flex;align-items:center;gap:4px';
-  row.append(btn, star);
-  li.append(row);
+  fila.append(btn, star);
+  li.append(fila);
   return li;
 }
+
+const pintarBotonFav = (b, marcada) => {
+  b.setAttribute('aria-pressed', String(marcada));
+  b.replaceChildren(icono('estrella'), marcada ? 'Entrenando' : 'Marcar');
+};
 
 function toggleFav(id) {
   favs.has(id) ? favs.delete(id) : favs.add(id);
@@ -125,21 +188,22 @@ function toggleFav(id) {
   for (const s of document.querySelectorAll(`#c-result .star[data-id="${id}"]`)) s.setAttribute('aria-pressed', String(favs.has(id)));
   if (els.sheet.open && els.sheet.dataset.id === id) {
     const b = els.sheetBody.querySelector('.primary');
-    if (b) { b.setAttribute('aria-pressed', String(favs.has(id))); b.textContent = favs.has(id) ? '★ Entrenando' : '☆ Marcar'; }
+    if (b) pintarBotonFav(b, favs.has(id));
   }
 }
 
 function render() {
   const found = TRUCOS.filter(matches);
   els.list.replaceChildren(...found.map(card));
-  els.count.textContent = found.length
-    ? `${found.length} ${found.length === 1 ? 'figura' : 'figuras'}`
-    : '';
+  const figuras = n => `${n} ${n === 1 ? 'figura' : 'figuras'}`;
+  els.count.textContent = !found.length ? ''
+    : found.length < TRUCOS.length ? `${found.length} de ${figuras(TRUCOS.length)}`
+    : figuras(found.length);
   if (!found.length) {
     const p = document.createElement('p');
     p.className = 'empty';
     p.textContent = state.soloFavs && !favs.size
-      ? 'Aún no has marcado ninguna figura. Toca la ★ de las que estés trabajando.'
+      ? 'Aún no has marcado ninguna figura. Toca la estrella de las que estés trabajando.'
       : 'Nada por aquí. Prueba con otra búsqueda.';
     els.list.replaceChildren(p);
   }
@@ -269,17 +333,17 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   const lienzo = document.createElement('div');
   const ctrl = document.createElement('div');
   ctrl.className = 'dib-ctrl';
-  const boton = (txt, aria) => {
+  const boton = (ico, aria) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'dib-btn';
-    b.textContent = txt;
+    b.append(icono(ico));
     b.setAttribute('aria-label', aria);
     return b;
   };
-  const prev = boton('‹', 'Paso anterior');
-  const next = boton('›', 'Paso siguiente');
-  const play = boton('▶', 'Reproducir el movimiento');
+  const prev = boton('anterior', 'Paso anterior');
+  const next = boton('siguiente', 'Paso siguiente');
+  const play = boton('reproducir', 'Reproducir el movimiento');
   const etiqueta = document.createElement('span');
   etiqueta.className = 'dib-paso';
   etiqueta.setAttribute('aria-live', 'polite');
@@ -315,12 +379,12 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   const parar = () => {
     clearTimeout(espera);
     espera = null;
-    play.textContent = '▶';
+    play.replaceChildren(icono('reproducir'));
     play.setAttribute('aria-label', 'Reproducir el movimiento');
   };
   const reproducir = () => {
     parar();
-    play.textContent = '❚❚';
+    play.replaceChildren(icono('pausa'));
     play.setAttribute('aria-label', 'Pausar');
     ir(0, false);
     let i = 0;
@@ -378,7 +442,7 @@ function bloqueVideo(t) {
     a.href = t.video;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.textContent = '▶ Ver vídeo';
+    a.append(icono('reproducir'), 'Ver vídeo');
     const note = document.createElement('p');
     note.className = 'media-note';
     note.textContent = 'Se abre fuera de la app y necesita conexión.';
@@ -387,7 +451,7 @@ function bloqueVideo(t) {
     const btn = document.createElement('button');
     btn.className = 'btn';
     btn.type = 'button';
-    btn.textContent = '▶ Ver vídeo';
+    btn.append(icono('reproducir'), 'Ver vídeo');
     btn.addEventListener('click', () => {
       const v = document.createElement('video');
       v.src = t.video;
@@ -471,8 +535,7 @@ function openSheet(t) {
   const fav = document.createElement('button');
   fav.className = 'btn primary';
   fav.type = 'button';
-  fav.setAttribute('aria-pressed', String(favs.has(t.id)));
-  fav.textContent = favs.has(t.id) ? '★ Entrenando' : '☆ Marcar';
+  pintarBotonFav(fav, favs.has(t.id));
   fav.addEventListener('click', () => toggleFav(t.id));
   const close = document.createElement('button');
   close.className = 'btn';
@@ -495,7 +558,7 @@ const salidas = {};
 for (const t of TRUCOS) for (const d of t.desde || []) (salidas[d] ||= []).push(t);
 
 const TIPOS = { mezcla: 'Mezcla', estaticos: 'Solo estáticos', dinamico: 'Con dinámico' };
-const ANIMACION = [[false, 'Da igual'], [true, '▶ En todos los pasos']];
+const ANIMACION = [[false, 'Da igual'], [true, 'En todos los pasos', 'reproducir']];
 const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', animadas: false, ultimo: null };
 const cEls = {
   aparato: document.getElementById('c-aparato'),
@@ -503,6 +566,9 @@ const cEls = {
   largo: document.getElementById('c-largo'),
   tipo: document.getElementById('c-tipo'),
   anim: document.getElementById('c-anim'),
+  resumen: document.getElementById('c-resumen'),
+  ajustar: document.getElementById('c-ajustar'),
+  ajustes: document.getElementById('ajustes'),
   result: document.getElementById('c-result')
 };
 const azar = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -648,11 +714,10 @@ function montarCombo(pasos, ol) {
     alMarcar: j => {
       const { n, paso, i } = info[j];
       [...ol.children].forEach((li, m) => li.classList.toggle('actual', m === n));
-      texto.textContent = paso.tipo === 'figura'
-        ? `${paso.t.nombre} · ${i + 1}. ${paso.t.pasos[i]}`
-        : `↩ Vuelve a ${paso.t.nombre.toLowerCase()}`;
+      if (paso.tipo === 'figura') texto.textContent = `${paso.t.nombre} · ${i + 1}. ${paso.t.pasos[i]}`;
+      else texto.replaceChildren(icono('vuelta'), `Vuelve a ${paso.t.nombre.toLowerCase()}`);
     },
-    visible: () => r.wrap.isConnected && !document.getElementById('view-combos').hidden && !els.sheet.open,
+    visible: () => r.wrap.isConnected && !document.getElementById('view-combos').hidden && !els.sheet.open && !cEls.ajustes.open,
     pausa: 700
   });
   r.wrap.classList.add('dibujo-combo');
@@ -663,28 +728,37 @@ function montarCombo(pasos, ol) {
   return r.wrap;
 }
 
-function chip(label, pressed, onClick) {
-  const b = document.createElement('button');
-  b.className = 'chip';
-  b.type = 'button';
-  b.textContent = label;
-  b.setAttribute('aria-pressed', String(pressed));
-  b.addEventListener('click', onClick);
-  return b;
+// Los ajustes están en una hoja aparte: al tocarlos solo cambia el resumen, y
+// el combo nuevo se genera al cerrar la hoja (si algo ha cambiado).
+function buildComboControls() {
+  const cambia = (k, v) => () => { combo[k] = v; combo.ultimo = null; pintarChips(); pintarResumen(); };
+  cEls.aparato.append(...Object.entries(APARATOS).map(([k, ap]) =>
+    chip(ap.nombre, () => combo.aparato === k, cambia('aparato', k))));
+  cEls.nivel.append(...[1, 2, 3].map(n =>
+    chip(NIVELES[n], () => combo.nivelMax === n, cambia('nivelMax', n))));
+  cEls.largo.append(...[3, 4, 5].map(n =>
+    chip(String(n), () => combo.largo === n, cambia('largo', n))));
+  cEls.tipo.append(...Object.entries(TIPOS).map(([k, label]) =>
+    chip(label, () => combo.tipo === k, cambia('tipo', k))));
+  cEls.anim.append(...ANIMACION.map(([v, label, ico]) =>
+    chip(label, () => combo.animadas === v, cambia('animadas', v), { ico })));
+
+  cEls.ajustar.prepend(icono('filtros'));
+  let antes = null;
+  const clave = () => JSON.stringify([combo.aparato, combo.nivelMax, combo.largo, combo.tipo, combo.animadas]);
+  cEls.ajustar.addEventListener('click', () => { antes = clave(); cEls.ajustes.showModal(); });
+  document.getElementById('ajustes-listo').addEventListener('click', () => cEls.ajustes.close());
+  cEls.ajustes.addEventListener('click', e => { if (e.target === cEls.ajustes) cEls.ajustes.close(); });
+  cEls.ajustes.addEventListener('close', () => { if (clave() !== antes) mostrarCombo(); });
 }
 
-function buildComboControls() {
-  const cambia = (k, v) => () => { combo[k] = v; combo.ultimo = null; buildComboControls(); mostrarCombo(); };
-  cEls.aparato.replaceChildren(...Object.entries(APARATOS).map(([k, ap]) =>
-    chip(ap.nombre, combo.aparato === k, cambia('aparato', k))));
-  cEls.nivel.replaceChildren(...[1, 2, 3].map(n =>
-    chip(NIVELES[n], combo.nivelMax === n, cambia('nivelMax', n))));
-  cEls.largo.replaceChildren(...[3, 4, 5].map(n =>
-    chip(String(n), combo.largo === n, cambia('largo', n))));
-  cEls.tipo.replaceChildren(...Object.entries(TIPOS).map(([k, label]) =>
-    chip(label, combo.tipo === k, cambia('tipo', k))));
-  cEls.anim.replaceChildren(...ANIMACION.map(([v, label]) =>
-    chip(label, combo.animadas === v, cambia('animadas', v))));
+// «Telas · hasta Intermedio · 4 figuras · Mezcla»
+function pintarResumen() {
+  const b = txt => { const e = document.createElement('b'); e.textContent = txt; return e; };
+  const partes = [b(APARATOS[combo.aparato].nombre), ' · hasta ', b(NIVELES[combo.nivelMax]),
+    ' · ', b(String(combo.largo)), ' figuras · ', b(TIPOS[combo.tipo])];
+  if (combo.animadas) partes.push(' · ', b('con animación'));
+  cEls.resumen.replaceChildren(...partes);
 }
 
 function mostrarCombo() {
@@ -707,7 +781,7 @@ function mostrarCombo() {
     } else {
       const li = document.createElement('li');
       li.className = 'vuelta';
-      li.textContent = `↩ vuelve a ${paso.t.nombre.toLowerCase()}`;
+      li.append(icono('vuelta'), `vuelve a ${paso.t.nombre.toLowerCase()}`);
       ol.append(li);
     }
   }
@@ -717,7 +791,7 @@ function mostrarCombo() {
     out.push(ol);
     const p = document.createElement('p');
     p.className = 'combo-note';
-    p.textContent = 'Para ver el combo animado de seguido, elige «En todos los pasos» en Animación.';
+    p.textContent = 'Para ver el combo animado de seguido, en Ajustar elige «En todos los pasos» en Animación.';
     out.push(p);
   }
 
@@ -795,6 +869,8 @@ els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 buildFilters();
 buildComboControls();
+pintarFiltros();
+pintarResumen();
 render();
 
 if ('serviceWorker' in navigator) {

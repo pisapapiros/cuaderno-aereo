@@ -1,6 +1,6 @@
 const APARATOS = {
   telas:  { nombre: 'Telas',       corto: 'TEL' },
-  cuerda: { nombre: 'Cuerda lisa', corto: 'CUE' },
+  cuerda: { nombre: 'Cuerda lisa', corto: 'CUE', breve: 'Cuerda' },
   trapecio:{ nombre: 'Trapecio',   corto: 'TRA' },
   straps: { nombre: 'Straps',      corto: 'STR' }
 };
