@@ -76,6 +76,13 @@ animada solo aparece si también tiene dibujo alguna de las figuras de su
 Ahora mismo hay dibujos suficientes para que los combos con animación salgan
 igual de largos que sin ella, con cualquier aparato, nivel y tipo.
 
+Cuando todas las figuras del combo tienen dibujo, encima de la lista sale el
+combo animado de seguido: las figuras se encadenan una tras otra, con las
+vueltas, y se resalta en la lista la que se está haciendo. Cada figura se queda
+en su último fotograma antes de pasar a la siguiente, salvo que en `dibujos.js`
+lleve `posicion` (p. ej. la invertida de straps, que en su ficha termina
+bajando a la colgada).
+
 ## Aviso
 
 Es una guía de repaso, no un sustituto de tu profe. Las caídas, siempre con

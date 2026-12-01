@@ -133,6 +133,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
 }
 .dib-btn:disabled{opacity:.35;cursor:default}
 .dib-paso{min-width:96px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dib-texto{justify-self:stretch;margin:10px 0 0;min-height:4.2em;font-size:14px;line-height:1.4;text-align:center}
+.combo > li.actual .card{border-color:var(--ap);box-shadow:0 0 0 1px var(--ap)}
+.combo > li.vuelta.actual{color:var(--text);font-weight:600}
 .sheet ol.con-dibujo li{color:var(--muted);cursor:pointer}
 .sheet ol.con-dibujo li.actual{color:var(--text);font-weight:600}
 .sheet ol.con-dibujo li.actual::marker{color:var(--ap)}

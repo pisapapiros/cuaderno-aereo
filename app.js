@@ -174,7 +174,7 @@ function rotarPunto(p, c, grados) {
 // Sin giro, cada articulación va en línea recta de A a B. Con giro (grados),
 // el cuerpo además rota alrededor de su centro: así una invertida rueda en vez
 // de aplastarse a mitad de camino.
-function poseIntermedia(a, b, k, giro = 0, pivote = null) {
+function poseIntermedia(a, b, k, giro = 0, pivote = null, espejoForzado = null) {
   const pose = {};
   if (!giro) {
     for (const j of ARTICULACIONES) if (a[j] && b[j]) pose[j] = lerpPunto(a[j], b[j], k);
@@ -186,7 +186,7 @@ function poseIntermedia(a, b, k, giro = 0, pivote = null) {
   // izquierda. Al rotar en el plano del dibujo más de 90° pasaría a la derecha,
   // así que en ese caso cada extremidad se empareja con la del otro lado.
   const g = ((giro % 360) + 360) % 360;
-  const espejo = g > 90 && g < 270;
+  const espejo = espejoForzado ?? (g > 90 && g < 270);
   const pareja = j => !espejo ? j : j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
   for (const j of ARTICULACIONES) {
     if (!a[j] || !b[pareja(j)]) continue;
@@ -214,8 +214,8 @@ function estadoDibujo(fig, i, j, k) {
   const A = fig.fotogramas[i], B = fig.fotogramas[j];
   const piezasA = A.aparato || fig.aparato || [];
   const piezasB = B.aparato || fig.aparato || [];
-  const pivote = (j > i ? B : A).centroGiro || null;   // lo marca el fotograma que tiene el giro
-  const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), pivote);
+  const conGiro = j > i ? B : A;                       // el fotograma que tiene el giro
+  const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), conGiro.centroGiro || null, conGiro.espejo ?? null);
   const mismaForma = piezasA.length === piezasB.length && piezasA.every((p, n) => p[0] === piezasB[n][0]);
   let aparato;
   if (mismaForma) {
@@ -231,7 +231,7 @@ function estadoDibujo(fig, i, j, k) {
   return { pose, aparato };
 }
 
-function svgDibujo(fig, { pose, aparato }, etiqueta) {
+function svgDibujo(suelo, { pose, aparato }, etiqueta) {
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
   for (const [tipo, a, b] of aparato) {
@@ -248,26 +248,32 @@ function svgDibujo(fig, { pose, aparato }, etiqueta) {
     + ` M${P(pose.cadera)} L${P(pose.rodillaI)} L${P(pose.pieI)} M${P(pose.cadera)} L${P(pose.rodillaD)} L${P(pose.pieD)}`;
   if (pose.hombroI && pose.hombroD) d += ` M${P(pose.hombroI)} L${P(pose.hombroD)}`;
   return `<svg viewBox="0 0 200 240" role="img" aria-label="${etiqueta}">`
-    + (fig.suelo ? '<path class="suelo" d="M30 237 L170 237"/>' : '')
+    + (suelo ? '<path class="suelo" d="M30 237 L170 237"/>' : '')
     + detras.join('')
     + `<path class="cuerpo" d="${d}"/><circle class="cabeza" cx="${pose.cabeza[0].toFixed(1)}" cy="${pose.cabeza[1].toFixed(1)}" r="12"/>`
     + delante.join('') + '</svg>';
 }
 
-// Monta el dibujo con sus controles y lo sincroniza con la lista de pasos.
-function montarDibujo(t, fig, olPasos) {
+const movimientoReducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Dibujo con controles (anterior, siguiente, reproducir). Lo usan la ficha de
+// una figura y el combo entero.
+//   texto(i)    → { corto, aria }: lo que se lee entre los botones y en el SVG.
+//   alMarcar(i) → para sincronizar listas al cambiar de fotograma.
+//   visible()   → si devuelve false, la animación se para.
+// Un fotograma puede llevar `suelo`; si no, vale el de la figura.
+function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 900 }) {
   const N = fig.fotogramas.length;
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wrap = document.createElement('figure');
   wrap.className = 'dibujo';
   const lienzo = document.createElement('div');
   const ctrl = document.createElement('div');
   ctrl.className = 'dib-ctrl';
-  const boton = (texto, aria) => {
+  const boton = (txt, aria) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'dib-btn';
-    b.textContent = texto;
+    b.textContent = txt;
     b.setAttribute('aria-label', aria);
     return b;
   };
@@ -279,25 +285,24 @@ function montarDibujo(t, fig, olPasos) {
   etiqueta.setAttribute('aria-live', 'polite');
   ctrl.append(prev, etiqueta, next, play);
   wrap.append(lienzo, ctrl);
-  olPasos.classList.add('con-dibujo');
 
   let actual = N - 1, frame = null, espera = null;
-  const visible = () => els.sheet.open && els.sheet.dataset.id === t.id;
+  const sueloDe = i => fig.fotogramas[i].suelo ?? !!fig.suelo;
   const pintar = (i, j, k) => {
-    lienzo.innerHTML = svgDibujo(fig, estadoDibujo(fig, i, j, k), `${t.nombre}: paso ${j + 1} de ${N}`);
+    lienzo.innerHTML = svgDibujo(sueloDe(k < .5 ? i : j), estadoDibujo(fig, i, j, k), texto(j).aria);
   };
   const marcar = i => {
-    etiqueta.textContent = `Paso ${i + 1} de ${N}`;
-    [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i));
+    etiqueta.textContent = texto(i).corto;
     prev.disabled = i === 0;
     next.disabled = i === N - 1;
+    alMarcar(i);
   };
   const ir = (j, suave = true) => new Promise(fin => {
     cancelAnimationFrame(frame);
     const desde = actual;
     actual = j;
     marcar(j);
-    if (!suave || reducido || desde === j) { pintar(j, j, 1); fin(); return; }
+    if (!suave || movimientoReducido() || desde === j) { pintar(j, j, 1); fin(); return; }
     const t0 = performance.now(), dur = 650;
     const tick = ahora => {
       const k = Math.min(1, (ahora - t0) / dur);
@@ -324,22 +329,34 @@ function montarDibujo(t, fig, olPasos) {
       i++;
       ir(i).then(() => {
         if (espera === null) return;          // se paró a mitad
-        if (i >= N - 1) parar(); else espera = setTimeout(siguiente, 900);
+        if (i >= N - 1) parar(); else espera = setTimeout(siguiente, pausa);
       });
     };
-    espera = setTimeout(siguiente, 900);
+    espera = setTimeout(siguiente, pausa);
   };
 
   prev.addEventListener('click', () => { parar(); ir(Math.max(0, actual - 1)); });
   next.addEventListener('click', () => { parar(); ir(Math.min(N - 1, actual + 1)); });
   play.addEventListener('click', () => (espera !== null ? parar() : reproducir()));
-  [...olPasos.children].forEach((li, n) => {
-    if (n < N) li.addEventListener('click', () => { parar(); ir(n); });
-  });
 
-  ir(N - 1, false);
-  if (!reducido) requestAnimationFrame(reproducir);
-  return wrap;
+  return { wrap, reproducir, ir: (j, suave) => { parar(); return ir(j, suave); } };
+}
+
+// Monta el dibujo de la ficha y lo sincroniza con la lista de pasos.
+function montarDibujo(t, fig, olPasos) {
+  const N = fig.fotogramas.length;
+  olPasos.classList.add('con-dibujo');
+  const r = crearReproductor(fig, {
+    texto: i => ({ corto: `Paso ${i + 1} de ${N}`, aria: `${t.nombre}: paso ${i + 1} de ${N}` }),
+    alMarcar: i => [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i)),
+    visible: () => els.sheet.open && els.sheet.dataset.id === t.id
+  });
+  [...olPasos.children].forEach((li, n) => {
+    if (n < N) li.addEventListener('click', () => r.ir(n));
+  });
+  r.ir(N - 1, false);
+  if (!movimientoReducido()) requestAnimationFrame(r.reproducir);
+  return r.wrap;
 }
 
 // `video` puede ser un archivo del propio sitio (p. ej. 'videos/tel-invertida.mp4'),
@@ -557,6 +574,95 @@ function ayudaria(cambios, ok) {
   return false;
 }
 
+/* ---------- Combo animado ---------- */
+
+// Orientación del tronco (de la cadera al cuello), en grados.
+const anguloTronco = f => Math.atan2(f.cuello[1] - f.cadera[1], f.cuello[0] - f.cadera[0]) * 180 / Math.PI;
+
+// Al empalmar dos figuras, si el cuerpo cambia mucho de orientación (p. ej. al
+// volver del banco a la llave de cadera) la transición gira en vez de
+// aplastarse. Las extremidades se emparejan del modo que menos deforma.
+function empalme(a, b) {
+  let giro = anguloTronco(b) - anguloTronco(a);
+  giro = ((giro + 180) % 360 + 360) % 360 - 180;
+  if (giro === -180) giro = 180;
+  giro = Math.round(giro);
+  if (Math.abs(giro) < 45) return null;
+  const cA = centroPose(a), cB = centroPose(b);
+  const coste = espejo => ['hombro', 'codo', 'mano', 'rodilla', 'pie'].reduce((suma, parte) => {
+    for (const lado of ['I', 'D']) {
+      const ja = parte + lado, jb = parte + (espejo ? (lado === 'I' ? 'D' : 'I') : lado);
+      if (!a[ja] || !b[jb]) continue;
+      const q = rotarPunto(b[jb], cB, -giro);
+      suma += (a[ja][0] - (q[0] - cB[0] + cA[0])) ** 2 + (a[ja][1] - (q[1] - cB[1] + cA[1])) ** 2;
+    }
+    return suma;
+  }, 0);
+  return { giro, espejo: coste(true) < coste(false) };
+}
+
+// Une los fotogramas de todas las figuras del combo en un solo dibujo. Cada
+// fotograma se lleva su aparato. Si después viene otra figura, la
+// figura se queda en su `posicion` (por defecto, el último fotograma), y las
+// vueltas ("vuelve a …") van a la `posicion` de esa figura.
+function dibujoCombo(pasos) {
+  const fotogramas = [], info = [];
+  const posicion = fig => fig.posicion ?? fig.fotogramas.length - 1;
+  let numFig = 0;
+  pasos.forEach((paso, n) => {
+    const fig = DIBUJOS[paso.t.id];
+    if (paso.tipo === 'figura') numFig++;
+    const hasta = n < pasos.length - 1 ? posicion(fig) : fig.fotogramas.length - 1;
+    const indices = paso.tipo === 'figura' ? fig.fotogramas.slice(0, hasta + 1).map((_, i) => i) : [posicion(fig)];
+    indices.forEach((i, m) => {
+      const { giro, centroGiro, ...f } = fig.fotogramas[i];
+      // Solo la primera figura puede empezar desde el suelo; las demás van en el aire.
+      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: n === 0 && !!fig.suelo };
+      if (m > 0) {
+        if (giro) fr.giro = giro;
+        if (centroGiro) fr.centroGiro = centroGiro;
+      } else if (fotogramas.length) {
+        const e = empalme(fotogramas[fotogramas.length - 1], fr);
+        if (e) Object.assign(fr, e);
+      }
+      fotogramas.push(fr);
+      info.push({ n, paso, i, total: fig.fotogramas.length, numFig });
+    });
+  });
+  return { fig: { fotogramas }, info };
+}
+
+// Reproductor del combo entero, sincronizado con la lista del combo.
+function montarCombo(pasos, ol) {
+  const { fig, info } = dibujoCombo(pasos);
+  const nFig = figurasDe(pasos);
+  const texto = document.createElement('p');
+  texto.className = 'dib-texto';
+  const r = crearReproductor(fig, {
+    texto: j => {
+      const { paso, i, total, numFig } = info[j];
+      return paso.tipo === 'figura'
+        ? { corto: `Figura ${numFig} de ${nFig}`, aria: `Combo: ${paso.t.nombre}, paso ${i + 1} de ${total}` }
+        : { corto: 'Vuelta', aria: `Combo: vuelve a ${paso.t.nombre.toLowerCase()}` };
+    },
+    alMarcar: j => {
+      const { n, paso, i } = info[j];
+      [...ol.children].forEach((li, m) => li.classList.toggle('actual', m === n));
+      texto.textContent = paso.tipo === 'figura'
+        ? `${paso.t.nombre} · ${i + 1}. ${paso.t.pasos[i]}`
+        : `↩ Vuelve a ${paso.t.nombre.toLowerCase()}`;
+    },
+    visible: () => r.wrap.isConnected && !document.getElementById('view-combos').hidden && !els.sheet.open,
+    pausa: 700
+  });
+  r.wrap.classList.add('dibujo-combo');
+  r.wrap.style.setProperty('--ap', `var(--${combo.aparato})`);
+  r.wrap.append(texto);
+  r.ir(0, false);
+  if (!movimientoReducido()) requestAnimationFrame(r.reproducir);
+  return r.wrap;
+}
+
 function chip(label, pressed, onClick) {
   const b = document.createElement('button');
   b.className = 'chip';
@@ -605,7 +711,15 @@ function mostrarCombo() {
       ol.append(li);
     }
   }
-  out.push(ol);
+  if (pasos.every(p => tieneAnimacion(p.t))) {
+    out.push(montarCombo(pasos, ol), ol);
+  } else {
+    out.push(ol);
+    const p = document.createElement('p');
+    p.className = 'combo-note';
+    p.textContent = 'Para ver el combo animado de seguido, elige «En todos los pasos» en Animación.';
+    out.push(p);
+  }
 
   const condiciones = [`Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`];
   if (combo.tipo === 'estaticos') condiciones.push('solo estáticos');

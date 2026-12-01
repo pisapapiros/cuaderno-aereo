@@ -24,9 +24,15 @@
 // Los fotogramas se dibujan siempre de frente (cabeza abajo, la izquierda sigue
 // a la izquierda); con giro de 180 la animación ya empareja cada extremidad
 // con la del otro lado para que el cuerpo ruede sin aplastarse.
+// Si hace falta, `espejo: true/false` fuerza ese emparejamiento (por defecto,
+// solo cuando el giro pasa de 90°).
 // El giro es alrededor del centro del tronco; con `centroGiro: 'cadera'` (o
 // cualquier otra articulación) gira alrededor de ese punto, p. ej. la barra.
 // `suelo: true` dibuja el suelo, para las figuras que empiezan de pie.
+// `posicion: n` (opcional) es el fotograma (desde 0) en el que la figura se
+// mantiene, si no es el último: p. ej. la invertida de straps, que termina
+// bajando a la colgada. En el combo animado, la figura siguiente y las vueltas
+// salen de ese fotograma.
 // Entre fotogramas, las articulaciones se interpolan, así que basta con
 // mantener las mismas articulaciones en todos los fotogramas de una figura.
 
@@ -129,6 +135,7 @@ const DIBUJOS = {
   },
 
   'str-invertida': {
+    posicion: 2,
     aparato: [['anclaje', [100, 10]], ['linea', [100, 10], 'manoI'], ['lazo', 'manoI'],
               ['linea', [100, 10], 'manoD'], ['lazo', 'manoD']],
     fotogramas: [
