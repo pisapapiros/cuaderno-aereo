@@ -73,8 +73,8 @@ Con «Animación: en todos los pasos», el generador solo usa figuras que tienen
 dibujo en `dibujos.js`. Las entradas se siguen respetando, así que una figura
 animada solo aparece si también tiene dibujo alguna de las figuras de su
 `desde`: al animar una figura nueva, comprueba que su entrada está animada.
-Ahora mismo hay dibujos suficientes para que los combos con animación salgan
-igual de largos que sin ella, con cualquier aparato, nivel y tipo.
+Ahora mismo todas las figuras tienen dibujo, así que este ajuste solo cambia
+algo si se añade una figura nueva sin animar.
 
 Cuando todas las figuras del combo tienen dibujo, encima de la lista sale el
 combo animado de seguido: las figuras se encadenan una tras otra, con las
