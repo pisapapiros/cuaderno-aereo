@@ -87,6 +87,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sheet h2{margin:0;font-size:22px;line-height:1.25}
 .sheet h2:focus{outline:none}
 .sheet .alias{color:var(--muted);font-size:14px;margin-top:2px}
+.sheet .otros{color:var(--muted);font-size:13px;font-style:italic;margin-top:4px;line-height:1.4}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 .tag{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
 .tag.ap{color:var(--ap);border-color:var(--ap)}
@@ -214,7 +215,7 @@ function matches(t) {
   if (state.soloFavs && !favs.has(t.id)) return false;
   if (state.soloDinamicos && !t.dinamico) return false;
   if (!state.q) return true;
-  const hay = norm([t.nombre, t.alias, APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
+  const hay = norm([t.nombre, t.alias, ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
   return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
 
@@ -320,6 +321,12 @@ function openSheet(t) {
   alias.className = 'alias';
   alias.textContent = t.alias;
   top.append(grab, h2, alias);
+  if (t.otros && t.otros.length) {
+    const otros = document.createElement('div');
+    otros.className = 'otros';
+    otros.textContent = `También: ${t.otros.join(' · ')}`;
+    top.append(otros);
+  }
 
   const tags = document.createElement('div');
   tags.className = 'tags';

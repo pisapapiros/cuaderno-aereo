@@ -19,7 +19,8 @@ Sitio estático sin dependencias ni build: se despliega tal cual.
 
 Las figuras están en `tricks.js`. Añadir una es meter un objeto más en `TRUCOS`
 con `id`, `nombre`, `alias`, `aparato`, `nivel` (1-3), `pasos`, `requisitos`,
-y opcionalmente `errores`, `seguridad` y `dinamico: true` (caídas, giros,
+y opcionalmente `otros` (nombres alternativos en español o inglés; salen en la
+ficha y cuentan para la búsqueda), `errores`, `seguridad` y `dinamico: true` (caídas, giros,
 batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
 
 ### Combos
