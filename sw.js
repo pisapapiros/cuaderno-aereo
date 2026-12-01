@@ -1,5 +1,5 @@
-const CACHE = 'cuaderno-aereo-v4';
-const ASSETS = ['./', 'index.html', 'tricks.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'cuaderno-aereo-v5';
+const ASSETS = ['./', 'index.html', 'tricks.js', 'dibujos.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -19,6 +19,9 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Los vídeos se piden por trozos (Range) y la caché no admite respuestas
+  // parciales: se sirven siempre desde la red.
+  if (e.request.headers.has('range') || /\.(mp4|webm|mov|m4v)$/i.test(new URL(e.request.url).pathname)) return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
       const net = fetch(e.request).then(res => {

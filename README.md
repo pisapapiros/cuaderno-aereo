@@ -23,6 +23,21 @@ y opcionalmente `otros` (nombres alternativos en español o inglés; salen en la
 ficha y cuentan para la búsqueda), `errores`, `seguridad` y `dinamico: true` (caídas, giros,
 batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
 
+### Dibujos y vídeos
+
+- **Dibujos**: están en `dibujos.js`, por `id` de figura. Cada figura tiene un
+  fotograma por paso (la pose del monigote al terminar ese paso) y el aparato.
+  En la ficha, el monigote recorre los pasos al abrirla, se puede avanzar paso
+  a paso y el paso actual se resalta en la lista. El formato está explicado al
+  principio de `dibujos.js`. Los colores salen del CSS, así que siguen el color
+  del aparato y el modo claro/oscuro.
+- **Vídeos**: campo opcional `video` en la figura. Puede ser un archivo del
+  sitio (`video:'videos/tel-invertida.mp4'`), que se reproduce en la ficha al
+  pulsar «Ver vídeo», o un enlace (`video:'https://…'`), que se abre fuera.
+  Mejor `mp4` corto, sin sonido y de pocos MB. Los vídeos no se guardan para
+  usar sin conexión. Si sale alguien que no seas tú, pide permiso antes de
+  subirlo: el repositorio es público.
+
 ### Combos
 
 El generador de combos encadena figuras según de dónde se entra a cada una:

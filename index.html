@@ -68,6 +68,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .card-name{font-weight:600;font-size:16px}
 .card-meta{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .level{color:var(--ap);font-size:12px;letter-spacing:2px;flex:0 0 auto}
+.anim-ico{flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center}
+.anim-ico svg{width:20px;height:20px}
+.anim-ico circle{fill:none;stroke:var(--ap);stroke-width:1.6}
+.anim-ico path{fill:var(--ap)}
 .star{
   flex:0 0 auto; width:44px; height:44px; display:grid; place-items:center;
   background:none;border:none;cursor:pointer;font-size:20px;color:var(--line);
@@ -127,6 +131,29 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
   font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
   color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-radius:999px;
 }
+.dibujo{margin:16px 0 0;padding:14px;display:grid;place-items:center;background:var(--surface-2);border-radius:12px;color:var(--text)}
+.dibujo svg{display:block;width:100%;max-width:160px;height:auto}
+.dibujo .ap{fill:none;stroke:var(--ap);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dibujo .barra{stroke:var(--ap);stroke-width:7;stroke-linecap:round}
+.dibujo .cuerpo{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.dibujo .cabeza{fill:currentColor}
+.dibujo .anclaje{fill:var(--muted)}
+.dibujo .suelo{stroke:var(--line);stroke-width:3;stroke-dasharray:6 7;stroke-linecap:round}
+.dib-ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dib-btn{
+  width:40px; height:40px; display:grid; place-items:center; padding:0;
+  background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:50%;
+  font:inherit; font-size:18px; line-height:1; cursor:pointer;
+}
+.dib-btn:disabled{opacity:.35;cursor:default}
+.dib-paso{min-width:96px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sheet ol.con-dibujo li{color:var(--muted);cursor:pointer}
+.sheet ol.con-dibujo li.actual{color:var(--text);font-weight:600}
+.sheet ol.con-dibujo li.actual::marker{color:var(--ap)}
+.media{margin-top:12px}
+.media .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none;box-sizing:border-box}
+.media video{display:block;width:100%;max-height:60vh;border-radius:12px;background:#000}
+.media-note{color:var(--muted);font-size:12px;margin:6px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -160,6 +187,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 24px 32px
 </footer>
 <dialog id="sheet"><div class="sheet" id="sheet-body"></div></dialog>
 <script src="tricks.js"></script>
+<script src="dibujos.js"></script>
 <script>
 const NIVELES = {1:'Básico',2:'Intermedio',3:'Avanzado'};
 const FAV_KEY = 'cuaderno-aereo:favs';
@@ -169,7 +197,8 @@ try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} };
 
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const state = { q: '', aparato: null, nivel: null, soloFavs: false, soloDinamicos: false };
+const state = { q: '', aparato: null, nivel: null, soloFavs: false, soloDinamicos: false, soloAnimadas: false };
+const tieneAnimacion = t => typeof DIBUJOS !== 'undefined' && !!DIBUJOS[t.id];
 
 const els = {
   q: document.getElementById('q'),
@@ -197,6 +226,9 @@ function buildFilters() {
   els.filters.append(mk('Dinámicos', state.soloDinamicos, () => {
     state.soloDinamicos = !state.soloDinamicos; buildFilters(); render();
   }));
+  els.filters.append(mk('▶ Con animación', state.soloAnimadas, () => {
+    state.soloAnimadas = !state.soloAnimadas; buildFilters(); render();
+  }));
   for (const [key, ap] of Object.entries(APARATOS)) {
     els.filters.append(mk(ap.nombre, state.aparato === key, () => {
       state.aparato = state.aparato === key ? null : key; buildFilters(); render();
@@ -214,6 +246,7 @@ function matches(t) {
   if (state.nivel && t.nivel !== state.nivel) return false;
   if (state.soloFavs && !favs.has(t.id)) return false;
   if (state.soloDinamicos && !t.dinamico) return false;
+  if (state.soloAnimadas && !tieneAnimacion(t)) return false;
   if (!state.q) return true;
   const hay = norm([t.nombre, t.alias, ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
   return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
@@ -248,7 +281,17 @@ function card(t) {
   lvl.textContent = '●'.repeat(t.nivel) + '○'.repeat(3 - t.nivel);
   lvl.setAttribute('aria-label', NIVELES[t.nivel]);
 
-  btn.append(main, lvl);
+  if (tieneAnimacion(t)) {
+    const anim = document.createElement('span');
+    anim.className = 'anim-ico';
+    anim.setAttribute('role', 'img');
+    anim.setAttribute('aria-label', 'Con animación');
+    anim.title = 'Con animación paso a paso';
+    anim.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M8 6.5 L14 10 L8 13.5 Z"/></svg>';
+    btn.append(main, anim, lvl);
+  } else {
+    btn.append(main, lvl);
+  }
 
   const star = document.createElement('button');
   star.className = 'star';
@@ -305,6 +348,234 @@ function section(title, items, ordered) {
   return [h, l];
 }
 
+/* ---------- Dibujos paso a paso (datos en dibujos.js) ---------- */
+
+const ARTICULACIONES = ['cabeza', 'cuello', 'cadera', 'hombroI', 'hombroD', 'codoI', 'manoI',
+  'codoD', 'manoD', 'rodillaI', 'pieI', 'rodillaD', 'pieD'];
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerpPunto = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+
+const centroPose = p => lerpPunto(p.cuello, p.cadera, .5);
+function rotarPunto(p, c, grados) {
+  const a = grados * Math.PI / 180, s = Math.sin(a), co = Math.cos(a);
+  const dx = p[0] - c[0], dy = p[1] - c[1];
+  return [c[0] + dx * co - dy * s, c[1] + dx * s + dy * co];
+}
+
+// Sin giro, cada articulación va en línea recta de A a B. Con giro (grados),
+// el cuerpo además rota alrededor de su centro: así una invertida rueda en vez
+// de aplastarse a mitad de camino.
+function poseIntermedia(a, b, k, giro = 0, pivote = null) {
+  const pose = {};
+  if (!giro) {
+    for (const j of ARTICULACIONES) if (a[j] && b[j]) pose[j] = lerpPunto(a[j], b[j], k);
+    return pose;
+  }
+  const cA = pivote ? a[pivote] : centroPose(a), cB = pivote ? b[pivote] : centroPose(b);
+  const c = lerpPunto(cA, cB, k);
+  // Los dibujos son de frente: cabeza abajo, la pierna izquierda sigue a la
+  // izquierda. Al rotar 180° en el plano del dibujo pasaría a la derecha, así
+  // que en ese caso cada extremidad se empareja con la del otro lado.
+  const espejo = Math.abs((((giro % 360) + 360) % 360) - 180) < 1e-6;
+  const pareja = j => !espejo ? j : j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
+  for (const j of ARTICULACIONES) {
+    if (!a[j] || !b[pareja(j)]) continue;
+    const bRecta = rotarPunto(b[pareja(j)], cB, -giro);     // B devuelta a la orientación de A
+    const forma = lerpPunto(a[j], [bRecta[0] - cB[0] + cA[0], bRecta[1] - cB[1] + cA[1]], k);
+    pose[j] = rotarPunto([forma[0] - cA[0] + c[0], forma[1] - cA[1] + c[1]], c, giro * k);
+  }
+  return pose;
+}
+
+// Giro acumulado entre dos fotogramas (negativo si se va hacia atrás).
+function giroEntre(fig, i, j) {
+  let g = 0;
+  for (let n = Math.min(i, j) + 1; n <= Math.max(i, j); n++) g += fig.fotogramas[n].giro || 0;
+  return j < i ? -g : g;
+}
+
+// Convierte las piezas del aparato en coordenadas: los nombres de articulación
+// se sustituyen por la posición de esa articulación en la pose dada.
+const resolverAparato = (piezas, pose) =>
+  piezas.map(([tipo, ...pts]) => [tipo, ...pts.map(p => typeof p === 'string' ? pose[p] : p)]);
+
+// Estado del dibujo a una fracción k del camino entre el fotograma i y el j.
+function estadoDibujo(fig, i, j, k) {
+  const A = fig.fotogramas[i], B = fig.fotogramas[j];
+  const piezasA = A.aparato || fig.aparato || [];
+  const piezasB = B.aparato || fig.aparato || [];
+  const pivote = (j > i ? B : A).centroGiro || null;   // lo marca el fotograma que tiene el giro
+  const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), pivote);
+  const mismaForma = piezasA.length === piezasB.length && piezasA.every((p, n) => p[0] === piezasB[n][0]);
+  let aparato;
+  if (mismaForma) {
+    // Los puntos atados al cuerpo siguen a la pose; los fijos se interpolan.
+    aparato = piezasB.map((pieza, n) => [pieza[0], ...pieza.slice(1).map((pb, m) => {
+      const pa = piezasA[n][m + 1];
+      if (typeof pb === 'string') return pose[pb];
+      return lerpPunto(typeof pa === 'string' ? A[pa] : pa, pb, k);
+    })]);
+  } else {
+    aparato = resolverAparato(piezasB, pose);
+  }
+  return { pose, aparato };
+}
+
+function svgDibujo(fig, { pose, aparato }, etiqueta) {
+  const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  const detras = [], delante = [];
+  for (const [tipo, a, b] of aparato) {
+    if (tipo === 'linea') detras.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'cuerda') delante.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'barra') detras.push(`<path class="barra" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'anclaje') detras.push(`<circle class="anclaje" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
+    else if (tipo === 'lazo') delante.push(`<ellipse class="ap" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" rx="6" ry="9"/>`);
+    else if (tipo === 'envoltura') delante.push(`<path class="ap" d="M${(a[0] - 8).toFixed(1)} ${(a[1] + 1).toFixed(1)} q8 -8 16 0 q-8 8 -16 0"/>`);
+  }
+  const hI = pose.hombroI || pose.cuello, hD = pose.hombroD || pose.cuello;
+  let d = `M${P(pose.cuello)} L${P(pose.cadera)}`
+    + ` M${P(hI)} L${P(pose.codoI)} L${P(pose.manoI)} M${P(hD)} L${P(pose.codoD)} L${P(pose.manoD)}`
+    + ` M${P(pose.cadera)} L${P(pose.rodillaI)} L${P(pose.pieI)} M${P(pose.cadera)} L${P(pose.rodillaD)} L${P(pose.pieD)}`;
+  if (pose.hombroI && pose.hombroD) d += ` M${P(pose.hombroI)} L${P(pose.hombroD)}`;
+  return `<svg viewBox="0 0 200 240" role="img" aria-label="${etiqueta}">`
+    + (fig.suelo ? '<path class="suelo" d="M30 237 L170 237"/>' : '')
+    + detras.join('')
+    + `<path class="cuerpo" d="${d}"/><circle class="cabeza" cx="${pose.cabeza[0].toFixed(1)}" cy="${pose.cabeza[1].toFixed(1)}" r="12"/>`
+    + delante.join('') + '</svg>';
+}
+
+// Monta el dibujo con sus controles y lo sincroniza con la lista de pasos.
+function montarDibujo(t, fig, olPasos) {
+  const N = fig.fotogramas.length;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wrap = document.createElement('figure');
+  wrap.className = 'dibujo';
+  const lienzo = document.createElement('div');
+  const ctrl = document.createElement('div');
+  ctrl.className = 'dib-ctrl';
+  const boton = (texto, aria) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dib-btn';
+    b.textContent = texto;
+    b.setAttribute('aria-label', aria);
+    return b;
+  };
+  const prev = boton('‹', 'Paso anterior');
+  const next = boton('›', 'Paso siguiente');
+  const play = boton('▶', 'Reproducir el movimiento');
+  const etiqueta = document.createElement('span');
+  etiqueta.className = 'dib-paso';
+  etiqueta.setAttribute('aria-live', 'polite');
+  ctrl.append(prev, etiqueta, next, play);
+  wrap.append(lienzo, ctrl);
+  olPasos.classList.add('con-dibujo');
+
+  let actual = N - 1, frame = null, espera = null;
+  const visible = () => els.sheet.open && els.sheet.dataset.id === t.id;
+  const pintar = (i, j, k) => {
+    lienzo.innerHTML = svgDibujo(fig, estadoDibujo(fig, i, j, k), `${t.nombre}: paso ${j + 1} de ${N}`);
+  };
+  const marcar = i => {
+    etiqueta.textContent = `Paso ${i + 1} de ${N}`;
+    [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i));
+    prev.disabled = i === 0;
+    next.disabled = i === N - 1;
+  };
+  const ir = (j, suave = true) => new Promise(fin => {
+    cancelAnimationFrame(frame);
+    const desde = actual;
+    actual = j;
+    marcar(j);
+    if (!suave || reducido || desde === j) { pintar(j, j, 1); fin(); return; }
+    const t0 = performance.now(), dur = 650;
+    const tick = ahora => {
+      const k = Math.min(1, (ahora - t0) / dur);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pintar(desde, j, e);
+      if (k < 1 && visible()) frame = requestAnimationFrame(tick); else fin();
+    };
+    frame = requestAnimationFrame(tick);
+  });
+  const parar = () => {
+    clearTimeout(espera);
+    espera = null;
+    play.textContent = '▶';
+    play.setAttribute('aria-label', 'Reproducir el movimiento');
+  };
+  const reproducir = () => {
+    parar();
+    play.textContent = '❚❚';
+    play.setAttribute('aria-label', 'Pausar');
+    ir(0, false);
+    let i = 0;
+    const siguiente = () => {
+      if (!visible() || i >= N - 1) return parar();
+      i++;
+      ir(i).then(() => {
+        if (espera === null) return;          // se paró a mitad
+        if (i >= N - 1) parar(); else espera = setTimeout(siguiente, 900);
+      });
+    };
+    espera = setTimeout(siguiente, 900);
+  };
+
+  prev.addEventListener('click', () => { parar(); ir(Math.max(0, actual - 1)); });
+  next.addEventListener('click', () => { parar(); ir(Math.min(N - 1, actual + 1)); });
+  play.addEventListener('click', () => (espera !== null ? parar() : reproducir()));
+  [...olPasos.children].forEach((li, n) => {
+    if (n < N) li.addEventListener('click', () => { parar(); ir(n); });
+  });
+
+  ir(N - 1, false);
+  if (!reducido) requestAnimationFrame(reproducir);
+  return wrap;
+}
+
+// `video` puede ser un archivo del propio sitio (p. ej. 'videos/tel-invertida.mp4'),
+// que se reproduce dentro de la ficha, o un enlace externo (https://…), que se abre fuera.
+function bloqueVideo(t) {
+  const wrap = document.createElement('div');
+  wrap.className = 'media';
+  const externo = /^https?:\/\//i.test(t.video);
+  if (externo) {
+    const a = document.createElement('a');
+    a.className = 'btn';
+    a.href = t.video;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = '▶ Ver vídeo';
+    const note = document.createElement('p');
+    note.className = 'media-note';
+    note.textContent = 'Se abre fuera de la app y necesita conexión.';
+    wrap.append(a, note);
+  } else {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.type = 'button';
+    btn.textContent = '▶ Ver vídeo';
+    btn.addEventListener('click', () => {
+      const v = document.createElement('video');
+      v.src = t.video;
+      v.controls = true;
+      v.playsInline = true;
+      v.muted = true;
+      v.loop = true;
+      v.autoplay = true;
+      v.setAttribute('aria-label', `Vídeo: ${t.nombre}`);
+      v.addEventListener('error', () => {
+        const p = document.createElement('p');
+        p.className = 'media-note';
+        p.textContent = 'No se ha podido cargar el vídeo. Puede que necesites conexión.';
+        wrap.replaceChildren(p);
+      });
+      wrap.replaceChildren(v);
+    });
+    wrap.append(btn);
+  }
+  return wrap;
+}
+
 function openSheet(t) {
   els.sheet.dataset.id = t.id;
   const b = els.sheetBody;
@@ -345,7 +616,10 @@ function openSheet(t) {
   }
 
   b.append(top, tags);
-  b.append(...section('Cómo se ejecuta', t.pasos, true));
+  const [hPasos, olPasos] = section('Cómo se ejecuta', t.pasos, true);
+  if (typeof DIBUJOS !== 'undefined' && DIBUJOS[t.id]) b.append(montarDibujo(t, DIBUJOS[t.id], olPasos));
+  if (t.video) b.append(bloqueVideo(t));
+  b.append(hPasos, olPasos);
   b.append(...section('Antes de intentarlo', t.requisitos, false));
   if (t.errores) b.append(...section('Errores comunes', t.errores, false));
 
