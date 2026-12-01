@@ -11,6 +11,19 @@ consultar desde el móvil durante el entrenamiento.
 
 Sitio estático sin dependencias ni build: se despliega tal cual.
 
+## Seguridad
+
+`index.html` lleva una Content Security Policy que solo deja cargar scripts,
+estilos, imágenes y vídeos del propio sitio, y nada de código inline. Por eso:
+
+- El JavaScript va en `app.js` y el CSS en `styles.css`, nunca en `<script>`
+  o `<style>` dentro del HTML, ni en atributos `onclick=` o `style=` escritos
+  en HTML (desde JS, `elemento.style` sí funciona).
+- Si añades un archivo nuevo, mételo también en `ASSETS` de `sw.js` y sube
+  la versión de `CACHE`.
+- Si algún día hace falta cargar algo de otro dominio, hay que añadirlo a la
+  CSP a propósito.
+
 ## En local
 
     python3 -m http.server 8777
@@ -33,7 +46,8 @@ batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
   del aparato y el modo claro/oscuro.
 - **Vídeos**: campo opcional `video` en la figura. Puede ser un archivo del
   sitio (`video:'videos/tel-invertida.mp4'`), que se reproduce en la ficha al
-  pulsar «Ver vídeo», o un enlace (`video:'https://…'`), que se abre fuera.
+  pulsar «Ver vídeo», o un enlace (`video:'https://…'`), que se abre fuera. Solo se admiten enlaces
+  `https://`; cualquier otro (`http://`, `javascript:`…) se ignora.
   Mejor `mp4` corto, sin sonido y de pocos MB. Los vídeos no se guardan para
   usar sin conexión. Si sale alguien que no seas tú, pide permiso antes de
   subirlo: el repositorio es público.

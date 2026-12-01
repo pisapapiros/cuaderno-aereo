@@ -1,0 +1,658 @@
+const NIVELES = {1:'Básico',2:'Intermedio',3:'Avanzado'};
+const FAV_KEY = 'cuaderno-aereo:favs';
+
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch (e) {}
+const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} };
+
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const state = { q: '', aparato: null, nivel: null, soloFavs: false, soloDinamicos: false, soloAnimadas: false };
+const tieneAnimacion = t => typeof DIBUJOS !== 'undefined' && !!DIBUJOS[t.id];
+
+const els = {
+  q: document.getElementById('q'),
+  filters: document.getElementById('filters'),
+  list: document.getElementById('list'),
+  count: document.getElementById('count'),
+  sheet: document.getElementById('sheet'),
+  sheetBody: document.getElementById('sheet-body')
+};
+
+function buildFilters() {
+  const mk = (label, pressed, onClick, cls) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (cls ? ' ' + cls : '');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  els.filters.replaceChildren();
+  els.filters.append(mk('★ Entrenando', state.soloFavs, () => {
+    state.soloFavs = !state.soloFavs; buildFilters(); render();
+  }, 'fav'));
+  els.filters.append(mk('Dinámicos', state.soloDinamicos, () => {
+    state.soloDinamicos = !state.soloDinamicos; buildFilters(); render();
+  }));
+  els.filters.append(mk('▶ Con animación', state.soloAnimadas, () => {
+    state.soloAnimadas = !state.soloAnimadas; buildFilters(); render();
+  }));
+  for (const [key, ap] of Object.entries(APARATOS)) {
+    els.filters.append(mk(ap.nombre, state.aparato === key, () => {
+      state.aparato = state.aparato === key ? null : key; buildFilters(); render();
+    }));
+  }
+  for (const n of [1, 2, 3]) {
+    els.filters.append(mk(NIVELES[n], state.nivel === n, () => {
+      state.nivel = state.nivel === n ? null : n; buildFilters(); render();
+    }));
+  }
+}
+
+function matches(t) {
+  if (state.aparato && t.aparato !== state.aparato) return false;
+  if (state.nivel && t.nivel !== state.nivel) return false;
+  if (state.soloFavs && !favs.has(t.id)) return false;
+  if (state.soloDinamicos && !t.dinamico) return false;
+  if (state.soloAnimadas && !tieneAnimacion(t)) return false;
+  if (!state.q) return true;
+  const hay = norm([t.nombre, t.alias, ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
+  return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+
+function card(t) {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'card';
+  btn.type = 'button';
+  btn.style.setProperty('--ap', `var(--${t.aparato})`);
+  btn.addEventListener('click', () => openSheet(t));
+
+  const main = document.createElement('div');
+  main.className = 'card-main';
+  const name = document.createElement('div');
+  name.className = 'card-name';
+  name.textContent = t.nombre;
+  if (t.dinamico) {
+    const dyn = document.createElement('span');
+    dyn.className = 'dyn';
+    dyn.textContent = 'Dinámico';
+    name.append(' ', dyn);
+  }
+  const meta = document.createElement('div');
+  meta.className = 'card-meta';
+  meta.textContent = `${APARATOS[t.aparato].nombre} · ${t.alias}`;
+  main.append(name, meta);
+
+  const lvl = document.createElement('span');
+  lvl.className = 'level';
+  lvl.textContent = '●'.repeat(t.nivel) + '○'.repeat(3 - t.nivel);
+  lvl.setAttribute('aria-label', NIVELES[t.nivel]);
+
+  if (tieneAnimacion(t)) {
+    const anim = document.createElement('span');
+    anim.className = 'anim-ico';
+    anim.setAttribute('role', 'img');
+    anim.setAttribute('aria-label', 'Con animación');
+    anim.title = 'Con animación paso a paso';
+    anim.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M8 6.5 L14 10 L8 13.5 Z"/></svg>';
+    btn.append(main, anim, lvl);
+  } else {
+    btn.append(main, lvl);
+  }
+
+  const star = document.createElement('button');
+  star.className = 'star';
+  star.type = 'button';
+  star.textContent = '★';
+  star.dataset.id = t.id;
+  star.setAttribute('aria-pressed', String(favs.has(t.id)));
+  star.setAttribute('aria-label', `Marcar ${t.nombre} como en entrenamiento`);
+  star.addEventListener('click', e => { e.stopPropagation(); toggleFav(t.id); });
+
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:4px';
+  row.append(btn, star);
+  li.append(row);
+  return li;
+}
+
+function toggleFav(id) {
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  saveFavs();
+  render();
+  for (const s of document.querySelectorAll(`#c-result .star[data-id="${id}"]`)) s.setAttribute('aria-pressed', String(favs.has(id)));
+  if (els.sheet.open && els.sheet.dataset.id === id) {
+    const b = els.sheetBody.querySelector('.primary');
+    if (b) { b.setAttribute('aria-pressed', String(favs.has(id))); b.textContent = favs.has(id) ? '★ Entrenando' : '☆ Marcar'; }
+  }
+}
+
+function render() {
+  const found = TRUCOS.filter(matches);
+  els.list.replaceChildren(...found.map(card));
+  els.count.textContent = found.length
+    ? `${found.length} ${found.length === 1 ? 'figura' : 'figuras'}`
+    : '';
+  if (!found.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = state.soloFavs && !favs.size
+      ? 'Aún no has marcado ninguna figura. Toca la ★ de las que estés trabajando.'
+      : 'Nada por aquí. Prueba con otra búsqueda.';
+    els.list.replaceChildren(p);
+  }
+}
+
+function section(title, items, ordered) {
+  const h = document.createElement('h3');
+  h.textContent = title;
+  const l = document.createElement(ordered ? 'ol' : 'ul');
+  for (const it of items) {
+    const li = document.createElement('li');
+    li.textContent = it;
+    l.append(li);
+  }
+  return [h, l];
+}
+
+/* ---------- Dibujos paso a paso (datos en dibujos.js) ---------- */
+
+const ARTICULACIONES = ['cabeza', 'cuello', 'cadera', 'hombroI', 'hombroD', 'codoI', 'manoI',
+  'codoD', 'manoD', 'rodillaI', 'pieI', 'rodillaD', 'pieD'];
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerpPunto = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+
+const centroPose = p => lerpPunto(p.cuello, p.cadera, .5);
+function rotarPunto(p, c, grados) {
+  const a = grados * Math.PI / 180, s = Math.sin(a), co = Math.cos(a);
+  const dx = p[0] - c[0], dy = p[1] - c[1];
+  return [c[0] + dx * co - dy * s, c[1] + dx * s + dy * co];
+}
+
+// Sin giro, cada articulación va en línea recta de A a B. Con giro (grados),
+// el cuerpo además rota alrededor de su centro: así una invertida rueda en vez
+// de aplastarse a mitad de camino.
+function poseIntermedia(a, b, k, giro = 0, pivote = null) {
+  const pose = {};
+  if (!giro) {
+    for (const j of ARTICULACIONES) if (a[j] && b[j]) pose[j] = lerpPunto(a[j], b[j], k);
+    return pose;
+  }
+  const cA = pivote ? a[pivote] : centroPose(a), cB = pivote ? b[pivote] : centroPose(b);
+  const c = lerpPunto(cA, cB, k);
+  // Los dibujos son de frente: cabeza abajo, la pierna izquierda sigue a la
+  // izquierda. Al rotar en el plano del dibujo más de 90° pasaría a la derecha,
+  // así que en ese caso cada extremidad se empareja con la del otro lado.
+  const g = ((giro % 360) + 360) % 360;
+  const espejo = g > 90 && g < 270;
+  const pareja = j => !espejo ? j : j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
+  for (const j of ARTICULACIONES) {
+    if (!a[j] || !b[pareja(j)]) continue;
+    const bRecta = rotarPunto(b[pareja(j)], cB, -giro);     // B devuelta a la orientación de A
+    const forma = lerpPunto(a[j], [bRecta[0] - cB[0] + cA[0], bRecta[1] - cB[1] + cA[1]], k);
+    pose[j] = rotarPunto([forma[0] - cA[0] + c[0], forma[1] - cA[1] + c[1]], c, giro * k);
+  }
+  return pose;
+}
+
+// Giro acumulado entre dos fotogramas (negativo si se va hacia atrás).
+function giroEntre(fig, i, j) {
+  let g = 0;
+  for (let n = Math.min(i, j) + 1; n <= Math.max(i, j); n++) g += fig.fotogramas[n].giro || 0;
+  return j < i ? -g : g;
+}
+
+// Convierte las piezas del aparato en coordenadas: los nombres de articulación
+// se sustituyen por la posición de esa articulación en la pose dada.
+const resolverAparato = (piezas, pose) =>
+  piezas.map(([tipo, ...pts]) => [tipo, ...pts.map(p => typeof p === 'string' ? pose[p] : p)]);
+
+// Estado del dibujo a una fracción k del camino entre el fotograma i y el j.
+function estadoDibujo(fig, i, j, k) {
+  const A = fig.fotogramas[i], B = fig.fotogramas[j];
+  const piezasA = A.aparato || fig.aparato || [];
+  const piezasB = B.aparato || fig.aparato || [];
+  const pivote = (j > i ? B : A).centroGiro || null;   // lo marca el fotograma que tiene el giro
+  const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), pivote);
+  const mismaForma = piezasA.length === piezasB.length && piezasA.every((p, n) => p[0] === piezasB[n][0]);
+  let aparato;
+  if (mismaForma) {
+    // Los puntos atados al cuerpo siguen a la pose; los fijos se interpolan.
+    aparato = piezasB.map((pieza, n) => [pieza[0], ...pieza.slice(1).map((pb, m) => {
+      const pa = piezasA[n][m + 1];
+      if (typeof pb === 'string') return pose[pb];
+      return lerpPunto(typeof pa === 'string' ? A[pa] : pa, pb, k);
+    })]);
+  } else {
+    aparato = resolverAparato(piezasB, pose);
+  }
+  return { pose, aparato };
+}
+
+function svgDibujo(fig, { pose, aparato }, etiqueta) {
+  const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  const detras = [], delante = [];
+  for (const [tipo, a, b] of aparato) {
+    if (tipo === 'linea') detras.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'cuerda') delante.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'barra') detras.push(`<path class="barra" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'anclaje') detras.push(`<circle class="anclaje" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
+    else if (tipo === 'lazo') delante.push(`<ellipse class="ap" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" rx="6" ry="9"/>`);
+    else if (tipo === 'envoltura') delante.push(`<path class="ap" d="M${(a[0] - 8).toFixed(1)} ${(a[1] + 1).toFixed(1)} q8 -8 16 0 q-8 8 -16 0"/>`);
+  }
+  const hI = pose.hombroI || pose.cuello, hD = pose.hombroD || pose.cuello;
+  let d = `M${P(pose.cuello)} L${P(pose.cadera)}`
+    + ` M${P(hI)} L${P(pose.codoI)} L${P(pose.manoI)} M${P(hD)} L${P(pose.codoD)} L${P(pose.manoD)}`
+    + ` M${P(pose.cadera)} L${P(pose.rodillaI)} L${P(pose.pieI)} M${P(pose.cadera)} L${P(pose.rodillaD)} L${P(pose.pieD)}`;
+  if (pose.hombroI && pose.hombroD) d += ` M${P(pose.hombroI)} L${P(pose.hombroD)}`;
+  return `<svg viewBox="0 0 200 240" role="img" aria-label="${etiqueta}">`
+    + (fig.suelo ? '<path class="suelo" d="M30 237 L170 237"/>' : '')
+    + detras.join('')
+    + `<path class="cuerpo" d="${d}"/><circle class="cabeza" cx="${pose.cabeza[0].toFixed(1)}" cy="${pose.cabeza[1].toFixed(1)}" r="12"/>`
+    + delante.join('') + '</svg>';
+}
+
+// Monta el dibujo con sus controles y lo sincroniza con la lista de pasos.
+function montarDibujo(t, fig, olPasos) {
+  const N = fig.fotogramas.length;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wrap = document.createElement('figure');
+  wrap.className = 'dibujo';
+  const lienzo = document.createElement('div');
+  const ctrl = document.createElement('div');
+  ctrl.className = 'dib-ctrl';
+  const boton = (texto, aria) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dib-btn';
+    b.textContent = texto;
+    b.setAttribute('aria-label', aria);
+    return b;
+  };
+  const prev = boton('‹', 'Paso anterior');
+  const next = boton('›', 'Paso siguiente');
+  const play = boton('▶', 'Reproducir el movimiento');
+  const etiqueta = document.createElement('span');
+  etiqueta.className = 'dib-paso';
+  etiqueta.setAttribute('aria-live', 'polite');
+  ctrl.append(prev, etiqueta, next, play);
+  wrap.append(lienzo, ctrl);
+  olPasos.classList.add('con-dibujo');
+
+  let actual = N - 1, frame = null, espera = null;
+  const visible = () => els.sheet.open && els.sheet.dataset.id === t.id;
+  const pintar = (i, j, k) => {
+    lienzo.innerHTML = svgDibujo(fig, estadoDibujo(fig, i, j, k), `${t.nombre}: paso ${j + 1} de ${N}`);
+  };
+  const marcar = i => {
+    etiqueta.textContent = `Paso ${i + 1} de ${N}`;
+    [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i));
+    prev.disabled = i === 0;
+    next.disabled = i === N - 1;
+  };
+  const ir = (j, suave = true) => new Promise(fin => {
+    cancelAnimationFrame(frame);
+    const desde = actual;
+    actual = j;
+    marcar(j);
+    if (!suave || reducido || desde === j) { pintar(j, j, 1); fin(); return; }
+    const t0 = performance.now(), dur = 650;
+    const tick = ahora => {
+      const k = Math.min(1, (ahora - t0) / dur);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pintar(desde, j, e);
+      if (k < 1 && visible()) frame = requestAnimationFrame(tick); else fin();
+    };
+    frame = requestAnimationFrame(tick);
+  });
+  const parar = () => {
+    clearTimeout(espera);
+    espera = null;
+    play.textContent = '▶';
+    play.setAttribute('aria-label', 'Reproducir el movimiento');
+  };
+  const reproducir = () => {
+    parar();
+    play.textContent = '❚❚';
+    play.setAttribute('aria-label', 'Pausar');
+    ir(0, false);
+    let i = 0;
+    const siguiente = () => {
+      if (!visible() || i >= N - 1) return parar();
+      i++;
+      ir(i).then(() => {
+        if (espera === null) return;          // se paró a mitad
+        if (i >= N - 1) parar(); else espera = setTimeout(siguiente, 900);
+      });
+    };
+    espera = setTimeout(siguiente, 900);
+  };
+
+  prev.addEventListener('click', () => { parar(); ir(Math.max(0, actual - 1)); });
+  next.addEventListener('click', () => { parar(); ir(Math.min(N - 1, actual + 1)); });
+  play.addEventListener('click', () => (espera !== null ? parar() : reproducir()));
+  [...olPasos.children].forEach((li, n) => {
+    if (n < N) li.addEventListener('click', () => { parar(); ir(n); });
+  });
+
+  ir(N - 1, false);
+  if (!reducido) requestAnimationFrame(reproducir);
+  return wrap;
+}
+
+// `video` puede ser un archivo del propio sitio (p. ej. 'videos/tel-invertida.mp4'),
+// que se reproduce dentro de la ficha, o un enlace externo (https://…), que se abre fuera.
+// Cualquier otra cosa (http://, javascript:, //otro-sitio…) se descarta.
+const tipoVideo = v => {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  if (/^https:\/\/[^\s/]/i.test(v)) return 'externo';
+  if (/^[a-z][a-z0-9+.-]*:|^[\/\\]{2}/i.test(v.trim())) return null;
+  return 'local';
+};
+
+function bloqueVideo(t) {
+  const wrap = document.createElement('div');
+  wrap.className = 'media';
+  if (tipoVideo(t.video) === 'externo') {
+    const a = document.createElement('a');
+    a.className = 'btn';
+    a.href = t.video;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = '▶ Ver vídeo';
+    const note = document.createElement('p');
+    note.className = 'media-note';
+    note.textContent = 'Se abre fuera de la app y necesita conexión.';
+    wrap.append(a, note);
+  } else {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.type = 'button';
+    btn.textContent = '▶ Ver vídeo';
+    btn.addEventListener('click', () => {
+      const v = document.createElement('video');
+      v.src = t.video;
+      v.controls = true;
+      v.playsInline = true;
+      v.muted = true;
+      v.loop = true;
+      v.autoplay = true;
+      v.setAttribute('aria-label', `Vídeo: ${t.nombre}`);
+      v.addEventListener('error', () => {
+        const p = document.createElement('p');
+        p.className = 'media-note';
+        p.textContent = 'No se ha podido cargar el vídeo. Puede que necesites conexión.';
+        wrap.replaceChildren(p);
+      });
+      wrap.replaceChildren(v);
+    });
+    wrap.append(btn);
+  }
+  return wrap;
+}
+
+function openSheet(t) {
+  els.sheet.dataset.id = t.id;
+  const b = els.sheetBody;
+  b.replaceChildren();
+  b.style.setProperty('--ap', `var(--${t.aparato})`);
+
+  const top = document.createElement('div');
+  top.className = 'sheet-top';
+  const grab = document.createElement('div');
+  grab.className = 'grabber';
+  const h2 = document.createElement('h2');
+  h2.textContent = t.nombre;
+  const alias = document.createElement('div');
+  alias.className = 'alias';
+  alias.textContent = t.alias;
+  top.append(grab, h2, alias);
+  if (t.otros && t.otros.length) {
+    const otros = document.createElement('div');
+    otros.className = 'otros';
+    otros.textContent = `También: ${t.otros.join(' · ')}`;
+    top.append(otros);
+  }
+
+  const tags = document.createElement('div');
+  tags.className = 'tags';
+  const t1 = document.createElement('span');
+  t1.className = 'tag ap';
+  t1.textContent = APARATOS[t.aparato].nombre;
+  const t2 = document.createElement('span');
+  t2.className = 'tag';
+  t2.textContent = NIVELES[t.nivel];
+  tags.append(t1, t2);
+  if (t.dinamico) {
+    const t3 = document.createElement('span');
+    t3.className = 'tag';
+    t3.textContent = 'Dinámico';
+    tags.append(t3);
+  }
+
+  b.append(top, tags);
+  const [hPasos, olPasos] = section('Cómo se ejecuta', t.pasos, true);
+  if (typeof DIBUJOS !== 'undefined' && DIBUJOS[t.id]) b.append(montarDibujo(t, DIBUJOS[t.id], olPasos));
+  if (tipoVideo(t.video)) b.append(bloqueVideo(t));
+  b.append(hPasos, olPasos);
+  b.append(...section('Antes de intentarlo', t.requisitos, false));
+  if (t.errores) b.append(...section('Errores comunes', t.errores, false));
+
+  if (t.seguridad) {
+    const s = document.createElement('div');
+    s.className = 'safety';
+    const strong = document.createElement('strong');
+    strong.textContent = 'Seguridad';
+    s.append(strong, document.createTextNode(t.seguridad));
+    b.append(s);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'sheet-actions';
+  const fav = document.createElement('button');
+  fav.className = 'btn primary';
+  fav.type = 'button';
+  fav.setAttribute('aria-pressed', String(favs.has(t.id)));
+  fav.textContent = favs.has(t.id) ? '★ Entrenando' : '☆ Marcar';
+  fav.addEventListener('click', () => toggleFav(t.id));
+  const close = document.createElement('button');
+  close.className = 'btn';
+  close.type = 'button';
+  close.textContent = 'Cerrar';
+  close.addEventListener('click', () => els.sheet.close());
+  actions.append(fav, close);
+  b.append(actions);
+
+  els.sheet.showModal();
+  els.sheet.scrollTop = 0;
+  h2.tabIndex = -1;
+  h2.focus({ preventScroll: true });
+}
+
+/* ---------- Combos ---------- */
+
+const porId = Object.fromEntries(TRUCOS.map(t => [t.id, t]));
+const salidas = {};
+for (const t of TRUCOS) for (const d of t.desde || []) (salidas[d] ||= []).push(t);
+
+const TIPOS = { mezcla: 'Mezcla', estaticos: 'Solo estáticos', dinamico: 'Con dinámico' };
+const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', ultimo: null };
+const cEls = {
+  aparato: document.getElementById('c-aparato'),
+  nivel: document.getElementById('c-nivel'),
+  largo: document.getElementById('c-largo'),
+  tipo: document.getElementById('c-tipo'),
+  result: document.getElementById('c-result')
+};
+const azar = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// Un intento: empieza en una figura de inicio y va encadenando figuras que salen
+// de la posición actual. Si no hay salida, deshace hasta la posición anterior
+// ("vuelve a …") y sigue desde ahí. Las caídas solo pueden ir al final.
+function intentoCombo({ aparato, nivelMax, largo, tipo }) {
+  const vale = t => t.aparato === aparato && t.nivel <= nivelMax && !(tipo === 'estaticos' && t.dinamico);
+  const inicios = TRUCOS.filter(t => vale(t) && (t.inicio || !(t.desde && t.desde.length)));
+  if (!inicios.length) return [];
+  const primero = azar(inicios);
+  const pasos = [{ tipo: 'figura', t: primero }];
+  const pila = [primero];
+  const usadas = new Set([primero.id]);
+  let n = 1;
+  while (n < largo && pila.length) {
+    const actual = pila[pila.length - 1];
+    const ultimoHueco = n === largo - 1;
+    const opciones = (salidas[actual.id] || [])
+      .filter(t => vale(t) && !usadas.has(t.id) && (!t.final || ultimoHueco));
+    if (opciones.length) {
+      const sig = azar(opciones);
+      pasos.push({ tipo: 'figura', t: sig });
+      usadas.add(sig.id);
+      pila.push(sig);
+      n++;
+      if (sig.final) break;
+    } else {
+      pila.pop();
+      if (!pila.length) break;
+      const base = pila[pila.length - 1];
+      if (pasos[pasos.length - 1].tipo === 'vuelta') pasos.pop();
+      pasos.push({ tipo: 'vuelta', t: base });
+    }
+  }
+  while (pasos.length && pasos[pasos.length - 1].tipo === 'vuelta') pasos.pop();
+  return pasos;
+}
+
+const figurasDe = pasos => pasos.filter(p => p.tipo === 'figura').length;
+const firma = pasos => pasos.map(p => p.tipo[0] + p.t.id).join('|');
+
+const conDinamico = pasos => pasos.some(p => p.tipo === 'figura' && p.t.dinamico);
+// Con "Con dinámico", un combo que incluye alguno gana siempre a uno que no.
+const puntos = pasos => figurasDe(pasos) + (combo.tipo === 'dinamico' && conDinamico(pasos) ? 100 : 0);
+
+function generarCombo() {
+  let mejor = [];
+  for (let i = 0; i < 120; i++) {
+    const p = intentoCombo(combo);
+    const distinto = !combo.ultimo || firma(p) !== combo.ultimo;
+    if (puntos(p) > puntos(mejor) || (puntos(p) === puntos(mejor) && distinto && Math.random() < .5)) mejor = p;
+    const completo = figurasDe(mejor) >= combo.largo && (combo.tipo !== 'dinamico' || conDinamico(mejor));
+    if (completo && distinto) break;
+  }
+  combo.ultimo = firma(mejor);
+  return mejor;
+}
+
+function chip(label, pressed, onClick) {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.type = 'button';
+  b.textContent = label;
+  b.setAttribute('aria-pressed', String(pressed));
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function buildComboControls() {
+  const cambia = (k, v) => () => { combo[k] = v; combo.ultimo = null; buildComboControls(); mostrarCombo(); };
+  cEls.aparato.replaceChildren(...Object.entries(APARATOS).map(([k, ap]) =>
+    chip(ap.nombre, combo.aparato === k, cambia('aparato', k))));
+  cEls.nivel.replaceChildren(...[1, 2, 3].map(n =>
+    chip(NIVELES[n], combo.nivelMax === n, cambia('nivelMax', n))));
+  cEls.largo.replaceChildren(...[3, 4, 5].map(n =>
+    chip(String(n), combo.largo === n, cambia('largo', n))));
+  cEls.tipo.replaceChildren(...Object.entries(TIPOS).map(([k, label]) =>
+    chip(label, combo.tipo === k, cambia('tipo', k))));
+}
+
+function mostrarCombo() {
+  const pasos = generarCombo();
+  const out = [];
+  if (!pasos.length) {
+    const p = document.createElement('p');
+    p.className = 'combo-empty';
+    p.textContent = 'No hay figuras con estos filtros.';
+    cEls.result.replaceChildren(p);
+    return;
+  }
+  const ol = document.createElement('ol');
+  ol.className = 'combo';
+  for (const paso of pasos) {
+    if (paso.tipo === 'figura') {
+      ol.append(card(paso.t));
+    } else {
+      const li = document.createElement('li');
+      li.className = 'vuelta';
+      li.textContent = `↩ vuelve a ${paso.t.nombre.toLowerCase()}`;
+      ol.append(li);
+    }
+  }
+  out.push(ol);
+
+  const filtro = `Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`;
+  const nota = texto => {
+    const note = document.createElement('p');
+    note.className = 'combo-note';
+    note.textContent = texto;
+    out.push(note);
+  };
+  if (combo.tipo === 'dinamico' && !conDinamico(pasos)) {
+    nota(`${filtro} no hay ningún dinámico que se pueda encadenar. Sube el nivel máximo o elige «Mezcla».`);
+  }
+  const hechas = figurasDe(pasos);
+  if (hechas < combo.largo) {
+    nota(`${filtro}${combo.tipo === 'estaticos' ? ' y solo estáticos' : ''} solo se pueden encadenar ${hechas} figuras. Sube el nivel máximo para combos más largos.`);
+  }
+
+  const riesgo = pasos.filter(p => p.tipo === 'figura' && (p.t.seguridad || p.t.nivel === 3)).map(p => p.t);
+  const s = document.createElement('div');
+  s.className = 'safety';
+  const strong = document.createElement('strong');
+  strong.textContent = 'Seguridad';
+  s.append(strong);
+  if (riesgo.length) {
+    for (const t of riesgo) {
+      const line = document.createElement('div');
+      line.style.marginBottom = '6px';
+      const b = document.createElement('b');
+      b.textContent = t.nombre + ': ';
+      line.append(b, document.createTextNode(t.seguridad || 'Figura avanzada: trabájala con supervisión.'));
+      s.append(line);
+    }
+  }
+  s.append(document.createTextNode('Encadena cada transición a baja altura antes de subir, y prueba el combo con tu profe.'));
+  out.push(s);
+
+  cEls.result.replaceChildren(...out);
+}
+
+document.getElementById('c-generar').addEventListener('click', mostrarCombo);
+
+/* ---------- Pestañas ---------- */
+
+function setVista(v) {
+  const combos = v === 'combos';
+  document.getElementById('tab-figuras').setAttribute('aria-selected', String(!combos));
+  document.getElementById('tab-combos').setAttribute('aria-selected', String(combos));
+  document.getElementById('view-figuras').hidden = combos;
+  document.getElementById('view-combos').hidden = !combos;
+  document.getElementById('figuras-tools').hidden = combos;
+  if (combos && !cEls.result.childElementCount) mostrarCombo();
+  window.scrollTo(0, 0);
+}
+document.getElementById('tab-figuras').addEventListener('click', () => setVista('figuras'));
+document.getElementById('tab-combos').addEventListener('click', () => setVista('combos'));
+
+els.sheet.addEventListener('click', e => {
+  if (e.target === els.sheet) els.sheet.close();
+});
+els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
+
+buildFilters();
+buildComboControls();
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
