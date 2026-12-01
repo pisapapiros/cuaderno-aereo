@@ -35,6 +35,9 @@
       <button class="enlace" type="button" id="f-limpiar" hidden>Quitar filtros</button>
     </div>
   </div>
+  <div id="combos-tools" hidden>
+    <div class="segmentos dos" id="c-vistas" role="group" aria-label="Combos"></div>
+  </div>
 </header>
 <main>
   <section id="view-figuras" role="tabpanel" aria-labelledby="tab-figuras">
@@ -42,18 +45,29 @@
     <ul id="list"></ul>
   </section>
   <section id="view-combos" role="tabpanel" aria-labelledby="tab-combos" hidden>
-    <div class="combo-resumen">
-      <p id="c-resumen"></p>
-      <button class="btn ajustar" type="button" id="c-ajustar" aria-haspopup="dialog">Ajustar</button>
+    <div id="c-vista-generar">
+      <div class="combo-resumen">
+        <p id="c-resumen"></p>
+        <button class="btn ajustar" type="button" id="c-ajustar" aria-haspopup="dialog">Ajustar</button>
+      </div>
+      <div id="c-result" aria-live="polite"></div>
+      <div class="combo-acciones">
+        <button class="btn guardar" type="button" id="c-guardar" aria-pressed="false" disabled>Guardar</button>
+        <button class="btn principal" type="button" id="c-generar">Otro combo</button>
+      </div>
     </div>
-    <div id="c-result" aria-live="polite"></div>
-    <button class="btn principal cta" type="button" id="c-generar">Otro combo</button>
+    <div id="c-vista-guardados" hidden>
+      <p class="count" id="c-cuenta"></p>
+      <ul id="c-lista"></ul>
+    </div>
   </section>
 </main>
 <footer>
   Guía de repaso, no un sustituto de tu profe.<br>Las caídas, siempre con colchoneta y supervisión.
 </footer>
+<div class="aviso" id="aviso" role="status"></div>
 <dialog id="sheet"><div class="sheet" id="sheet-body"></div></dialog>
+<dialog id="hoja-combo" aria-labelledby="hoja-combo-titulo"><div class="sheet" id="hoja-combo-body"></div></dialog>
 <dialog id="ajustes" aria-labelledby="ajustes-titulo">
   <div class="sheet ajustes">
     <h2 id="ajustes-titulo">Ajustes del combo</h2>

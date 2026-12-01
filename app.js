@@ -36,7 +36,9 @@ const ICONOS = {
   anterior: '<path d="M15 5l-7 7 7 7"/>',
   siguiente: '<path d="M9 5l7 7-7 7"/>',
   vuelta: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>'
+  filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>',
+  marcador: '<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',
+  lapiz: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
 };
 const RELLENOS = new Set(['reproducir', 'pausa']);
 
@@ -119,6 +121,17 @@ function matches(t) {
   return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
 
+// El circulito con el triángulo de las figuras (y los combos) con animación.
+function iconoAnimacion(titulo) {
+  const anim = document.createElement('span');
+  anim.className = 'anim-ico';
+  anim.setAttribute('role', 'img');
+  anim.setAttribute('aria-label', 'Con animación');
+  anim.title = titulo;
+  anim.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M8 6.5 L14 10 L8 13.5 Z"/></svg>';
+  return anim;
+}
+
 function card(t) {
   const li = document.createElement('li');
   const fila = document.createElement('div');
@@ -150,17 +163,8 @@ function card(t) {
   lvl.textContent = '●'.repeat(t.nivel) + '○'.repeat(3 - t.nivel);
   lvl.setAttribute('aria-label', NIVELES[t.nivel]);
 
-  if (tieneAnimacion(t)) {
-    const anim = document.createElement('span');
-    anim.className = 'anim-ico';
-    anim.setAttribute('role', 'img');
-    anim.setAttribute('aria-label', 'Con animación');
-    anim.title = 'Con animación paso a paso';
-    anim.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M8 6.5 L14 10 L8 13.5 Z"/></svg>';
-    btn.append(main, anim, lvl);
-  } else {
-    btn.append(main, lvl);
-  }
+  if (tieneAnimacion(t)) btn.append(main, iconoAnimacion('Con animación paso a paso'), lvl);
+  else btn.append(main, lvl);
 
   const star = document.createElement('button');
   star.className = 'star';
@@ -185,7 +189,7 @@ function toggleFav(id) {
   favs.has(id) ? favs.delete(id) : favs.add(id);
   saveFavs();
   render();
-  for (const s of document.querySelectorAll(`#c-result .star[data-id="${id}"]`)) s.setAttribute('aria-pressed', String(favs.has(id)));
+  for (const s of document.querySelectorAll(`.combo .star[data-id="${id}"]`)) s.setAttribute('aria-pressed', String(favs.has(id)));
   if (els.sheet.open && els.sheet.dataset.id === id) {
     const b = els.sheetBody.querySelector('.primary');
     if (b) pintarBotonFav(b, favs.has(id));
@@ -569,7 +573,15 @@ const cEls = {
   resumen: document.getElementById('c-resumen'),
   ajustar: document.getElementById('c-ajustar'),
   ajustes: document.getElementById('ajustes'),
-  result: document.getElementById('c-result')
+  result: document.getElementById('c-result'),
+  vistas: document.getElementById('c-vistas'),
+  vistaGenerar: document.getElementById('c-vista-generar'),
+  vistaGuardados: document.getElementById('c-vista-guardados'),
+  guardar: document.getElementById('c-guardar'),
+  cuenta: document.getElementById('c-cuenta'),
+  lista: document.getElementById('c-lista'),
+  hoja: document.getElementById('hoja-combo'),
+  hojaBody: document.getElementById('hoja-combo-body')
 };
 const azar = arr => arr[Math.floor(Math.random() * arr.length)];
 
@@ -702,8 +714,9 @@ function dibujoCombo(pasos) {
   return { fig: { fotogramas }, info };
 }
 
-// Reproductor del combo entero, sincronizado con la lista del combo.
-function montarCombo(pasos, ol) {
+// Reproductor del combo entero, sincronizado con la lista del combo. Se para
+// cuando `visible()` devuelve false.
+function montarCombo(pasos, ol, aparato, visible) {
   const { fig, info } = dibujoCombo(pasos);
   const nFig = figurasDe(pasos);
   const texto = document.createElement('p');
@@ -721,11 +734,11 @@ function montarCombo(pasos, ol) {
       if (paso.tipo === 'figura') texto.textContent = `${paso.t.nombre} · ${i + 1}. ${paso.t.pasos[i]}`;
       else texto.replaceChildren(icono('vuelta'), `Vuelve a ${paso.t.nombre.toLowerCase()}`);
     },
-    visible: () => r.wrap.isConnected && !document.getElementById('view-combos').hidden && !els.sheet.open && !cEls.ajustes.open,
+    visible: () => r.wrap.isConnected && visible(),
     pausa: 700
   });
   r.wrap.classList.add('dibujo-combo');
-  r.wrap.style.setProperty('--ap', `var(--${combo.aparato})`);
+  r.wrap.style.setProperty('--ap', `var(--${aparato})`);
   r.wrap.append(texto);
   r.ir(0, false);
   if (!movimientoReducido()) requestAnimationFrame(r.reproducir);
@@ -765,8 +778,55 @@ function pintarResumen() {
   cEls.resumen.replaceChildren(...partes);
 }
 
+const comboAnimado = pasos => pasos.every(p => p.t && tieneAnimacion(p.t));
+
+// La lista del combo y, si todas sus figuras tienen dibujo, encima el combo
+// animado de seguido. Un paso sin figura (`t` nulo) es de un combo guardado
+// cuyo `id` ya no está en tricks.js: sale como un paso sin ficha.
+function pintarCombo(pasos, aparato, visible) {
+  const ol = document.createElement('ol');
+  ol.className = 'combo';
+  for (const paso of pasos) {
+    if (paso.tipo === 'figura' && paso.t) {
+      ol.append(card(paso.t));
+      continue;
+    }
+    const li = document.createElement('li');
+    li.className = 'vuelta';
+    if (paso.tipo === 'figura') li.textContent = 'Una figura que ya no está en la app';
+    else li.append(icono('vuelta'), `vuelve a ${paso.t ? paso.t.nombre.toLowerCase() : 'una figura que ya no está en la app'}`);
+    ol.append(li);
+  }
+  const animado = comboAnimado(pasos);
+  return { animado, nodos: animado ? [montarCombo(pasos, ol, aparato, visible), ol] : [ol] };
+}
+
+function bloqueSeguridad(pasos) {
+  const riesgo = pasos.filter(p => p.tipo === 'figura' && p.t && (p.t.seguridad || p.t.nivel === 3)).map(p => p.t);
+  const s = document.createElement('div');
+  s.className = 'safety';
+  const strong = document.createElement('strong');
+  strong.textContent = 'Seguridad';
+  s.append(strong);
+  for (const t of riesgo) {
+    const line = document.createElement('div');
+    line.style.marginBottom = '6px';
+    const b = document.createElement('b');
+    b.textContent = t.nombre + ': ';
+    line.append(b, document.createTextNode(t.seguridad || 'Figura avanzada: trabájala con supervisión.'));
+    s.append(line);
+  }
+  s.append(document.createTextNode('Encadena cada transición a baja altura antes de subir, y prueba el combo con tu profe.'));
+  return s;
+}
+
+// El combo que se ve en «Generar»: es el que guarda el botón Guardar.
+let comboActual = [];
+
 function mostrarCombo() {
   const pasos = generarCombo();
+  comboActual = pasos;
+  pintarGuardar();
   const out = [];
   if (!pasos.length) {
     const p = document.createElement('p');
@@ -777,22 +837,11 @@ function mostrarCombo() {
     cEls.result.replaceChildren(p);
     return;
   }
-  const ol = document.createElement('ol');
-  ol.className = 'combo';
-  for (const paso of pasos) {
-    if (paso.tipo === 'figura') {
-      ol.append(card(paso.t));
-    } else {
-      const li = document.createElement('li');
-      li.className = 'vuelta';
-      li.append(icono('vuelta'), `vuelve a ${paso.t.nombre.toLowerCase()}`);
-      ol.append(li);
-    }
-  }
-  if (pasos.every(p => tieneAnimacion(p.t))) {
-    out.push(montarCombo(pasos, ol), ol);
-  } else {
-    out.push(ol);
+  const visible = () => !document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden
+    && !els.sheet.open && !cEls.ajustes.open;
+  const { animado, nodos } = pintarCombo(pasos, combo.aparato, visible);
+  out.push(...nodos);
+  if (!animado) {
     const p = document.createElement('p');
     p.className = 'combo-note';
     p.textContent = 'Para ver el combo animado de seguido, en Ajustar elige «En todos los pasos» en Animación.';
@@ -827,29 +876,283 @@ function mostrarCombo() {
     nota(`${filtro} solo se ${hechas === 1 ? 'puede' : 'pueden'} encadenar ${hechas} ${hechas === 1 ? 'figura' : 'figuras'}.${frase(sugerencias(masLargo), ' para combos más largos.')}`);
   }
 
-  const riesgo = pasos.filter(p => p.tipo === 'figura' && (p.t.seguridad || p.t.nivel === 3)).map(p => p.t);
-  const s = document.createElement('div');
-  s.className = 'safety';
-  const strong = document.createElement('strong');
-  strong.textContent = 'Seguridad';
-  s.append(strong);
-  if (riesgo.length) {
-    for (const t of riesgo) {
-      const line = document.createElement('div');
-      line.style.marginBottom = '6px';
-      const b = document.createElement('b');
-      b.textContent = t.nombre + ': ';
-      line.append(b, document.createTextNode(t.seguridad || 'Figura avanzada: trabájala con supervisión.'));
-      s.append(line);
-    }
-  }
-  s.append(document.createTextNode('Encadena cada transición a baja altura antes de subir, y prueba el combo con tu profe.'));
-  out.push(s);
-
+  out.push(bloqueSeguridad(pasos));
   cEls.result.replaceChildren(...out);
 }
 
 document.getElementById('c-generar').addEventListener('click', mostrarCombo);
+
+/* ---------- Combos guardados ---------- */
+
+// Se guardan en el navegador, como las figuras marcadas. De cada combo solo se
+// guardan los `id`, con la misma `firma` que usa el generador
+// («ftel-llave-cadera|ftel-sirena|vtel-llave-cadera»), así que si cambian los
+// pasos o el dibujo de una figura, los combos guardados lo cogen solos.
+// { id, aparato, pasos: firma, creado: ms, nombre?: solo si se ha cambiado }
+const COMBOS_KEY = 'cuaderno-aereo:combos';
+const tiene = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+const esGuardado = g => !!g && typeof g === 'object' && typeof g.id === 'string'
+  && typeof g.pasos === 'string' && g.pasos !== '' && typeof g.aparato === 'string' && tiene(APARATOS, g.aparato)
+  && typeof g.creado === 'number' && (g.nombre === undefined || typeof g.nombre === 'string');
+let guardados = [];
+try {
+  const leidos = JSON.parse(localStorage.getItem(COMBOS_KEY) || '[]');
+  if (Array.isArray(leidos)) guardados = leidos.filter(esGuardado);
+} catch (e) {}
+const saveGuardados = () => { try { localStorage.setItem(COMBOS_KEY, JSON.stringify(guardados)); } catch (e) {} };
+
+const pasosDe = g => g.pasos.split('|').map(s => {
+  const id = s.slice(1);
+  return { tipo: s[0] === 'v' ? 'vuelta' : 'figura', t: tiene(porId, id) ? porId[id] : null };
+});
+const nombreAuto = pasos => pasos.filter(p => p.tipo === 'figura' && p.t).map(p => p.t.nombre).join(' → ') || 'Combo';
+const nombreDe = (g, pasos) => g.nombre || nombreAuto(pasos);
+const guardadoDe = pasos => pasos.length ? guardados.find(g => g.pasos === firma(pasos)) : undefined;
+
+function fechaCorta(ms) {
+  const d = new Date(ms);
+  const opciones = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) opciones.year = 'numeric';
+  return d.toLocaleDateString('es-ES', opciones);
+}
+// «Telas · 4 figuras · 1 dic»
+const resumenGuardado = (g, pasos) => {
+  const n = figurasDe(pasos);
+  return `${APARATOS[g.aparato].nombre} · ${n} ${n === 1 ? 'figura' : 'figuras'} · ${fechaCorta(g.creado)}`;
+};
+
+// Aviso abajo («Combo borrado · Deshacer»). Se va solo, salvo mientras tiene el foco.
+const aviso = document.getElementById('aviso');
+let avisoTimer = null;
+const quitarAviso = () => { clearTimeout(avisoTimer); aviso.replaceChildren(); };
+// En «Generar», el aviso va por encima de los botones de abajo.
+const colocarAviso = () => aviso.classList.toggle('sobre-cta',
+  !document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden);
+function avisar(texto, accion) {
+  clearTimeout(avisoTimer);
+  const caja = document.createElement('div');
+  caja.className = 'aviso-caja';
+  const span = document.createElement('span');
+  span.textContent = texto;
+  caja.append(span);
+  if (accion) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'aviso-btn';
+    b.textContent = accion.texto;
+    b.addEventListener('click', () => { quitarAviso(); accion.fn(); });
+    caja.append(b);
+  }
+  caja.addEventListener('focusin', () => clearTimeout(avisoTimer));
+  caja.addEventListener('focusout', () => { avisoTimer = setTimeout(quitarAviso, 3000); });
+  colocarAviso();
+  aviso.replaceChildren(caja);
+  avisoTimer = setTimeout(quitarAviso, 6000);
+}
+
+function pintarGuardar() {
+  const g = guardadoDe(comboActual);
+  cEls.guardar.disabled = !comboActual.length;
+  cEls.guardar.setAttribute('aria-pressed', String(!!g));
+  cEls.guardar.replaceChildren(icono('marcador'), g ? 'Guardado' : 'Guardar');
+}
+
+const alCambiarGuardados = () => { saveGuardados(); pintarGuardar(); pintarGuardados(); };
+
+// El botón Guardar de «Generar»: guarda el combo, o lo quita si ya estaba.
+function alternarGuardado() {
+  if (!comboActual.length) return;
+  const ya = guardadoDe(comboActual);
+  if (ya) return borrarGuardado(ya.id);
+  guardados.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    aparato: comboActual[0].t.aparato,
+    pasos: firma(comboActual),
+    creado: Date.now()
+  });
+  alCambiarGuardados();
+  avisar('Combo guardado', { texto: 'Ver guardados', fn: () => setSubvista('guardados') });
+}
+
+function borrarGuardado(id) {
+  const i = guardados.findIndex(g => g.id === id);
+  if (i < 0) return;
+  const [g] = guardados.splice(i, 1);
+  alCambiarGuardados();
+  avisar('Combo borrado', {
+    texto: 'Deshacer',
+    fn: () => {
+      // Si mientras tanto se ha vuelto a guardar el mismo combo, vuelve el
+      // original (con su nombre y su fecha) en lugar de quedar repetido.
+      guardados = guardados.filter(x => x.id !== g.id && x.pasos !== g.pasos);
+      guardados.splice(Math.min(i, guardados.length), 0, g);
+      alCambiarGuardados();
+    }
+  });
+}
+
+function filaGuardado(g) {
+  const pasos = pasosDe(g);
+  const li = document.createElement('li');
+  const fila = document.createElement('div');
+  fila.className = 'fila';
+  fila.style.setProperty('--ap', `var(--${g.aparato})`);
+  const btn = document.createElement('button');
+  btn.className = 'card guardado';
+  btn.type = 'button';
+  btn.dataset.id = g.id;
+  btn.addEventListener('click', () => abrirGuardado(g));
+  const main = document.createElement('div');
+  main.className = 'card-main';
+  const name = document.createElement('div');
+  name.className = 'card-name';
+  name.textContent = nombreDe(g, pasos);
+  const meta = document.createElement('div');
+  meta.className = 'card-meta';
+  meta.textContent = resumenGuardado(g, pasos);
+  main.append(name, meta);
+  btn.append(main);
+  if (comboAnimado(pasos)) btn.append(iconoAnimacion('Combo con animación de seguido'));
+  btn.append(icono('siguiente'));
+  fila.append(btn);
+  li.append(fila);
+  return li;
+}
+
+function pintarGuardados() {
+  const n = guardados.length;
+  cEls.cuenta.textContent = n ? `${n} ${n === 1 ? 'combo guardado' : 'combos guardados'}` : '';
+  if (!n) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Aún no has guardado ningún combo. Cuando en «Generar» te salga uno que te guste, toca «Guardar».';
+    cEls.lista.replaceChildren(p);
+    return;
+  }
+  cEls.lista.replaceChildren(...guardados.map(filaGuardado));
+}
+
+// Cambiar el nombre: el título se convierte en un campo de texto. Intro o
+// salir del campo lo guarda; Escape lo deja como estaba. Vacío = nombre automático.
+function editarNombre(g, pasos, h2, lapiz) {
+  const input = document.createElement('input');
+  input.className = 'search';
+  input.type = 'text';
+  input.value = g.nombre || '';
+  input.placeholder = nombreAuto(pasos);
+  input.maxLength = 80;
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'done';
+  input.setAttribute('aria-label', 'Nombre del combo');
+  let hecho = false;
+  const terminar = (guardar, enfocar) => {
+    if (hecho) return;
+    hecho = true;
+    if (guardar) {
+      const nombre = input.value.trim();
+      if (nombre) g.nombre = nombre; else delete g.nombre;
+      saveGuardados();
+      pintarGuardados();
+    }
+    h2.textContent = nombreDe(g, pasos);
+    input.replaceWith(h2);
+    lapiz.hidden = false;
+    if (enfocar) lapiz.focus();
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); terminar(true, true); }
+    else if (e.key === 'Escape') { e.preventDefault(); terminar(false, true); }
+  });
+  input.addEventListener('blur', () => terminar(true, false));
+  h2.replaceWith(input);
+  lapiz.hidden = true;
+  input.focus();
+  input.select();
+}
+
+// Hoja de un combo guardado: la misma lista, animación y seguridad que en «Generar».
+function abrirGuardado(g) {
+  const d = cEls.hoja, b = cEls.hojaBody;
+  const pasos = pasosDe(g);
+  d.dataset.id = g.id;
+  b.replaceChildren();
+  b.style.setProperty('--ap', `var(--${g.aparato})`);
+
+  const top = document.createElement('div');
+  top.className = 'sheet-top';
+  const grab = document.createElement('div');
+  grab.className = 'grabber';
+  const titulo = document.createElement('div');
+  titulo.className = 'titulo-combo';
+  const h2 = document.createElement('h2');
+  h2.id = 'hoja-combo-titulo';
+  h2.tabIndex = -1;
+  h2.textContent = nombreDe(g, pasos);
+  const lapiz = document.createElement('button');
+  lapiz.type = 'button';
+  lapiz.className = 'btn-lapiz';
+  lapiz.append(icono('lapiz'));
+  lapiz.setAttribute('aria-label', 'Cambiar nombre');
+  lapiz.addEventListener('click', () => editarNombre(g, pasos, h2, lapiz));
+  titulo.append(h2, lapiz);
+  const meta = document.createElement('div');
+  meta.className = 'alias';
+  meta.textContent = resumenGuardado(g, pasos);
+  top.append(grab, titulo, meta);
+
+  const { nodos } = pintarCombo(pasos, g.aparato, () => d.open && d.dataset.id === g.id && !els.sheet.open);
+
+  const actions = document.createElement('div');
+  actions.className = 'sheet-actions';
+  const borrar = document.createElement('button');
+  borrar.className = 'btn';
+  borrar.type = 'button';
+  borrar.textContent = 'Borrar';
+  borrar.addEventListener('click', () => { borrarGuardado(g.id); d.close(); });
+  const cerrar = document.createElement('button');
+  cerrar.className = 'btn';
+  cerrar.type = 'button';
+  cerrar.textContent = 'Cerrar';
+  cerrar.addEventListener('click', () => d.close());
+  actions.append(borrar, cerrar);
+
+  b.append(top, ...nodos, bloqueSeguridad(pasos), actions);
+  d.showModal();
+  d.scrollTop = 0;
+  h2.focus({ preventScroll: true });
+}
+
+const sub = { vista: 'generar' };
+function setSubvista(v) {
+  sub.vista = v;
+  pintarChips();
+  cEls.vistaGenerar.hidden = v !== 'generar';
+  cEls.vistaGuardados.hidden = v !== 'guardados';
+  if (v === 'generar' && !cEls.result.childElementCount) mostrarCombo();
+  colocarAviso();
+  window.scrollTo(0, 0);
+}
+
+function buildGuardados() {
+  cEls.vistas.append(
+    chip('Generar', () => sub.vista === 'generar', () => setSubvista('generar'), { cls: 'segmento' }),
+    chip('Guardados', () => sub.vista === 'guardados', () => setSubvista('guardados'), { cls: 'segmento' })
+  );
+  cEls.guardar.addEventListener('click', alternarGuardado);
+  cEls.hoja.addEventListener('click', e => { if (e.target === cEls.hoja) cEls.hoja.close(); });
+  // Al cambiar el nombre o borrar, la fila que abrió la hoja se ha vuelto a
+  // pintar, así que el foco no tiene adónde volver: se lleva a la fila nueva
+  // (o a «Guardados», si el combo se ha borrado).
+  cEls.hoja.addEventListener('close', () => {
+    // Si el foco no ha podido volver, se queda en el cuerpo o dentro de la hoja ya cerrada.
+    const a = document.activeElement;
+    if (a && a !== document.body && !cEls.hoja.contains(a)) return;
+    const fila = [...cEls.lista.querySelectorAll('.card')].find(c => c.dataset.id === cEls.hoja.dataset.id);
+    (fila || cEls.vistas.querySelector('[aria-pressed="true"]')).focus();
+  });
+  pintarGuardar();
+  pintarGuardados();
+}
 
 /* ---------- Pestañas ---------- */
 
@@ -860,7 +1163,9 @@ function setVista(v) {
   document.getElementById('view-figuras').hidden = combos;
   document.getElementById('view-combos').hidden = !combos;
   document.getElementById('figuras-tools').hidden = combos;
-  if (combos && !cEls.result.childElementCount) mostrarCombo();
+  document.getElementById('combos-tools').hidden = !combos;
+  if (combos && sub.vista === 'generar' && !cEls.result.childElementCount) mostrarCombo();
+  colocarAviso();
   window.scrollTo(0, 0);
 }
 document.getElementById('tab-figuras').addEventListener('click', () => setVista('figuras'));
@@ -873,6 +1178,7 @@ els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 buildFilters();
 buildComboControls();
+buildGuardados();
 pintarFiltros();
 pintarResumen();
 render();

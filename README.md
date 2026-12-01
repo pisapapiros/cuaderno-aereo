@@ -6,7 +6,7 @@ consultar desde el móvil durante el entrenamiento.
 - 61 figuras (23 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
-- Marca las figuras que estás trabajando (se guardan en el navegador).
+- Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
 Sitio estático sin dependencias ni build: se despliega tal cual.
@@ -82,6 +82,13 @@ vueltas, y se resalta en la lista la que se está haciendo. Cada figura se queda
 en su último fotograma antes de pasar a la siguiente, salvo que en `dibujos.js`
 lleve `posicion` (p. ej. la invertida de straps, que en su ficha termina
 bajando a la colgada).
+
+Los combos generados se pueden guardar con «Guardar» y salen en «Guardados»,
+con el mismo dibujo, lista y avisos de seguridad. Se guardan en el navegador
+(`localStorage`) y solo con los `id` de las figuras, así que lo que cambies en
+una figura se ve también en los combos guardados. Por eso **no cambies el `id`
+de una figura que ya existe**: los combos guardados (y las figuras marcadas)
+la perderían, y en su lugar saldría «Una figura que ya no está en la app».
 
 ## Aviso
 

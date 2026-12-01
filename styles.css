@@ -13,6 +13,8 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+/* Que `hidden` gane aunque la clase le ponga display */
+[hidden]{display:none !important}
 body{
   background:var(--bg); color:var(--text);
   font:var(--t-m)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
@@ -157,11 +159,48 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .combo-resumen p{flex:1;min-width:0;margin:0;font-size:var(--t-s);color:var(--muted);line-height:1.4}
 .combo-resumen b{color:var(--text);font-weight:600}
 .btn.ajustar{flex:0 0 auto;padding:0 16px;min-height:44px;font-size:var(--t-s);border-radius:22px}
-.btn.cta{
-  width:100%; margin-top:20px;
-  position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:5;
-  box-shadow:0 0 0 6px var(--bg);
+.btn:disabled{opacity:.45;cursor:default}
+/* «Generar | Guardados», debajo de las pestañas */
+.segmentos.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+#combos-tools .segmentos{margin-top:0}
+/* Guardar y Otro combo, pegados abajo mientras bajas por el combo */
+.combo-acciones{
+  display:flex; gap:10px; margin-top:14px; padding:6px 0;
+  position:sticky; bottom:calc(6px + env(safe-area-inset-bottom)); z-index:5; background:var(--bg);
 }
+.btn.guardar{flex:0 0 auto;padding:0 18px}
+.btn.guardar[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.btn.guardar[aria-pressed="true"] .ico{fill:currentColor}
+/* Lista de guardados */
+/* El nombre entero, sin recortar: dos combos pueden diferenciarse solo en la última figura */
+.card.guardado{padding-right:12px;border-radius:10px}
+.card.guardado .ico-siguiente{color:var(--muted)}
+/* Hoja de un combo guardado: título con lápiz para cambiar el nombre */
+.titulo-combo{display:flex;align-items:flex-start;gap:8px}
+.titulo-combo h2{flex:1;min-width:0;padding-top:8px}
+.btn-lapiz{
+  flex:0 0 auto; width:44px; height:44px; display:grid; place-items:center; padding:0;
+  background:none; border:none; border-radius:50%; color:var(--muted); cursor:pointer;
+}
+/* Aviso abajo («Combo borrado · Deshacer») */
+.aviso{
+  position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30;
+  display:flex; justify-content:center; pointer-events:none;
+}
+.aviso.sobre-cta{bottom:calc(84px + env(safe-area-inset-bottom))}
+.aviso-caja{
+  pointer-events:auto; display:flex; align-items:center; gap:8px; width:100%; max-width:480px;
+  min-height:48px; padding:4px 4px 4px 16px; background:var(--text); color:var(--bg);
+  border-radius:var(--radius); font-size:var(--t-s); font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.3);
+  animation:aviso-entra .2s ease-out;
+}
+.aviso-caja span{flex:1;min-width:0}
+.aviso-btn{
+  flex:0 0 auto; min-height:40px; padding:0 12px; background:none; border:none; border-radius:10px;
+  color:inherit; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer;
+}
+@keyframes aviso-entra{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion: reduce){.aviso-caja{animation:none}}
 .combo{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px;counter-reset:paso}
 .combo > li, ul > li{min-width:0}
 .combo .card{counter-increment:paso;min-width:0}
