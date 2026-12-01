@@ -478,12 +478,14 @@ const salidas = {};
 for (const t of TRUCOS) for (const d of t.desde || []) (salidas[d] ||= []).push(t);
 
 const TIPOS = { mezcla: 'Mezcla', estaticos: 'Solo estáticos', dinamico: 'Con dinámico' };
-const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', ultimo: null };
+const ANIMACION = [[false, 'Da igual'], [true, '▶ En todos los pasos']];
+const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', animadas: false, ultimo: null };
 const cEls = {
   aparato: document.getElementById('c-aparato'),
   nivel: document.getElementById('c-nivel'),
   largo: document.getElementById('c-largo'),
   tipo: document.getElementById('c-tipo'),
+  anim: document.getElementById('c-anim'),
   result: document.getElementById('c-result')
 };
 const azar = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -491,8 +493,11 @@ const azar = arr => arr[Math.floor(Math.random() * arr.length)];
 // Un intento: empieza en una figura de inicio y va encadenando figuras que salen
 // de la posición actual. Si no hay salida, deshace hasta la posición anterior
 // ("vuelve a …") y sigue desde ahí. Las caídas solo pueden ir al final.
-function intentoCombo({ aparato, nivelMax, largo, tipo }) {
-  const vale = t => t.aparato === aparato && t.nivel <= nivelMax && !(tipo === 'estaticos' && t.dinamico);
+// Con `animadas`, solo entran figuras con dibujo; las vueltas son a figuras ya
+// hechas, así que todos los pasos del combo quedan con animación.
+function intentoCombo({ aparato, nivelMax, largo, tipo, animadas }) {
+  const vale = t => t.aparato === aparato && t.nivel <= nivelMax && !(tipo === 'estaticos' && t.dinamico)
+    && (!animadas || tieneAnimacion(t));
   const inicios = TRUCOS.filter(t => vale(t) && (t.inicio || !(t.desde && t.desde.length)));
   if (!inicios.length) return [];
   const primero = azar(inicios);
@@ -544,6 +549,14 @@ function generarCombo() {
   return mejor;
 }
 
+// ¿Cambiando algún ajuste saldría un combo que cumpla `ok`? Sirve para sugerir
+// solo los cambios que de verdad ayudan.
+function ayudaria(cambios, ok) {
+  const o = { ...combo, ...cambios };
+  for (let i = 0; i < 120; i++) if (ok(intentoCombo(o))) return true;
+  return false;
+}
+
 function chip(label, pressed, onClick) {
   const b = document.createElement('button');
   b.className = 'chip';
@@ -564,6 +577,8 @@ function buildComboControls() {
     chip(String(n), combo.largo === n, cambia('largo', n))));
   cEls.tipo.replaceChildren(...Object.entries(TIPOS).map(([k, label]) =>
     chip(label, combo.tipo === k, cambia('tipo', k))));
+  cEls.anim.replaceChildren(...ANIMACION.map(([v, label]) =>
+    chip(label, combo.animadas === v, cambia('animadas', v))));
 }
 
 function mostrarCombo() {
@@ -572,7 +587,9 @@ function mostrarCombo() {
   if (!pasos.length) {
     const p = document.createElement('p');
     p.className = 'combo-empty';
-    p.textContent = 'No hay figuras con estos filtros.';
+    p.textContent = combo.animadas && ayudaria({ animadas: false }, c => c.length > 0)
+      ? `Todavía no hay figuras de ${APARATOS[combo.aparato].nombre.toLowerCase()} con animación con las que empezar un combo. Pon Animación en «Da igual».`
+      : 'No hay figuras con estos filtros.';
     cEls.result.replaceChildren(p);
     return;
   }
@@ -590,19 +607,32 @@ function mostrarCombo() {
   }
   out.push(ol);
 
-  const filtro = `Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`;
+  const condiciones = [`Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`];
+  if (combo.tipo === 'estaticos') condiciones.push('solo estáticos');
+  if (combo.animadas) condiciones.push('con animación');
+  const lista = (xs, y) => xs.length > 1 ? xs.slice(0, -1).join(', ') + ` ${y} ` + xs[xs.length - 1] : xs[0];
+  const filtro = lista(condiciones, 'y');
   const nota = texto => {
     const note = document.createElement('p');
     note.className = 'combo-note';
     note.textContent = texto;
     out.push(note);
   };
+  // Las sugerencias solo incluyen los cambios que de verdad dan un combo mejor.
+  const sugerencias = ok => [
+    combo.nivelMax < 3 && ayudaria({ nivelMax: 3 }, ok) && 'sube el nivel máximo',
+    combo.animadas && ayudaria({ animadas: false }, ok) && 'pon Animación en «Da igual»'
+  ].filter(Boolean);
+  const frase = (opciones, cierre) => opciones.length
+    ? ' ' + lista(opciones, 'o').replace(/^./, c => c.toUpperCase()) + cierre
+    : '';
   if (combo.tipo === 'dinamico' && !conDinamico(pasos)) {
-    nota(`${filtro} no hay ningún dinámico que se pueda encadenar. Sube el nivel máximo o elige «Mezcla».`);
+    nota(`${filtro} no hay ningún dinámico que se pueda encadenar.${frase([...sugerencias(conDinamico), 'elige «Mezcla»'], '.')}`);
   }
   const hechas = figurasDe(pasos);
   if (hechas < combo.largo) {
-    nota(`${filtro}${combo.tipo === 'estaticos' ? ' y solo estáticos' : ''} solo se pueden encadenar ${hechas} figuras. Sube el nivel máximo para combos más largos.`);
+    const masLargo = p => figurasDe(p) > hechas;
+    nota(`${filtro} solo se ${hechas === 1 ? 'puede' : 'pueden'} encadenar ${hechas} ${hechas === 1 ? 'figura' : 'figuras'}.${frase(sugerencias(masLargo), ' para combos más largos.')}`);
   }
 
   const riesgo = pasos.filter(p => p.tipo === 'figura' && (p.t.seguridad || p.t.nivel === 3)).map(p => p.t);

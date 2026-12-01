@@ -5,7 +5,7 @@ consultar desde el móvil durante el entrenamiento.
 
 - 61 figuras (23 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
-- Generador de combos que solo encadena figuras compatibles.
+- Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
 - Marca las figuras que estás trabajando (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
@@ -68,6 +68,13 @@ El generador de combos encadena figuras según de dónde se entra a cada una:
 Si una figura no tiene salida, el combo deshace hasta la posición anterior
 ("vuelve a …") y sigue desde ahí. Una figura nueva sin `desde` nunca aparecerá
 a mitad de un combo, solo al principio.
+
+Con «Animación: en todos los pasos», el generador solo usa figuras que tienen
+dibujo en `dibujos.js`. Las entradas se siguen respetando, así que una figura
+animada solo aparece si también tiene dibujo alguna de las figuras de su
+`desde`: al animar una figura nueva, comprueba que su entrada está animada.
+Ahora mismo hay dibujos suficientes para que los combos con animación salgan
+igual de largos que sin ella, con cualquier aparato, nivel y tipo.
 
 ## Aviso
 

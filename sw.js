@@ -1,4 +1,4 @@
-const CACHE = 'cuaderno-aereo-v6';
+const CACHE = 'cuaderno-aereo-v7';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'tricks.js', 'dibujos.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

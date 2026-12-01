@@ -494,6 +494,470 @@ const DIBUJOS = {
         codoI: [88, 154], manoI: [86, 130], codoD: [112, 154], manoD: [114, 130],
         rodillaI: [97, 90], pieI: [94, 50], rodillaD: [103, 90], pieD: [106, 50] }
     ]
+  },
+
+  'tel-trepada-francesa': {
+    suelo: true,
+    // Las dos telas bajan de las manos y se juntan entre los pies.
+    fotogramas: [
+      // 1. Una tela en cada mano, por encima de la cabeza.
+      { cabeza: [100, 98], cuello: [100, 112], cadera: [100, 168],
+        hombroI: [91, 112], hombroD: [109, 112],
+        codoI: [84, 90], manoI: [94, 68], codoD: [116, 90], manoD: [106, 68],
+        rodillaI: [97, 201], pieI: [96, 233], rodillaD: [103, 201], pieD: [104, 233],
+        aparato: [['linea', [96, 0], 'manoI'], ['linea', [104, 0], 'manoD'],
+                  ['linea', 'manoI', [100, 236]], ['linea', 'manoD', [100, 236]], ['linea', [100, 236], [100, 240]]] },
+      // 2. Rodillas al pecho; la tela queda pillada entre los empeines.
+      { cabeza: [100, 104], cuello: [100, 118], cadera: [100, 164],
+        hombroI: [91, 118], hombroD: [109, 118],
+        codoI: [86, 93], manoI: [94, 68], codoD: [114, 93], manoD: [106, 68],
+        rodillaI: [84, 146], pieI: [96, 172], rodillaD: [116, 146], pieD: [104, 172],
+        aparato: [['linea', [96, 0], 'manoI'], ['linea', [104, 0], 'manoD'],
+                  ['linea', 'manoI', [100, 174]], ['linea', 'manoD', [100, 174]], ['linea', [100, 174], [100, 240]]] },
+      // 3. Estira las piernas empujando la pisada y sube las manos.
+      { cabeza: [100, 44], cuello: [100, 58], cadera: [100, 110],
+        hombroI: [91, 58], hombroD: [109, 58],
+        codoI: [84, 36], manoI: [94, 12], codoD: [116, 36], manoD: [106, 12],
+        rodillaI: [97, 142], pieI: [96, 174], rodillaD: [103, 142], pieD: [104, 174],
+        aparato: [['linea', [96, 0], 'manoI'], ['linea', [104, 0], 'manoD'],
+                  ['linea', 'manoI', [100, 176]], ['linea', 'manoD', [100, 176]], ['linea', [100, 176], [100, 240]]] },
+      // 4. Otra vez rodillas al pecho, un tramo más arriba.
+      { cabeza: [100, 48], cuello: [100, 62], cadera: [100, 108],
+        hombroI: [91, 62], hombroD: [109, 62],
+        codoI: [86, 37], manoI: [94, 12], codoD: [114, 37], manoD: [106, 12],
+        rodillaI: [84, 90], pieI: [96, 116], rodillaD: [116, 90], pieD: [104, 116],
+        aparato: [['linea', [96, 0], 'manoI'], ['linea', [104, 0], 'manoD'],
+                  ['linea', 'manoI', [100, 118]], ['linea', 'manoD', [100, 118]], ['linea', [100, 118], [100, 240]]] }
+    ]
+  },
+
+  'tel-llave-cadera': {
+    // Del paso 2 en adelante: la tela izquierda cruza por delante de la cadera
+    // y la derecha pasa por detrás.
+    fotogramas: [
+      // 1. Invertida con las telas separadas.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [76, 166], manoI: [72, 146], codoD: [124, 166], manoD: [128, 146],
+        rodillaI: [90, 82], pieI: [80, 44], rodillaD: [110, 82], pieD: [120, 44],
+        aparato: [['linea', [78, 0], [75, 80]], ['cuerda', [75, 80], [73, 112]], ['linea', [73, 112], [68, 240]],
+                  ['linea', [122, 0], [127, 118]], ['linea', [127, 118], [132, 240]]] },
+      // 2. Una tela por delante de la cadera y la otra por detrás.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [82, 148], manoI: [92, 128], codoD: [118, 148], manoD: [108, 128],
+        rodillaI: [97, 80], pieI: [94, 42], rodillaD: [103, 80], pieD: [106, 42],
+        aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+                  ['linea', [108, 0], 'cadera'], ['linea', 'cadera', [96, 240]]] },
+      // 3. Cruza las piernas por encima de la envoltura.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [82, 148], manoI: [92, 128], codoD: [118, 148], manoD: [108, 128],
+        rodillaI: [105, 80], pieI: [112, 42], rodillaD: [95, 80], pieD: [88, 42],
+        aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+                  ['linea', [108, 0], 'cadera'], ['linea', 'cadera', [96, 240]]] },
+      // 4. Bloqueo comprobado: suelta las manos.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [105, 80], pieI: [112, 42], rodillaD: [95, 80], pieD: [88, 42],
+        aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+                  ['linea', [108, 0], 'cadera'], ['linea', 'cadera', [96, 240]]] }
+    ]
+  },
+
+  'tel-sirena': {
+    aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+              ['linea', [108, 0], 'cadera'], ['linea', 'cadera', [96, 240]], ['envoltura', 'pieD']],
+    fotogramas: [
+      // 1. Desde llave de cadera, desliza una pierna por delante de la envoltura.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [97, 80], pieI: [94, 42], rodillaD: [118, 90], pieD: [130, 58],
+        aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+                  ['linea', [108, 0], 'cadera'], ['linea', 'cadera', [96, 240]]] },
+      // 2. Engancha el empeine de la pierna de arriba en la tela.
+      { cabeza: [88, 178], cuello: [92, 162], cadera: [100, 118],
+        hombroI: [84, 160], hombroD: [101, 164],
+        codoI: [80, 184], manoI: [76, 206], codoD: [100, 188], manoD: [100, 210],
+        rodillaI: [92, 82], pieI: [84, 46], rodillaD: [124, 96], pieD: [103, 72] },
+      // 3. Abre el pecho y deja caer la cabeza: el cuerpo hace una media luna.
+      { cabeza: [52, 158], cuello: [66, 146], cadera: [100, 118],
+        hombroI: [60, 139], hombroD: [72, 153],
+        codoI: [44, 124], manoI: [30, 108], codoD: [66, 176], manoD: [62, 199],
+        rodillaI: [84, 88], pieI: [70, 58], rodillaD: [124, 96], pieD: [103, 72] }
+    ]
+  },
+
+  'tel-bandera': {
+    fotogramas: [
+      // 1. Desde invertida, separa las telas abriendo las piernas.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [76, 166], manoI: [72, 146], codoD: [124, 166], manoD: [128, 146],
+        rodillaI: [84, 84], pieI: [70, 50], rodillaD: [116, 84], pieD: [130, 50],
+        aparato: [['linea', [78, 0], [68, 240]], ['linea', [122, 0], [127, 118]], ['linea', [127, 118], [132, 240]]] },
+      // 2. Pasa una pierna por fuera de la tela; la tela queda en el pliegue de la cadera.
+      { cabeza: [104, 179], cuello: [106, 163], cadera: [118, 118],
+        hombroI: [97, 162], hombroD: [115, 164],
+        codoI: [82, 166], manoI: [72, 146], codoD: [124, 162], manoD: [121, 146],
+        rodillaI: [110, 82], pieI: [102, 46], rodillaD: [146, 100], pieD: [162, 72],
+        aparato: [['linea', [78, 0], [68, 240]], ['linea', [122, 0], 'cadera'], ['linea', 'cadera', [132, 240]]] },
+      // 3. Extiende la otra pierna en línea y abre el pecho: cuerpo en horizontal.
+      { giro: 90,
+        cabeza: [56, 102], cuello: [72, 106], cadera: [118, 116],
+        hombroI: [74, 97], hombroD: [70, 115],
+        codoI: [66, 76], manoI: [76, 56], codoD: [56, 132], manoD: [72, 150],
+        rodillaI: [150, 122], pieI: [182, 128], rodillaD: [138, 142], pieD: [120, 166],
+        aparato: [['linea', [78, 0], [68, 240]], ['linea', [122, 0], 'cadera'], ['linea', 'cadera', [132, 240]]] },
+      // 4. Suelta una mano y abre el brazo para marcar la forma.
+      { cabeza: [56, 100], cuello: [72, 106], cadera: [118, 116],
+        hombroI: [74, 97], hombroD: [70, 115],
+        codoI: [66, 76], manoI: [76, 56], codoD: [52, 120], manoD: [34, 132],
+        rodillaI: [150, 122], pieI: [182, 128], rodillaD: [138, 142], pieD: [120, 166],
+        aparato: [['linea', [78, 0], [68, 240]], ['linea', [122, 0], 'cadera'], ['linea', 'cadera', [132, 240]]] }
+    ]
+  },
+
+  'tel-rodadas-cadera': {
+    aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+              ['linea', [108, 0], 'cadera'], ['linea', 'cadera', [96, 240]]],
+    fotogramas: [
+      // 1. Llave de cadera montada, con la envoltura en el pliegue.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [105, 80], pieI: [112, 42], rodillaD: [95, 80], pieD: [88, 42] },
+      // 2. Agarra la tela y lleva el peso hacia atrás.
+      { giro: -40, centroGiro: 'cadera',
+        cabeza: [141, 167], cuello: [130, 153], cadera: [100, 118],
+        hombroI: [123, 159], hombroD: [136, 147],
+        codoI: [105, 153], manoI: [100, 131], codoD: [133, 129], manoD: [113, 121],
+        rodillaI: [73, 91], pieI: [47, 64], rodillaD: [78, 87], pieD: [56, 56] },
+      // 3. La cadera gira alrededor de la tela con las piernas juntas.
+      { giro: -140, centroGiro: 'cadera',
+        cabeza: [100, 54], cuello: [100, 72], cadera: [100, 118],
+        hombroI: [91, 72], hombroD: [109, 72],
+        codoI: [82, 88], manoI: [92, 108], codoD: [118, 88], manoD: [108, 108],
+        rodillaI: [97, 156], pieI: [94, 194], rodillaD: [103, 156], pieD: [106, 194] },
+      // 4. Termina la vuelta y recoloca la envoltura.
+      { giro: -180, centroGiro: 'cadera',
+        cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [82, 148], manoI: [92, 128], codoD: [118, 148], manoD: [108, 128],
+        rodillaI: [97, 80], pieI: [94, 42], rodillaD: [103, 80], pieD: [106, 42] }
+    ]
+  },
+  'cue-sirena': {
+    aparato: [['cuerda', [100, 0], [100, 96]], ['cuerda', [100, 96], [113, 126]], ['linea', [113, 126], [100, 240]],
+              ['envoltura', 'pieD']],
+    fotogramas: [
+      // 1. Desde llave de cadera, engancha el empeine de arriba en la cuerda.
+      { cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [96, 80], pieI: [92, 42], rodillaD: [124, 96], pieD: [101, 72] },
+      // 2. Desliza la pierna de abajo hacia delante.
+      { cabeza: [88, 180], cuello: [92, 164], cadera: [100, 118],
+        hombroI: [84, 161], hombroD: [101, 166],
+        codoI: [80, 185], manoI: [76, 207], codoD: [100, 190], manoD: [100, 212],
+        rodillaI: [86, 88], pieI: [72, 58], rodillaD: [124, 96], pieD: [101, 72] },
+      // 3. Arquea abriendo el pecho: media luna.
+      { cabeza: [52, 158], cuello: [66, 146], cadera: [100, 118],
+        hombroI: [60, 139], hombroD: [72, 153],
+        codoI: [44, 124], manoI: [30, 108], codoD: [66, 176], manoD: [62, 199],
+        rodillaI: [84, 88], pieI: [70, 58], rodillaD: [124, 96], pieD: [101, 72] }
+    ]
+  },
+
+  'cue-banco': {
+    // La cuerda baja por detrás, cruza por delante del muslo (o de los muslos
+    // al sentarse) y sigue hacia abajo.
+    fotogramas: [
+      // 1. Desde llave de cadera, pasa la cuerda por detrás del muslo.
+      { cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [84, 148], manoI: [97, 130], codoD: [114, 146], manoD: [101, 124],
+        rodillaI: [97, 80], pieI: [94, 42], rodillaD: [120, 90], pieD: [138, 116],
+        aparato: [['linea', [100, 0], [102, 96]], ['cuerda', [102, 96], [118, 100]], ['linea', [118, 100], [100, 240]]] },
+      // 2. Sube y siéntate sobre la envoltura.
+      { giro: 180, centroGiro: 'cadera',
+        cabeza: [100, 58], cuello: [100, 74], cadera: [100, 120],
+        hombroI: [91, 74], hombroD: [109, 74],
+        codoI: [80, 58], manoI: [81, 40], codoD: [104, 96], manoD: [83, 92],
+        rodillaI: [90, 134], pieI: [90, 168], rodillaD: [110, 134], pieD: [110, 168],
+        aparato: [['linea', [80, 0], [84, 128]], ['cuerda', [84, 128], [116, 128]], ['linea', [116, 128], [100, 240]]] },
+      // 3. Estira una pierna y abre el brazo para marcar la forma.
+      { cabeza: [100, 58], cuello: [100, 74], cadera: [100, 120],
+        hombroI: [91, 74], hombroD: [109, 74],
+        codoI: [80, 58], manoI: [81, 40], codoD: [130, 66], manoD: [152, 60],
+        rodillaI: [90, 134], pieI: [90, 168], rodillaD: [132, 124], pieD: [164, 126],
+        aparato: [['linea', [80, 0], [84, 128]], ['cuerda', [84, 128], [116, 128]], ['linea', [116, 128], [100, 240]]] }
+    ]
+  },
+
+  'cue-rodadas-cadera': {
+    aparato: [['cuerda', [100, 0], [100, 96]], ['cuerda', [100, 96], [113, 126]], ['linea', [113, 126], [100, 240]]],
+    fotogramas: [
+      // 1. Llave de cadera, con la cuerda en el pliegue y no en la cintura.
+      { cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [105, 80], pieI: [113, 42], rodillaD: [95, 80], pieD: [87, 42] },
+      // 2. Agarra la cuerda y lleva el peso hacia atrás.
+      { giro: -40, centroGiro: 'cadera',
+        cabeza: [141, 167], cuello: [131, 155], cadera: [100, 118],
+        hombroI: [124, 161], hombroD: [138, 149],
+        codoI: [107, 154], manoI: [102, 132], codoD: [134, 131], manoD: [114, 122],
+        rodillaI: [73, 91], pieI: [47, 64], rodillaD: [78, 87], pieD: [56, 56] },
+      // 3. Gira alrededor de la cuerda con las piernas juntas.
+      { giro: -140, centroGiro: 'cadera',
+        cabeza: [100, 54], cuello: [100, 70], cadera: [100, 118],
+        hombroI: [91, 70], hombroD: [109, 70],
+        codoI: [82, 86], manoI: [92, 106], codoD: [118, 86], manoD: [108, 106],
+        rodillaI: [97, 156], pieI: [94, 194], rodillaD: [103, 156], pieD: [106, 194] },
+      // 4. Recoloca la envoltura antes de la siguiente vuelta.
+      { giro: -180, centroGiro: 'cadera',
+        cabeza: [100, 182], cuello: [100, 166], cadera: [100, 118],
+        hombroI: [91, 166], hombroD: [109, 166],
+        codoI: [82, 150], manoI: [92, 130], codoD: [118, 150], manoD: [108, 130],
+        rodillaI: [97, 80], pieI: [94, 42], rodillaD: [103, 80], pieD: [106, 42] }
+    ]
+  },
+
+  'cue-lazo-muneca': {
+    suelo: true,
+    fotogramas: [
+      // 1. Haz el lazo en la cuerda y comprueba que no se corre.
+      { cabeza: [100, 98], cuello: [100, 112], cadera: [100, 168],
+        hombroI: [91, 112], hombroD: [109, 112],
+        codoI: [88, 89], manoI: [97, 67], codoD: [112, 89], manoD: [103, 67],
+        rodillaI: [97, 201], pieI: [96, 233], rodillaD: [103, 201], pieD: [104, 233],
+        aparato: [['cuerda', [100, 0], [100, 240]], ['lazo', [100, 64]]] },
+      // 2. Mano en el lazo, ajustado a la muñeca, y agarra la cuerda por encima.
+      { cabeza: [100, 98], cuello: [100, 112], cadera: [100, 168],
+        hombroI: [91, 112], hombroD: [109, 112],
+        codoI: [94, 87], manoI: [100, 62], codoD: [114, 138], manoD: [116, 162],
+        rodillaI: [97, 201], pieI: [96, 233], rodillaD: [103, 201], pieD: [104, 233],
+        aparato: [['cuerda', [100, 0], [100, 240]], ['lazo', 'manoI']] },
+      // 3. Cuelga con el hombro activo, lejos de la oreja.
+      { cabeza: [108, 103], cuello: [100, 115], cadera: [102, 167],
+        hombroI: [92, 112], hombroD: [108, 116],
+        codoI: [94, 87], manoI: [100, 62], codoD: [113, 140], manoD: [114, 164],
+        rodillaI: [97, 196], pieI: [100, 224], rodillaD: [106, 196], pieD: [104, 224],
+        aparato: [['cuerda', [100, 0], [100, 240]], ['lazo', 'manoI']] },
+      // 4. La otra mano en la cuerda para estabilizarte.
+      { cabeza: [108, 103], cuello: [100, 115], cadera: [102, 167],
+        hombroI: [92, 112], hombroD: [108, 116],
+        codoI: [94, 87], manoI: [100, 62], codoD: [118, 128], manoD: [100, 132],
+        rodillaI: [97, 196], pieI: [100, 224], rodillaD: [106, 196], pieD: [104, 224],
+        aparato: [['cuerda', [100, 0], [100, 240]], ['lazo', 'manoI']] }
+    ]
+  },
+  'tra-subida': {
+    // Barra más alta que en la sentada para que quepa la colgada.
+    aparato: [['anclaje', [60, 10]], ['anclaje', [140, 10]],
+              ['linea', [60, 10], [60, 80]], ['linea', [140, 10], [140, 80]],
+              ['barra', [54, 80], [146, 80]]],
+    fotogramas: [
+      // 1. Colgada de la barra, manos a la anchura de los hombros.
+      { cabeza: [100, 108], cuello: [100, 122], cadera: [100, 174],
+        hombroI: [91, 122], hombroD: [109, 122],
+        codoI: [84, 101], manoI: [91, 80], codoD: [116, 101], manoD: [109, 80],
+        rodillaI: [97, 206], pieI: [96, 236], rodillaD: [103, 206], pieD: [104, 236] },
+      // 2. Rodillas al pecho y piernas por encima de la barra.
+      { giro: 180, centroGiro: 'manoI',
+        cabeza: [100, 140], cuello: [100, 126], cadera: [100, 80],
+        hombroI: [91, 126], hombroD: [109, 126],
+        codoI: [84, 103], manoI: [91, 80], codoD: [116, 103], manoD: [109, 80],
+        rodillaI: [82, 98], pieI: [95, 70], rodillaD: [118, 98], pieD: [105, 70] },
+      // 3. Rueda la cadera sobre la barra y quédate sentada en apoyo.
+      { giro: 180, centroGiro: 'cadera',
+        cabeza: [100, 16], cuello: [100, 30], cadera: [100, 80],
+        hombroI: [91, 30], hombroD: [109, 30],
+        codoI: [90, 55], manoI: [91, 80], codoD: [110, 55], manoD: [109, 80],
+        rodillaI: [97, 114], pieI: [97, 150], rodillaD: [103, 114], pieD: [103, 150] }
+    ]
+  },
+
+  'tra-media-luna': {
+    aparato: [['anclaje', [60, 10]], ['anclaje', [140, 10]],
+              ['linea', [60, 10], [60, 150]], ['linea', [140, 10], [140, 150]],
+              ['barra', [54, 150], [146, 150]]],
+    fotogramas: [
+      // 1. Desde sentada, pasa una pierna por fuera de la cuerda.
+      { cabeza: [108, 78], cuello: [108, 94], cadera: [110, 146],
+        hombroI: [99, 94], hombroD: [117, 94],
+        codoI: [80, 104], manoI: [61, 100], codoD: [128, 106], manoD: [139, 96],
+        rodillaI: [102, 162], pieI: [102, 196], rodillaD: [140, 132], pieD: [158, 158] },
+      // 2. Engancha la corva y deja caer el tronco hacia el lado.
+      { cabeza: [52, 178], cuello: [66, 168], cadera: [110, 146],
+        hombroI: [62, 160], hombroD: [70, 176],
+        codoI: [50, 148], manoI: [61, 136], codoD: [72, 198], manoD: [74, 220],
+        rodillaI: [126, 170], pieI: [134, 202], rodillaD: [140, 132], pieD: [158, 158] },
+      // 3. Estira la pierna libre y abre el pecho.
+      { cabeza: [50, 180], cuello: [66, 168], cadera: [110, 146],
+        hombroI: [62, 160], hombroD: [70, 176],
+        codoI: [44, 150], manoI: [26, 140], codoD: [62, 198], manoD: [54, 220],
+        rodillaI: [134, 170], pieI: [158, 194], rodillaD: [140, 132], pieD: [158, 158] }
+    ]
+  },
+
+  'tra-angel': {
+    aparato: [['anclaje', [60, 10]], ['anclaje', [140, 10]],
+              ['linea', [60, 10], [60, 150]], ['linea', [140, 10], [140, 150]],
+              ['barra', [54, 150], [146, 150]]],
+    fotogramas: [
+      // 1. Desde sentada, una pierna estirada sobre la barra.
+      { cabeza: [84, 78], cuello: [84, 94], cadera: [84, 146],
+        hombroI: [75, 94], hombroD: [93, 94],
+        codoI: [62, 98], manoI: [61, 118], codoD: [116, 99], manoD: [139, 104],
+        rodillaI: [80, 162], pieI: [80, 196], rodillaD: [116, 147], pieD: [146, 148] },
+      // 2. Engancha el pie de atrás en la cuerda.
+      { cabeza: [84, 78], cuello: [84, 94], cadera: [84, 146],
+        hombroI: [75, 94], hombroD: [93, 94],
+        codoI: [62, 98], manoI: [61, 118], codoD: [116, 99], manoD: [139, 104],
+        rodillaI: [70, 172], pieI: [61, 142], rodillaD: [116, 147], pieD: [146, 148] },
+      // 3. Arquea abriendo brazos y pecho.
+      { cabeza: [66, 82], cuello: [74, 96], cadera: [84, 146],
+        hombroI: [65, 94], hombroD: [83, 98],
+        codoI: [48, 82], manoI: [34, 66], codoD: [100, 82], manoD: [114, 64],
+        rodillaI: [70, 172], pieI: [61, 142], rodillaD: [116, 147], pieD: [146, 148] }
+    ]
+  },
+
+  'tra-batidos': {
+    aparato: [['anclaje', [60, 10]], ['anclaje', [140, 10]],
+              ['linea', [60, 10], [60, 70]], ['linea', [140, 10], [140, 70]],
+              ['barra', [54, 70], [146, 70]]],
+    fotogramas: [
+      // 1. Colgada con agarre activo y hombros encajados.
+      { cabeza: [100, 98], cuello: [100, 112], cadera: [100, 164],
+        hombroI: [91, 112], hombroD: [109, 112],
+        codoI: [88, 91], manoI: [91, 70], codoD: [112, 91], manoD: [109, 70],
+        rodillaI: [98, 197], pieI: [98, 229], rodillaD: [102, 197], pieD: [102, 229] },
+      // 2. Arquea llevando las piernas hacia atrás.
+      { cabeza: [93, 97], cuello: [90, 111], cadera: [77, 161],
+        hombroI: [81, 109], hombroD: [99, 113],
+        codoI: [83, 87], manoI: [91, 70], codoD: [107, 93], manoD: [109, 70],
+        rodillaI: [59, 189], pieI: [43, 217], rodillaD: [62, 191], pieD: [46, 219] },
+      // 3. Posición hueca, piernas hacia delante.
+      { cabeza: [107, 97], cuello: [110, 111], cadera: [123, 161],
+        hombroI: [101, 113], hombroD: [119, 109],
+        codoI: [93, 93], manoI: [91, 70], codoD: [117, 87], manoD: [109, 70],
+        rodillaI: [141, 189], pieI: [160, 215], rodillaD: [144, 187], pieD: [162, 213] },
+      // 4. Frena el balanceo antes de soltar.
+      { cabeza: [100, 98], cuello: [100, 112], cadera: [100, 164],
+        hombroI: [91, 112], hombroD: [109, 112],
+        codoI: [88, 91], manoI: [91, 70], codoD: [112, 91], manoD: [109, 70],
+        rodillaI: [98, 197], pieI: [98, 229], rodillaD: [102, 197], pieD: [102, 229] }
+    ]
+  },
+
+  'str-batidos': {
+    aparato: [['anclaje', [100, 10]], ['linea', [100, 10], 'manoI'], ['lazo', 'manoI'],
+              ['linea', [100, 10], 'manoD'], ['lazo', 'manoD']],
+    fotogramas: [
+      // 1. Desde colgada activa, arquea llevando las piernas atrás.
+      { cabeza: [83, 106], cuello: [81, 119], cadera: [72, 170],
+        hombroI: [72, 118], hombroD: [90, 121],
+        codoI: [71, 92], manoI: [72, 68], codoD: [99, 97], manoD: [107, 74],
+        rodillaI: [59, 195], pieI: [46, 219], rodillaD: [63, 195], pieD: [52, 222] },
+      // 2. Posición hueca, piernas por delante.
+      { cabeza: [117, 106], cuello: [119, 119], cadera: [128, 170],
+        hombroI: [110, 121], hombroD: [128, 118],
+        codoI: [101, 97], manoI: [93, 74], codoD: [129, 92], manoD: [128, 68],
+        rodillaI: [140, 194], pieI: [153, 219], rodillaD: [144, 193], pieD: [159, 216] },
+      // 3. Encadena el balanceo desde el abdomen, hombros activos.
+      { cabeza: [73, 103], cuello: [69, 117], cadera: [55, 166],
+        hombroI: [61, 114], hombroD: [78, 119],
+        codoI: [63, 89], manoI: [66, 65], codoD: [90, 97], manoD: [100, 75],
+        rodillaI: [39, 189], pieI: [23, 212], rodillaD: [43, 191], pieD: [29, 215] },
+      // 4. Frena poco a poco hasta quedarte quieta.
+      { cabeza: [100, 107], cuello: [100, 121], cadera: [100, 172],
+        hombroI: [91, 121], hombroD: [109, 121],
+        codoI: [86, 96], manoI: [82, 72], codoD: [114, 96], manoD: [118, 72],
+        rodillaI: [98, 200], pieI: [97, 228], rodillaD: [102, 200], pieD: [103, 228] }
+    ]
+  },
+
+  'tel-angel': {
+    // Como en la llave de cadera, pero la tela derecha sube por delante del
+    // pecho hasta el hombro.
+    aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+              ['linea', [108, 0], 'cadera'], ['cuerda', 'cadera', 'hombroD'], ['linea', 'hombroD', [96, 240]],
+              ['envoltura', 'pieI']],
+    fotogramas: [
+      // 1. Desde llave de cadera, coloca una tela por delante del hombro.
+      { cabeza: [100, 182], cuello: [100, 164], cadera: [100, 118],
+        hombroI: [91, 164], hombroD: [109, 164],
+        codoI: [88, 188], manoI: [86, 210], codoD: [112, 188], manoD: [114, 210],
+        rodillaI: [105, 80], pieI: [112, 42], rodillaD: [95, 80], pieD: [88, 42],
+        aparato: [['linea', [92, 0], [94, 100]], ['cuerda', [94, 100], [110, 126]], ['linea', [110, 126], [104, 240]],
+                  ['linea', [108, 0], 'cadera'], ['cuerda', 'cadera', 'hombroD'], ['linea', 'hombroD', [96, 240]]] },
+      // 2. Engancha la pierna de atrás en la tela y arquea la espalda.
+      { giro: -90, centroGiro: 'cadera',
+        cabeza: [154, 126], cuello: [140, 136], cadera: [100, 118],
+        hombroI: [136, 144], hombroD: [144, 128],
+        codoI: [138, 166], manoI: [140, 188], codoD: [152, 150], manoD: [156, 172],
+        rodillaI: [78, 92], pieI: [103, 70], rodillaD: [70, 104], pieD: [40, 92] },
+      // 3. Estira los brazos hacia atrás abriendo el pecho.
+      { cabeza: [154, 124], cuello: [140, 136], cadera: [100, 118],
+        hombroI: [136, 144], hombroD: [144, 128],
+        codoI: [118, 150], manoI: [98, 156], codoD: [130, 106], manoD: [116, 88],
+        rodillaI: [78, 92], pieI: [103, 70], rodillaD: [70, 104], pieD: [40, 92] }
+    ]
+  },
+
+  'cue-giro-llave-pie': {
+    aparato: [['cuerda', [100, 0], [100, 128]], ['cuerda', [100, 128], 'rodillaD'],
+              ['cuerda', 'rodillaD', 'pieD'], ['envoltura', 'pieD'], ['cuerda', 'pieD', [100, 240]]],
+    fotogramas: [
+      // 1. De pie en la llave de pie, comprobando la vuelta.
+      { cabeza: [100, 44], cuello: [100, 58], cadera: [100, 112],
+        hombroI: [91, 58], hombroD: [109, 58],
+        codoI: [82, 76], manoI: [100, 80], codoD: [118, 70], manoD: [100, 66],
+        rodillaI: [100, 144], pieI: [102, 174], rodillaD: [107, 144], pieD: [106, 176] },
+      // 2. Las dos manos en la cuerda y el cuerpo pegado a ella.
+      { cabeza: [100, 44], cuello: [100, 58], cadera: [100, 112],
+        hombroI: [91, 58], hombroD: [109, 58],
+        codoI: [90, 80], manoI: [100, 70], codoD: [110, 84], manoD: [100, 82],
+        rodillaI: [98, 144], pieI: [101, 174], rodillaD: [107, 144], pieD: [106, 176] },
+      // 3. Girando: cuerpo compacto (de perfil a mitad de vuelta).
+      { cabeza: [100, 44], cuello: [100, 58], cadera: [100, 112],
+        hombroI: [98, 58], hombroD: [102, 58],
+        codoI: [94, 80], manoI: [100, 70], codoD: [106, 82], manoD: [100, 82],
+        rodillaI: [101, 144], pieI: [102, 174], rodillaD: [104, 144], pieD: [106, 176] },
+      // 4. Parada, de frente, con la mirada fija en un punto.
+      { cabeza: [100, 44], cuello: [100, 58], cadera: [100, 112],
+        hombroI: [91, 58], hombroD: [109, 58],
+        codoI: [82, 76], manoI: [100, 80], codoD: [118, 70], manoD: [100, 66],
+        rodillaI: [100, 144], pieI: [102, 174], rodillaD: [107, 144], pieD: [106, 176] }
+    ]
+  },
+
+  'cue-plancha': {
+    // La cuerda baja por detrás hasta el hombro derecho y sale por debajo de la axila.
+    aparato: [['linea', [100, 0], 'hombroD'], ['cuerda', 'hombroD', [100, 240]]],
+    fotogramas: [
+      // 1. Invertida, con la cuerda por detrás del hombro y bajo la axila.
+      { cabeza: [92, 182], cuello: [92, 166], cadera: [92, 118],
+        hombroI: [83, 166], hombroD: [101, 166],
+        codoI: [82, 148], manoI: [99, 134], codoD: [112, 152], manoD: [101, 136],
+        rodillaI: [89, 79], pieI: [85, 40], rodillaD: [95, 79], pieD: [99, 40] },
+      // 2. Bloquea con el dorsal, brazo pegado al cuerpo; la otra mano, libre.
+      { cabeza: [92, 182], cuello: [92, 166], cadera: [92, 118],
+        hombroI: [83, 166], hombroD: [101, 166],
+        codoI: [80, 188], manoI: [76, 210], codoD: [104, 142], manoD: [100, 120],
+        rodillaI: [89, 79], pieI: [85, 40], rodillaD: [95, 79], pieD: [99, 40] },
+      // 3. Estira las piernas fuera del eje sin perder el bloqueo.
+      { giro: -38, centroGiro: 'hombroD',
+        cabeza: [104, 184], cuello: [94, 172], cadera: [64, 134],
+        hombroI: [87, 177], hombroD: [101, 166],
+        codoI: [86, 199], manoI: [85, 221], codoD: [89, 145], manoD: [72, 130],
+        rodillaI: [38, 105], pieI: [11, 77], rodillaD: [43, 101], pieD: [22, 68] }
+    ]
   }
 
 };
