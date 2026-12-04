@@ -24,7 +24,10 @@ const Dibujo3D = (() => {
   const SUELO = -117;                      // el y = 237 del dibujo plano
   const DIST = 520;                        // distancia de la cámara: perspectiva suave
   const ANCHO = 232;                       // unidades del dibujo que caben a lo ancho
-  const VISTA = { giro: -34, alto: 14 };   // vista de tres cuartos, en grados
+  // Vista de tres cuartos: giro y altura en grados, sin zoom. x e y llevan el
+  // centro del dibujo a otro sitio al hacer zoom (en anchos del lienzo).
+  const VISTA = { giro: -34, alto: 14, zoom: 1, x: 0, y: 0 };
+  const ZOOM = 4;                          // el zoom máximo
   const RAD = Math.PI / 180;
   const CLAVE = 'cuaderno-aereo-3d';
 
@@ -107,7 +110,7 @@ const Dibujo3D = (() => {
   // `miraAlOtroLado` en dibujos.js, y llega aquí como `mira` (1 o −1, y entre
   // medias al pasar de una a otra en un combo: la cabeza gira poco a poco).
 
-  const CABEZA = 10.5, CAPA = CABEZA + 1.5;
+  const CABEZA = 10.5, CAPA = CABEZA + .9;      // el pelo, pegado a la cabeza
   const azar = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
   const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const horizontal = v => [v[0], 0, v[2]];
@@ -117,15 +120,18 @@ const Dibujo3D = (() => {
   // Las raíces, repartidas por la cabeza (en sus propios ejes: arriba, delante,
   // lado). Sin flequillo: por delante solo salen de lo alto de la cabeza, y
   // esos mechones se peinan hacia atrás. `cuelga` es hasta dónde baja la punta,
-  // desde el centro de la cabeza, con la cabeza derecha: detrás llega a rozar
-  // los hombros (que quedan a 19), y a los lados es un poco más corto.
+  // desde el centro de la cabeza, con la cabeza derecha. El corte va en V: en
+  // el centro de la nuca roza los hombros (que quedan a 19) y se acorta en
+  // línea recta hacia los lados. Y a capas: cuanto más alta sale la raíz, más
+  // arriba acaba, y cada mechón varía un poco, para que el borde no sea recto.
   const MECHONES = (() => {
-    const lista = [], N = 60, oro = Math.PI * (3 - Math.sqrt(5));
+    const lista = [], N = 52, oro = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < N; i++) {
       const arriba = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - arriba * arriba);
       const delante = r * Math.cos(i * oro), lado = r * Math.sin(i * oro);
       if (!(arriba > .85 || (delante < .15 && arriba > -.35))) continue;
-      const cuelga = delante < -.2 ? 16 + 2 * azar(i, 1) : 13.5 + 2 * azar(i, 1);
+      const v = delante <= 0 ? Math.abs(lado) / (Math.hypot(lado, delante) || 1) : 1;   // 0 en la nuca, 1 a los lados
+      const cuelga = 19.5 - 8.5 * v - 5.5 * Math.max(0, arriba) + 2.4 * (azar(i, 1) - .5);
       const largo = CAPA * Math.asin(Math.max(0, arriba)) + cuelga - Math.max(0, -arriba) * CAPA;
       lista.push({ arriba, delante, lado, largo, fase: azar(i, 2) * 2 * Math.PI, gordo: azar(i, 3) });
     }
@@ -160,19 +166,20 @@ const Dibujo3D = (() => {
       }
       const fuera = e || (Math.hypot(...horizontal(d)) > .05 ? unit(horizontal(d)) : [0, 0, 0]);
       const inicio = e ? suma(H, e, CAPA) : suma(H, d, CAPA);
-      // Ondas amplias y suaves (una vuelta cada 10), que se abren poco a poco.
-      for (let s = 0; s <= m.largo; s += 2.6) {
+      // Ondas amplias y suaves (una vuelta cada 10), con poco volumen.
+      for (let s = 0; s <= m.largo; s += 2.4) {
         const k = s / m.largo, giro = m.fase + s * 2 * Math.PI / 10;
         let c;
         if (s < arco) {
           const n = unit(suma(por(d, 1 - s / arco), e, s / arco));
-          c = suma(H, n, CAPA + .4 * Math.sin(giro));
+          c = suma(H, n, CAPA + .3 * Math.sin(giro));
         } else {
-          const t = s - arco, amp = .4 + 1.1 * k;
-          c = suma(suma(inicio, ABAJO, t), fuera, 3 * Math.min(1, t / 20));
+          const t = s - arco, amp = .25 + .6 * k;
+          c = suma(suma(inicio, ABAJO, t), fuera, 1.2 * Math.min(1, t / 20));
           c = [c[0] + amp * Math.cos(giro), c[1], c[2] + amp * Math.sin(giro)];
         }
-        bolas.push({ c, r: 3.2 + .6 * m.gordo + .3 * k, color: 'pelo', rizo: true });
+        // Las puntas, más finas: así el borde se deshilacha en vez de acabar en bloque.
+        bolas.push({ c, r: (2.9 + .4 * m.gordo) * (1 - .45 * k ** 1.5), color: 'pelo', rizo: true });
       }
     });
     return bolas;
@@ -268,7 +275,7 @@ const Dibujo3D = (() => {
   function camara(vista, ancho, alto) {
     const g = vista.giro * RAD, h = vista.alto * RAD;
     const cg = Math.cos(g), sg = Math.sin(g), ch = Math.cos(h), sh = Math.sin(h);
-    const esc = ancho / ANCHO, cx = ancho / 2, cy = alto / 2;
+    const esc = ancho / ANCHO * vista.zoom, cx = ancho * (.5 + vista.x), cy = alto / 2 + ancho * vista.y;
     return p => {
       const x1 = p[0] * cg + p[2] * sg, z1 = -p[0] * sg + p[2] * cg;
       const y2 = p[1] * ch - z1 * sh, z2 = p[1] * sh + z1 * ch;
@@ -379,7 +386,7 @@ const Dibujo3D = (() => {
     const [estado, suelo] = L.ultimo;
     const C = colores(cv);
     const proy = camara(L.vista, w, h);
-    const px = w / ANCHO;
+    const px = w / ANCHO * L.vista.zoom;
     const { cuerpo, ap } = escena(estado);
     ctx.clearRect(0, 0, w, h);
 
@@ -431,41 +438,100 @@ const Dibujo3D = (() => {
     cv.height = 552;
     cv.setAttribute('role', 'img');
     const L = { cv, ctx: cv.getContext('2d'), sombra: document.createElement('canvas'), vista: { ...VISTA }, ultimo: null };
-    let arrastre = null, viaje = null;
+    let arrastre = null, pinza = null, viaje = null;
+    const dedos = new Map();
     const repintar = () => pintar(L);
     // Lleva la cámara a otra vista poco a poco.
     const irA = (hacia, dur = 700) => {
       cancelAnimationFrame(viaje);
-      if (reducido()) { L.vista = { ...hacia }; repintar(); return; }
+      hacia = { ...L.vista, ...hacia };
+      if (reducido()) { L.vista = hacia; repintar(); return; }
       const desde = { ...L.vista }, t0 = performance.now();
       const paso = ahora => {
         const k = Math.min(1, (ahora - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        L.vista = { giro: desde.giro + (hacia.giro - desde.giro) * e, alto: desde.alto + (hacia.alto - desde.alto) * e };
+        for (const c in hacia) L.vista[c] = desde[c] + (hacia[c] - desde[c]) * e;
         repintar();
         if (k < 1 && cv.isConnected) viaje = requestAnimationFrame(paso);
       };
       viaje = requestAnimationFrame(paso);
     };
-    // Arrastrar en horizontal gira alrededor; con ratón, en vertical cambia la altura.
-    // Con el dedo, el arrastre vertical se queda para hacer scroll.
+
+    // Zoom. Las cuentas van en anchos del lienzo, desde su centro: un punto del
+    // dibujo que sin zoom está en q se ve en (x, y) + q * zoom.
+    const enLienzo = e => {
+      const r = cv.getBoundingClientRect();
+      return [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.width - .6];
+    };
+    // Deja el punto del dibujo `q` (sin zoom) en `m`, con zoom `z`, sin dejar
+    // huecos en los bordes: el dibujo ampliado siempre llena el lienzo.
+    const encuadrar = (z, q, m) => {
+      z = limitar(z, 1, ZOOM);
+      L.vista.zoom = z;
+      L.vista.x = limitar(m[0] - q[0] * z, -(z - 1) * .5, (z - 1) * .5);
+      L.vista.y = limitar(m[1] - q[1] * z, -(z - 1) * .6, (z - 1) * .6);
+      repintar();
+    };
+    const sinZoom = m => [(m[0] - L.vista.x) / L.vista.zoom, (m[1] - L.vista.y) / L.vista.zoom];
+    const pellizco = () => {
+      const [a, b] = [...dedos.values()];
+      return { m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-3 };
+    };
+
+    // Un dedo (o el ratón): arrastrar en horizontal gira alrededor; con ratón,
+    // en vertical cambia la altura. Con el dedo, el arrastre vertical se queda
+    // para hacer scroll. Dos dedos: pellizcar hace zoom y moverlos lo desplaza.
     cv.addEventListener('pointerdown', e => {
       cancelAnimationFrame(viaje);
-      arrastre = { x: e.clientX, y: e.clientY, giro: L.vista.giro, alto: L.vista.alto, dedo: e.pointerType === 'touch' };
-      cv.setPointerCapture(e.pointerId);
+      dedos.set(e.pointerId, enLienzo(e));
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      if (dedos.size === 1) {
+        arrastre = { x: e.clientX, y: e.clientY, giro: L.vista.giro, alto: L.vista.alto, dedo: e.pointerType === 'touch' };
+      } else if (dedos.size === 2) {
+        // Hasta levantar todos los dedos, ya no se gira: así, al soltar uno, no da un salto.
+        arrastre = null;
+        const { m, d } = pellizco();
+        pinza = { d, zoom: L.vista.zoom, q: sinZoom(m) };
+      }
     });
     cv.addEventListener('pointermove', e => {
+      if (!dedos.has(e.pointerId)) return;
+      dedos.set(e.pointerId, enLienzo(e));
+      if (pinza && dedos.size >= 2) {
+        const { m, d } = pellizco();
+        encuadrar(pinza.zoom * d / pinza.d, pinza.q, m);
+        return;
+      }
       if (!arrastre) return;
       L.vista.giro = arrastre.giro + (e.clientX - arrastre.x) * .6;
       if (!arrastre.dedo) L.vista.alto = limitar(arrastre.alto + (e.clientY - arrastre.y) * .4, -5, 80);
       repintar();
     });
-    const soltar = () => { arrastre = null; };
+    const soltar = e => {
+      dedos.delete(e.pointerId);
+      if (dedos.size < 2) pinza = null;
+      if (!dedos.size) arrastre = null;
+    };
     cv.addEventListener('pointerup', soltar);
     cv.addEventListener('pointercancel', soltar);
-    // Doble toque: vuelve a la vista de tres cuartos (o a la del dibujo plano, si ya estaba).
+    // Con dos dedos, que el navegador no amplíe la página ni haga scroll
+    // (gesturestart es para Safari en iPhone).
+    cv.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('gesturestart', e => e.preventDefault());
+    // En el ordenador: pellizcar en el trackpad (o Ctrl + rueda) hace zoom
+    // hacia el puntero. La rueda sola sigue haciendo scroll.
+    cv.addEventListener('wheel', e => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      cancelAnimationFrame(viaje);
+      const m = enLienzo(e), dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      encuadrar(L.vista.zoom * Math.exp(-limitar(dy, -60, 60) * .01), sinZoom(m), m);
+    }, { passive: false });
+    // Doble toque: si hay zoom, lo quita; si no, vuelve a la vista de tres
+    // cuartos (o a la del dibujo plano, si ya estaba).
     cv.addEventListener('dblclick', () => {
+      if (L.vista.zoom > 1.01) { irA({ zoom: 1, x: 0, y: 0 }, 400); return; }
       const enTresCuartos = Math.abs(L.vista.giro - VISTA.giro) < 1 && Math.abs(L.vista.alto - VISTA.alto) < 1;
-      irA(enTresCuartos ? { giro: 0, alto: 0 } : VISTA);
+      irA(enTresCuartos ? { ...VISTA, giro: 0, alto: 0 } : VISTA);
     });
     return {
       el: cv,
@@ -475,8 +541,8 @@ const Dibujo3D = (() => {
         repintar();
       },
       // Al pasar del plano a 3D, la cámara sale de la vista del dibujo plano.
-      entrar: () => { L.vista = { giro: 0, alto: 0 }; irA(VISTA, 900); },
-      // Pone la cámara en una vista ({ giro, alto }, en grados) sin animar.
+      entrar: () => { L.vista = { ...VISTA, giro: 0, alto: 0 }; irA(VISTA, 900); },
+      // Pone la cámara en una vista ({ giro, alto, zoom, x, y }; vale una parte) sin animar.
       vista: v => { cancelAnimationFrame(viaje); L.vista = { ...L.vista, ...v }; repintar(); }
     };
   }

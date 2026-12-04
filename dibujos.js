@@ -658,8 +658,9 @@ const DIBUJOS = {
       // 2. Engancha los empeines en las cuerdas, por encima de las manos.
       postura({ en: [106, 108], tronco: 0, brazoI: [[100, 100], 90], brazoD: [[100, 100], 90], piernaI: [[100, 62], -90], piernaD: [[100, 66], -90] }),
       // 3. Empuja la cadera y arquea: tripa hacia el suelo, pecho al frente, el cuerpo forma un aro con el trapecio.
-      postura({ en: [155, 124], tronco: -69, cabeza: -110, brazoI: [[100, 100], 90], brazoD: [[100, 100], 90],
-        piernaI: [[102, 74], 90], piernaD: [[104, 76], 90] })
+      // La cadera va hacia delante (a la izquierda, adonde mira cabeza abajo), con manos y pies detrás.
+      postura({ en: [45, 124], tronco: 69, cabeza: 110, brazoI: [[100, 100], -90], brazoD: [[100, 100], -90],
+        piernaI: [[98, 74], 90], piernaD: [[96, 76], 90] })
     ]
   },
 
@@ -729,14 +730,14 @@ const DIBUJOS = {
   'tra-colgada-tobillos': {
     aparato: TRAPECIO(60),
     fotogramas: [
-      // 1. Desde el nido, baja los pies por las cuerdas hacia la barra.
-      postura({ en: [136, 108], tronco: -95, cabeza: -120, brazoI: [[100, 60], 90], brazoD: [[100, 60], 90],
-        piernaI: [[101, 48], 90], piernaD: [[103, 50], 90] }),
+      // 1. Desde el nido (con la cadera por delante de la barra), baja los pies por las cuerdas hacia la barra.
+      postura({ en: [64, 108], tronco: 95, cabeza: 120, brazoI: [[100, 60], -90], brazoD: [[100, 60], -90],
+        piernaI: [[99, 48], 90], piernaD: [[97, 50], 90] }),
       // 2. La barra queda detrás de los tobillos, un pie en cada cuerda; pies en flexión y piernas estiradas.
-      postura({ en: [152, 108], tronco: -88, cabeza: -115, brazoI: [[100, 60], 90], brazoD: [[100, 60], 90],
-        piernaI: [[103, 58], 90], piernaD: [[105, 60], 90] }),
+      postura({ en: [48, 108], tronco: 88, cabeza: 115, brazoI: [[100, 60], -90], brazoD: [[100, 60], -90],
+        piernaI: [[97, 58], 90], piernaD: [[95, 60], 90] }),
       // 3. Suelta las manos y baja el tronco con control: colgada de los tobillos.
-      postura({ giro: -88, fijo: ['pieI', [103, 58]], tronco: 0, brazoI: [-4, 0], brazoD: [4, 0], piernaI: [180, 180], piernaD: [178, 178] })
+      postura({ giro: 88, fijo: ['pieI', [97, 58]], tronco: 0, brazoI: [4, 0], brazoD: [-4, 0], piernaI: [180, 180], piernaD: [182, 182] })
     ]
   },
 
