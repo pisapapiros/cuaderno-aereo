@@ -329,7 +329,16 @@ function estadoDibujo(fig, i, j, k) {
   // Hacia dónde mira la cara (solo lo usa el dibujo 3D, para el pelo): 1 según
   // el convenio, −1 si la figura lleva `miraAlOtroLado`; entre medias, gira.
   const lado = f => (f.miraAlOtroLado ?? fig.miraAlOtroLado) ? -1 : 1;
-  return { pose, aparato, mira: lerp(lado(A), lado(B), k) };
+  // Cuánto sale cada parte del plano del dibujo (también solo para el 3D). Con
+  // `espejo`, como en poseIntermedia, cada extremidad va hacia la del otro lado
+  // y a mitad de camino toma su nombre.
+  const espejo = !!giroEntre(fig, i, j) && !!conGiro.espejo;
+  const otro = c => !espejo ? c : c.endsWith('I') ? c.slice(0, -1) + 'D' : c.endsWith('D') ? c.slice(0, -1) + 'I' : c;
+  const pA = A.profundidad || {}, pB = B.profundidad || {}, profundidad = {};
+  for (const c of new Set([...Object.keys(pA), ...Object.keys(pB).map(otro)])) {
+    profundidad[k >= .5 ? otro(c) : c] = lerp(pA[c] || 0, pB[otro(c)] || 0, k);
+  }
+  return { pose, aparato, mira: lerp(lado(A), lado(B), k), profundidad };
 }
 
 // El brazo y la pierna derechos (D) se pintan detrás del tronco y en un tono

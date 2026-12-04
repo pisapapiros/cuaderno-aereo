@@ -16,8 +16,19 @@
 // mano, y la barra del trapecio de perfil (un punto) pasa a ser una barra de
 // verdad, con una cuerda a cada lado.
 //
+// Lo que el dibujo plano no dice, lo dicen dos cosas:
+//
+// - Una extremidad acortada en el dibujo (un muslo de frente, sentada en la
+//   barra) sale hacia quien mira, lo justo para medir lo de siempre. De
+//   perfil, la del lado D se va hacia el fondo. La segunda parte (pierna o
+//   antebrazo) sigue a la primera, salvo que así la rodilla se doblara al
+//   revés: entonces va hacia atrás (rodillas dobladas en la colgada).
+// - `profundidad` en el fotograma (ver dibujos.js) saca del plano del dibujo
+//   brazos, piernas o el tronco: es lo que da volumen a los dibujos de frente.
+//
 // Ejes: x a la derecha, y hacia arriba, z hacia quien mira. Con la cámara a 0°
-// se ve lo mismo que en el dibujo plano.
+// se ve lo mismo que en el dibujo plano, salvo lo que `profundidad` saca del
+// plano, que se ve un poco más corto, como se vería de verdad.
 
 const Dibujo3D = (() => {
   const HOMBRO = 9, CADERA = 6, TRAPECIO = 9.5;
@@ -38,19 +49,24 @@ const Dibujo3D = (() => {
   const suma = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
   const unit = v => { const l = Math.hypot(...v) || 1; return v.map(c => c / l); };
   const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // Gira v un ángulo t (en radianes) alrededor del eje unitario e.
+  const rotar = (v, e, t) => {
+    const c = Math.cos(t), s = Math.sin(t), k = (e[0] * v[0] + e[1] * v[1] + e[2] * v[2]) * (1 - c), x = cruz(e, v);
+    return [0, 1, 2].map(i => v[i] * c + x[i] * s + e[i] * k);
+  };
 
   // ---------- De la pose plana a 3D ----------
 
-  function levantar(pose) {
+  function levantar(pose, profundidad = {}) {
     const hI = pose.hombroI || pose.cuello, hD = pose.hombroD || pose.cuello;
     const abierto = Math.min(1, dist2D(hI, hD) / (2 * HOMBRO));
-    const fondo = 1 - abierto;
+    const perfil = 1 - abierto;
     // Un poco de profundidad también de frente, para saber qué lado va delante.
-    const zH = HOMBRO * fondo + 2 * abierto, zC = CADERA * fondo + 2 * abierto;
+    const zH = HOMBRO * perfil + 2 * abierto, zC = CADERA * perfil + 2 * abierto;
     // De frente, cada cadera se separa hacia su hombro.
     const k = CADERA / (2 * HOMBRO), lat = [(hI[0] - hD[0]) * k, (hI[1] - hD[1]) * k];
     const c = pose.cadera;
-    return {
+    const P = {
       cabeza: de2D(pose.cabeza), cuello: de2D(pose.cuello), cadera: de2D(c),
       centroHombros: de2D([(hI[0] + hD[0]) / 2, (hI[1] + hD[1]) / 2]),
       hombroI: de2D(hI, zH), codoI: de2D(pose.codoI, zH), manoI: de2D(pose.manoI, zH),
@@ -58,6 +74,47 @@ const Dibujo3D = (() => {
       caderaI: de2D([c[0] + lat[0], c[1] + lat[1]], zC), rodillaI: de2D(pose.rodillaI, zC), pieI: de2D(pose.pieI, zC),
       caderaD: de2D([c[0] - lat[0], c[1] - lat[1]], -zC), rodillaD: de2D(pose.rodillaD, -zC), pieD: de2D(pose.pieD, -zC)
     };
+
+    // Lo acortado en el dibujo sale del plano: hacia quien mira, o hacia el
+    // fondo el lado D de perfil (entre medias, según lo abierto del dibujo).
+    const fuera = (a, b, largo) => {
+      const r = Math.min(1, dist2D(a, b) / (largo * .995));
+      return largo * Math.sqrt(1 - r * r);
+    };
+    if (typeof MEDIDAS !== 'undefined') {
+      for (const [raiz, medio, fin, l1, l2, lado, pierna] of [
+        [hI, 'codoI', 'manoI', MEDIDAS.brazo, MEDIDAS.antebrazo, 1, false],
+        [hD, 'codoD', 'manoD', MEDIDAS.brazo, MEDIDAS.antebrazo, 2 * abierto - 1, false],
+        [c, 'rodillaI', 'pieI', MEDIDAS.muslo, MEDIDAS.pierna, 1, true],
+        [c, 'rodillaD', 'pieD', MEDIDAS.muslo, MEDIDAS.pierna, 2 * abierto - 1, true]]) {
+        const z1 = lado * fuera(raiz, pose[medio], l1), z2 = fuera(pose[medio], pose[fin], l2);
+        // La rodilla no se dobla al revés: si la pierna saliera más que el muslo, va hacia atrás.
+        const s2 = pierna && z2 / l2 > Math.abs(z1) / l1 ? -lado : lado;
+        P[medio][2] += z1;
+        P[fin][2] += z1 + s2 * z2;
+      }
+    }
+
+    // `profundidad`: grados que sale del plano del dibujo cada extremidad
+    // (alrededor del hombro o la cadera) o el tronco con la cabeza y los brazos
+    // (alrededor de la cadera). Positivo, hacia quien mira: de frente, hacia
+    // delante. Gira alrededor del eje del plano que es perpendicular a la pieza,
+    // así que la pieza no cambia de medida.
+    const girar = (grados, o, hacia, piezas) => {
+      if (!grados) return;
+      const d = resta(P[hacia], o);
+      let e = unit([d[1], -d[0], 0]);
+      if (!e[0] && !e[1]) e = [-1, 0, 0];
+      for (const j of piezas) P[j] = suma(o, rotar(resta(P[j], o), e, grados * RAD));
+    };
+    const pr = profundidad || {};
+    girar(pr.brazoI, P.hombroI, 'manoI', ['codoI', 'manoI']);
+    girar(pr.brazoD, P.hombroD, 'manoD', ['codoD', 'manoD']);
+    girar(pr.piernaI, P.caderaI, 'pieI', ['rodillaI', 'pieI']);
+    girar(pr.piernaD, P.caderaD, 'pieD', ['rodillaD', 'pieD']);
+    girar(pr.tronco, P.cadera, 'cuello',
+      ['cuello', 'cabeza', 'centroHombros', 'hombroI', 'codoI', 'manoI', 'hombroD', 'codoD', 'manoD']);
+    return P;
   }
 
   // Piezas del cuerpo: [desde, hasta, radio al principio, radio al final, sesgo].
@@ -198,8 +255,8 @@ const Dibujo3D = (() => {
   }
 
   // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
-  function escena({ pose, aparato, mira }) {
-    const P = levantar(pose);
+  function escena({ pose, aparato, mira, profundidad }) {
+    const P = levantar(pose, profundidad);
     const cuerpo = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color: 'cuerpo', borde: true }));
     // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
     cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));

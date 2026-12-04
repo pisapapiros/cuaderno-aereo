@@ -107,8 +107,12 @@ batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
   cambia entre la vista de tres cuartos y la del dibujo plano. La app recuerda
   si lo dejaste en 2D o en 3D. Está en `dibujo3d.js`, sin librerías. No hay poses 3D:
   cada pose plana se «levanta» separando en profundidad los dos lados del
-  cuerpo, así que de tres cuartos se ve bien, pero girado del todo de lado se
-  nota que es plano. El pelo cuelga siempre hacia el suelo y va en la nuca
+  cuerpo, y lo que el dibujo plano acorta (un muslo de frente, sentada en la
+  barra) sale hacia delante. Los dibujos de frente llevan además
+  `profundidad` en cada fotograma: los grados que salen del plano los brazos,
+  las piernas o el tronco, para que al girarlos no parezcan un recortable
+  (explicado al principio de `dibujos.js`). Si dibujas una figura nueva de
+  frente, pónsela. El pelo cuelga siempre hacia el suelo y va en la nuca
   según hacia dónde mira la figura; si una figura de perfil mira al revés del
   convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
   El color del pelo es `--pelo` en `styles.css`.
