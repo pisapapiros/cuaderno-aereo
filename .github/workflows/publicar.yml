@@ -1,0 +1,49 @@
+# Publica la app en GitHub Pages bajo una ruta secreta:
+#   https://pisapapiros.github.io/cuaderno-aereo/<CLAVE>/
+# CLAVE es un secreto del repo (Settings → Secrets and variables → Actions).
+# Para dar un enlace nuevo y dejar sin actualizaciones a quien tenga el viejo:
+#   ./publicar/nuevo-enlace.sh
+# En la raíz y en cualquier ruta que no exista sale publicar/portada.html.
+
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Montar el sitio
+        env:
+          CLAVE: ${{ secrets.CLAVE }}
+        run: |
+          if ! printf '%s' "$CLAVE" | grep -Eq '^[A-Za-z0-9_-]{16,}$'; then
+            echo "::error::Falta el secreto CLAVE o no vale (mínimo 16 caracteres: letras, números, - o _). Ejecuta ./publicar/nuevo-enlace.sh"
+            exit 1
+          fi
+          mkdir -p "_site/$CLAVE"
+          rsync -a --exclude='.*' --exclude='/_site' --exclude='/publicar' --exclude='/README.md' ./ "_site/$CLAVE/"
+          cp publicar/portada.html _site/index.html
+          cp publicar/portada.html _site/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          retention-days: 1
+
+      - uses: actions/deploy-pages@v5

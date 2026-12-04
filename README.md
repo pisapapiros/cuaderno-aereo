@@ -10,7 +10,45 @@ consultar desde el móvil durante el entrenamiento.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
-Sitio estático sin dependencias ni build: se despliega tal cual.
+Sitio estático sin dependencias ni build.
+
+## Publicar y cambiar el enlace
+
+La app se publica en GitHub Pages bajo una ruta secreta,
+`https://pisapapiros.github.io/cuaderno-aereo/<clave>/`. Cada push a `main`
+la vuelve a publicar con `.github/workflows/publicar.yml`. La clave es el
+secreto `CLAVE` del repo, así que no está en ningún archivo. En la raíz, y en
+cualquier ruta que no exista, sale `publicar/portada.html` («pide el enlace»).
+Ninguna de las dos páginas sale en buscadores (`noindex`).
+
+Para dar un enlace nuevo y dejar sin actualizaciones a quien tenga el viejo:
+
+    ./publicar/nuevo-enlace.sh
+
+Genera otra clave, la guarda como secreto, vuelve a publicar e imprime el
+enlace (y lo copia al portapapeles). Apúntalo: GitHub no deja volver a leer un
+secreto. Si lo pierdes, toca sacar otro.
+
+Lo que pasa al cambiarlo:
+
+- El enlace viejo da «pide el enlace». Quien ya había abierto la app en su
+  navegador sigue viendo la versión que tenía, también sin conexión, pero no le
+  llegan las nuevas. Eso no se puede quitar.
+- Quien recibe el nuevo tiene que abrirlo y, si la tenía en la pantalla de
+  inicio, volver a añadirla. Las figuras marcadas y los combos guardados se
+  conservan, porque el navegador los guarda por dominio y no por ruta.
+
+Esto solo sirve si el repo es **privado**: con el repo público, cualquiera
+puede ver el código en GitHub, y el despliegue deja ver la clave. GitHub Pages
+desde un repo privado necesita GitHub Pro.
+
+Puesta en marcha (una vez):
+
+1. Pasa el repo a privado (Settings → General → Danger Zone).
+2. Ejecuta `./publicar/nuevo-enlace.sh` (crea el secreto; esta primera vez el
+   despliegue falla porque falta el paso 3).
+3. Settings → Pages → Source: «GitHub Actions».
+4. Vuelve a lanzarlo: `gh workflow run publicar.yml`.
 
 ## Seguridad
 
@@ -73,7 +111,7 @@ batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
   `https://`; cualquier otro (`http://`, `javascript:`…) se ignora.
   Mejor `mp4` corto, sin sonido y de pocos MB. Los vídeos no se guardan para
   usar sin conexión. Si sale alguien que no seas tú, pide permiso antes de
-  subirlo: el repositorio es público.
+  subirlo: lo verá cualquiera que tenga el enlace.
 
 ### Combos
 
