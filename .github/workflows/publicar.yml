@@ -16,6 +16,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write # para borrar el artefacto al terminar
 
 concurrency:
   group: pages
@@ -53,3 +54,16 @@ jobs:
       name: github-pages
     steps:
       - uses: actions/deploy-pages@v5
+
+      # El artefacto lleva la clave en las rutas y, con el repo público, lo
+      # puede descargar cualquiera con cuenta en GitHub: se borra al terminar.
+      - name: Borrar el artefacto
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' |
+            while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+              echo "Borrado el artefacto $id"
+            done

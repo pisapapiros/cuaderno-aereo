@@ -38,17 +38,24 @@ Lo que pasa al cambiarlo:
   inicio, volver a añadirla. Las figuras marcadas y los combos guardados se
   conservan, porque el navegador los guarda por dominio y no por ruta.
 
-Esto solo sirve si el repo es **privado**: con el repo público, cualquiera
-puede ver el código en GitHub, y el despliegue deja ver la clave. GitHub Pages
-desde un repo privado necesita GitHub Pro.
+El repo es público, así que esto es un candado blando: quita el enlace, no el
+contenido. Cualquiera que llegue a github.com/pisapapiros/cuaderno-aereo puede
+leer el código y cada novedad. Lo que sí se protege es la clave: no está en
+ningún archivo, sale como `***` en los registros de Actions, y el paquete que
+se sube a Pages (que lleva la clave en las rutas) se borra al terminar cada
+publicación. Para cerrarlo del todo habría que pasar el repo a privado, y
+GitHub Pages desde un repo privado necesita GitHub Pro: sin Pro, al pasarlo a
+privado GitHub quita la web y borra su configuración.
 
-Puesta en marcha (una vez):
+Si algún día hay que montarlo desde cero (por ejemplo, después de que GitHub
+quite la web):
 
-1. Pasa el repo a privado (Settings → General → Danger Zone).
-2. Ejecuta `./publicar/nuevo-enlace.sh` (crea el secreto; esta primera vez el
-   despliegue falla porque falta el paso 3).
-3. Settings → Pages → Source: «GitHub Actions».
-4. Vuelve a lanzarlo: `gh workflow run publicar.yml`.
+1. Settings → Pages → Source: «GitHub Actions».
+2. Ejecuta `./publicar/nuevo-enlace.sh` (crea el secreto y publica), o, si el
+   secreto ya existe y quieres conservar el enlace, `gh workflow run publicar.yml`.
+
+Si una publicación falla en el paso de desplegar, relánzala entera
+(«Re-run all jobs»), no solo el trabajo fallido: el paquete ya se habrá borrado.
 
 ## Seguridad
 
