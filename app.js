@@ -326,7 +326,10 @@ function estadoDibujo(fig, i, j, k) {
   } else {
     aparato = resolverAparato(piezasB, pose);
   }
-  return { pose, aparato };
+  // Hacia dónde mira la cara (solo lo usa el dibujo 3D, para el pelo): 1 según
+  // el convenio, −1 si la figura lleva `miraAlOtroLado`; entre medias, gira.
+  const lado = f => (f.miraAlOtroLado ?? fig.miraAlOtroLado) ? -1 : 1;
+  return { pose, aparato, mira: lerp(lado(A), lado(B), k) };
 }
 
 // El brazo y la pierna derechos (D) se pintan detrás del tronco y en un tono
@@ -381,6 +384,7 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   const wrap = document.createElement('figure');
   wrap.className = 'dibujo';
   const lienzo = document.createElement('div');
+  lienzo.className = 'dib-lienzo';
   const ctrl = document.createElement('div');
   ctrl.className = 'dib-ctrl';
   const boton = (ico, aria) => {
@@ -402,9 +406,35 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
 
   let actual = N - 1, frame = null, espera = null;
   const sueloDe = i => fig.fotogramas[i].suelo ?? !!fig.suelo;
+  // Prueba 3D (dibujo3d.js): el mismo estado se pinta en un canvas.
+  let en3D = false, lienzo3D = null, ultimo = [N - 1, N - 1, 1];
   const pintar = (i, j, k) => {
-    lienzo.innerHTML = svgDibujo(sueloDe(k < .5 ? i : j), estadoDibujo(fig, i, j, k), texto(j).aria);
+    ultimo = [i, j, k];
+    const estado = estadoDibujo(fig, i, j, k), suelo = sueloDe(k < .5 ? i : j);
+    if (en3D) lienzo3D.pintar(estado, suelo, texto(j).aria);
+    else lienzo.innerHTML = svgDibujo(suelo, estado, texto(j).aria);
   };
+  if (typeof Dibujo3D !== 'undefined') {
+    const modo = document.createElement('button');
+    modo.type = 'button';
+    modo.className = 'dib-btn dib-modo';
+    const poner = (activo, animar) => {
+      en3D = activo;
+      modo.textContent = activo ? '2D' : '3D';
+      modo.setAttribute('aria-label', activo ? 'Ver el dibujo plano' : 'Ver en 3D');
+      wrap.classList.toggle('en-3d', activo);
+      if (activo) {
+        lienzo3D ||= Dibujo3D.crear();
+        lienzo.replaceChildren(lienzo3D.el);
+      }
+      pintar(...ultimo);
+      if (activo && animar) lienzo3D.entrar();
+    };
+    modo.addEventListener('click', () => { poner(!en3D, true); Dibujo3D.recordar(en3D); });
+    wrap.append(modo);
+    if (Dibujo3D.activo()) poner(true, false);
+    else { modo.textContent = '3D'; modo.setAttribute('aria-label', 'Ver en 3D'); }
+  }
   const marcar = i => {
     etiqueta.textContent = texto(i).corto;
     prev.disabled = i === 0;
@@ -742,6 +772,7 @@ function dibujoCombo(pasos) {
       const { giro, centroGiro, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el aire.
       const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: n === 0 && !!fig.suelo };
+      if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;
       // Hay dibujos sin hombros; al empalmarlos con otros que atan el aparato al
       // hombro, cuentan como si estuvieran en el cuello.
       fr.hombroI ||= fr.cuello;

@@ -4,6 +4,7 @@ Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps
 consultar desde el móvil durante el entrenamiento.
 
 - 61 figuras (23 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
@@ -50,6 +51,18 @@ batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
   llevar los puntos en línea recta. El formato y `postura()` están explicados
   al principio de `dibujos.js`. Los colores salen del CSS, así que siguen el
   color del aparato y el modo claro/oscuro.
+- **Dibujo en 3D**: el botón «3D» de cada dibujo (en la ficha y en el combo
+  animado) pinta las mismas poses en un `<canvas>`, con un muñeco con volumen
+  y media melena, y una cámara que se gira arrastrando (con el dedo, solo en
+  horizontal, para no quitarle el scroll a la ficha). El doble toque cambia
+  entre la vista de tres cuartos y la del dibujo plano, y la app recuerda si lo
+  dejaste en 2D o en 3D. Está en `dibujo3d.js`, sin librerías. No hay poses 3D:
+  cada pose plana se «levanta» separando en profundidad los dos lados del
+  cuerpo, así que de tres cuartos se ve bien, pero girado del todo de lado se
+  nota que es plano. El pelo cuelga siempre hacia el suelo y va en la nuca
+  según hacia dónde mira la figura; si una figura de perfil mira al revés del
+  convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
+  El color del pelo es `--pelo` en `styles.css`.
 - **Vídeos**: campo opcional `video` en la figura. Puede ser un archivo del
   sitio (`video:'videos/tel-invertida.mp4'`), que se reproduce en la ficha al
   pulsar «Ver vídeo», o un enlace (`video:'https://…'`), que se abre fuera. Solo se admiten enlaces

@@ -2,7 +2,7 @@
   --bg:#0f1115; --surface:#171a21; --surface-2:#1f232c; --line:#2b303b;
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705; --on-accent:#111;
   --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0;
-  --cuerpo-lejos:#80869a;
+  --cuerpo-lejos:#80869a; --pelo:#b07a4e;
   --radius:14px;
   /* Escala de letra: no uses otros tamaños. */
   --t-xs:12px; --t-s:14px; --t-m:16px; --t-l:22px; --t-xl:28px;
@@ -11,7 +11,7 @@
   :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
          --text:#151821; --muted:#5c6575; --accent:#8a6700; --on-accent:#fff;
          --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6;
-         --cuerpo-lejos:#959bab; }
+         --cuerpo-lejos:#959bab; --pelo:#7a4a2c; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -233,6 +233,13 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dibujo .anclaje{fill:var(--muted)}
 .dibujo .suelo{stroke:var(--line);stroke-width:3;stroke-dasharray:6 7;stroke-linecap:round}
 .dib-ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
+/* Prueba 3D (dibujo3d.js) */
+.dibujo{position:relative}
+.dib-lienzo{justify-self:stretch;display:grid;place-items:center}
+.dib-lienzo canvas{display:block;width:100%;max-width:230px;height:auto;touch-action:pan-y;cursor:grab}
+.dib-lienzo canvas:active{cursor:grabbing}
+.dib-modo{position:absolute;top:10px;right:10px;font:inherit;font-size:var(--t-xs);font-weight:700;letter-spacing:.4px}
+.en-3d .dib-modo{color:var(--ap);border-color:var(--ap)}
 .dib-btn{
   width:44px; height:44px; display:grid; place-items:center; padding:0;
   background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:50%;

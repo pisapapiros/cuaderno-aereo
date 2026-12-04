@@ -1,0 +1,489 @@
+// Prueba: el dibujo en 3D.
+//
+// Pinta las mismas poses que el dibujo plano (dibujos.js), con la misma
+// animación (estadoDibujo, en app.js), pero en un <canvas> y con una cámara
+// que se gira arrastrando. No hay modelos 3D: cada pose plana se «levanta»:
+//
+// - De perfil, los dos lados del cuerpo coinciden en el dibujo. En 3D el lado
+//   I se adelanta (hacia quien mira) y el D se atrasa, a lo ancho de hombros y
+//   caderas; cada brazo y cada pierna va en el plano de su hombro o su cadera.
+// - De frente, el cuerpo ya está abierto en el plano del dibujo y se queda ahí.
+// - Entre uno y otro (un paso de perfil a frente) se mezcla según lo
+//   separados que estén los hombros en el dibujo.
+//
+// El aparato sigue al cuerpo: un punto atado a una articulación toma su
+// profundidad, una correa que acaba en una mano cuelga en el plano de esa
+// mano, y la barra del trapecio de perfil (un punto) pasa a ser una barra de
+// verdad, con una cuerda a cada lado.
+//
+// Ejes: x a la derecha, y hacia arriba, z hacia quien mira. Con la cámara a 0°
+// se ve lo mismo que en el dibujo plano.
+
+const Dibujo3D = (() => {
+  const HOMBRO = 9, CADERA = 6, TRAPECIO = 9.5;
+  const SUELO = -117;                      // el y = 237 del dibujo plano
+  const DIST = 520;                        // distancia de la cámara: perspectiva suave
+  const ANCHO = 232;                       // unidades del dibujo que caben a lo ancho
+  const VISTA = { giro: -34, alto: 14 };   // vista de tres cuartos, en grados
+  const RAD = Math.PI / 180;
+  const CLAVE = 'cuaderno-aereo-3d';
+
+  const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+  const de2D = (p, z = 0) => [p[0] - 100, 120 - p[1], z];
+  const dist2D = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const suma = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const unit = v => { const l = Math.hypot(...v) || 1; return v.map(c => c / l); };
+  const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+  // ---------- De la pose plana a 3D ----------
+
+  function levantar(pose) {
+    const hI = pose.hombroI || pose.cuello, hD = pose.hombroD || pose.cuello;
+    const abierto = Math.min(1, dist2D(hI, hD) / (2 * HOMBRO));
+    const fondo = 1 - abierto;
+    // Un poco de profundidad también de frente, para saber qué lado va delante.
+    const zH = HOMBRO * fondo + 2 * abierto, zC = CADERA * fondo + 2 * abierto;
+    // De frente, cada cadera se separa hacia su hombro.
+    const k = CADERA / (2 * HOMBRO), lat = [(hI[0] - hD[0]) * k, (hI[1] - hD[1]) * k];
+    const c = pose.cadera;
+    return {
+      cabeza: de2D(pose.cabeza), cuello: de2D(pose.cuello), cadera: de2D(c),
+      centroHombros: de2D([(hI[0] + hD[0]) / 2, (hI[1] + hD[1]) / 2]),
+      hombroI: de2D(hI, zH), codoI: de2D(pose.codoI, zH), manoI: de2D(pose.manoI, zH),
+      hombroD: de2D(hD, -zH), codoD: de2D(pose.codoD, -zH), manoD: de2D(pose.manoD, -zH),
+      caderaI: de2D([c[0] + lat[0], c[1] + lat[1]], zC), rodillaI: de2D(pose.rodillaI, zC), pieI: de2D(pose.pieI, zC),
+      caderaD: de2D([c[0] - lat[0], c[1] - lat[1]], -zC), rodillaD: de2D(pose.rodillaD, -zC), pieD: de2D(pose.pieD, -zC)
+    };
+  }
+
+  // Piezas del cuerpo: [desde, hasta, radio al principio, radio al final, sesgo].
+  // El sesgo adelanta o atrasa la pieza al ordenar por profundidad (el tronco
+  // tapa el centro de la línea de hombros y de caderas).
+  const CUERPO = [
+    ['cadera', 'caderaI', 4.6, 4.4, -1], ['cadera', 'caderaD', 4.6, 4.4, -1],
+    ['cadera', 'cuello', 5.4, 6.2, 0],
+    ['centroHombros', 'hombroI', 3.6, 3.6, -1], ['centroHombros', 'hombroD', 3.6, 3.6, -1],
+    ['cuello', 'cabeza', 2.8, 2.8, -2],
+    ['hombroI', 'codoI', 3.0, 2.6, 0], ['codoI', 'manoI', 2.6, 2.1, 0],
+    ['hombroD', 'codoD', 3.0, 2.6, 0], ['codoD', 'manoD', 2.6, 2.1, 0],
+    ['caderaI', 'rodillaI', 4.3, 3.4, 0], ['rodillaI', 'pieI', 3.3, 2.4, 0],
+    ['caderaD', 'rodillaD', 4.3, 3.4, 0], ['rodillaD', 'pieD', 3.3, 2.4, 0]
+  ];
+  const ATADAS = ['manoI', 'manoD', 'pieI', 'pieD', 'rodillaI', 'rodillaD', 'codoI', 'codoD',
+    'cadera', 'cuello', 'hombroI', 'hombroD', 'cabeza'];
+
+  // Un punto del aparato: si coincide con una articulación, va con ella (y
+  // toma su profundidad); si está cerca, toma parte de su profundidad.
+  function resolver(q, pose, P) {
+    let mejor = null, d = 6;
+    for (const j of ATADAS) {
+      if (!pose[j]) continue;
+      const dj = dist2D(q, pose[j]);
+      if (dj < d) { d = dj; mejor = j; }
+    }
+    if (!mejor) return { p: de2D(q), j: null };
+    if (d < 0.6) return { p: P[mejor], j: mejor };
+    return { p: de2D(q, P[mejor][2] * (1 - d / 6)), j: null };
+  }
+
+  // ---------- Pelo ----------
+  //
+  // Media melena ondulada, hasta los hombros y sin flequillo. Cada mechón sale
+  // de un punto del cuero cabelludo, baja pegado a la cabeza hasta donde la
+  // cabeza deja de estar debajo y desde ahí cuelga recto: el pelo cae siempre
+  // hacia el suelo, también cabeza abajo. Los rizos son bolitas en espiral a lo
+  // largo del mechón, que se abre un poco hacia las puntas.
+  //
+  // Para dejar la cara despejada hay que saber hacia dónde mira la cabeza. Los
+  // dibujos no lo dicen, pero siguen un convenio: de perfil miran hacia donde
+  // estaba la derecha al empezar (tronco − 90° en `postura`) y giran con el
+  // cuerpo; de frente miran siempre hacia quien mira el dibujo, también cabeza
+  // abajo (en la cruz de espalda, por ejemplo, las telas que se cruzan por
+  // detrás de la espalda van dibujadas detrás del cuerpo). Con el lado I
+  // delante, de perfil sale de arriba × (hombro I − hombro D); de frente esa
+  // cuenta da la vuelta al ponerse cabeza abajo, así que nunca se deja que mire
+  // hacia el fondo. Una figura que mira al revés del convenio lleva
+  // `miraAlOtroLado` en dibujos.js, y llega aquí como `mira` (1 o −1, y entre
+  // medias al pasar de una a otra en un combo: la cabeza gira poco a poco).
+
+  const CABEZA = 10.5, CAPA = CABEZA + 1.5;
+  const azar = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const horizontal = v => [v[0], 0, v[2]];
+  const por = (v, k) => v.map(c => c * k);
+  const ABAJO = [0, -1, 0];
+
+  // Las raíces, repartidas por la cabeza (en sus propios ejes: arriba, delante,
+  // lado). Sin flequillo: por delante solo salen de lo alto de la cabeza, y
+  // esos mechones se peinan hacia atrás. `cuelga` es hasta dónde baja la punta,
+  // desde el centro de la cabeza, con la cabeza derecha: detrás llega a rozar
+  // los hombros (que quedan a 19), y a los lados es un poco más corto.
+  const MECHONES = (() => {
+    const lista = [], N = 60, oro = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const arriba = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - arriba * arriba);
+      const delante = r * Math.cos(i * oro), lado = r * Math.sin(i * oro);
+      if (!(arriba > .85 || (delante < .15 && arriba > -.35))) continue;
+      const cuelga = delante < -.2 ? 16 + 2 * azar(i, 1) : 13.5 + 2 * azar(i, 1);
+      const largo = CAPA * Math.asin(Math.max(0, arriba)) + cuelga - Math.max(0, -arriba) * CAPA;
+      lista.push({ arriba, delante, lado, largo, fase: azar(i, 2) * 2 * Math.PI, gordo: azar(i, 3) });
+    }
+    return lista;
+  })();
+
+  function pelo(P, mira = 1) {
+    const H = P.cabeza, arriba = unit(resta(P.cabeza, P.cuello));
+    const f = cruz(resta(P.cuello, P.cadera), resta(P.hombroI, P.hombroD));
+    f[2] = Math.abs(f[2]);              // nunca de espaldas a quien mira (ver arriba)
+    let delante = resta(f, por(arriba, punto(f, arriba)));
+    delante = Math.hypot(...delante) > 1e-3 ? unit(delante) : unit(cruz(arriba, [0, 0, 1]));
+    if (mira !== 1) {
+      // Gira la cara alrededor del eje de la cabeza: media vuelta con mira = −1.
+      const a = (1 - mira) * Math.PI / 2;
+      delante = unit(suma(por(delante, Math.cos(a)), cruz(arriba, delante), Math.sin(a)));
+    }
+    const lado = cruz(arriba, delante), haciaDelante = horizontal(delante);
+    const bolas = [];
+    MECHONES.forEach(m => {
+      const d = unit(suma(suma(por(arriba, m.arriba), delante, m.delante), lado, m.lado));
+      // Si la raíz mira hacia arriba, el mechón baja pegado a la cabeza hasta su
+      // «ecuador» (el de la gravedad) y de ahí cuelga; los de delante se apartan
+      // hacia atrás para no taparle la cara.
+      let e = null, arco = 0;
+      if (d[1] > 0) {
+        let h = suma(horizontal(d), haciaDelante, -1.2 * Math.max(0, m.delante));
+        if (Math.hypot(...h) < .05) h = por(haciaDelante, -1);
+        if (Math.hypot(...h) < .05) h = [1, 0, 0];
+        e = unit(h);
+        arco = CAPA * Math.acos(limitar(punto(d, e), -1, 1));
+      }
+      const fuera = e || (Math.hypot(...horizontal(d)) > .05 ? unit(horizontal(d)) : [0, 0, 0]);
+      const inicio = e ? suma(H, e, CAPA) : suma(H, d, CAPA);
+      // Ondas amplias y suaves (una vuelta cada 10), que se abren poco a poco.
+      for (let s = 0; s <= m.largo; s += 2.6) {
+        const k = s / m.largo, giro = m.fase + s * 2 * Math.PI / 10;
+        let c;
+        if (s < arco) {
+          const n = unit(suma(por(d, 1 - s / arco), e, s / arco));
+          c = suma(H, n, CAPA + .4 * Math.sin(giro));
+        } else {
+          const t = s - arco, amp = .4 + 1.1 * k;
+          c = suma(suma(inicio, ABAJO, t), fuera, 3 * Math.min(1, t / 20));
+          c = [c[0] + amp * Math.cos(giro), c[1], c[2] + amp * Math.sin(giro)];
+        }
+        bolas.push({ c, r: 3.2 + .6 * m.gordo + .3 * k, color: 'pelo', rizo: true });
+      }
+    });
+    return bolas;
+  }
+
+  // Un aro alrededor de un eje (lazo en la muñeca, vuelta de tela en el pie…).
+  function aro(centro, eje, r) {
+    const e = unit(eje);
+    const u = unit(cruz(e, Math.abs(e[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), w = cruz(e, u);
+    const pts = [];
+    for (let n = 0; n <= 16; n++) {
+      const t = n / 16 * 2 * Math.PI;
+      pts.push(suma(suma(centro, u, Math.cos(t) * r), w, Math.sin(t) * r));
+    }
+    return pts;
+  }
+
+  // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
+  function escena({ pose, aparato, mira }) {
+    const P = levantar(pose);
+    const cuerpo = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color: 'cuerpo', borde: true }));
+    // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
+    cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));
+    const ap = [];
+    // Trozos cortos, para que se ordenen bien con el cuerpo al cruzarse.
+    const tramo = (a, b, r, color = 'ap') => {
+      const n = Math.max(1, Math.ceil(Math.hypot(...resta(b, a)) / 9));
+      for (let i = 0; i < n; i++) ap.push({ a: suma(a, resta(b, a), i / n), b: suma(a, resta(b, a), (i + 1) / n), ra: r, rb: r, color });
+    };
+    const barrasPerfil = aparato.filter(p => p[0] === 'barra' && !p[2]).map(p => p[1]);
+    const enBarra = q => barrasPerfil.some(b => dist2D(q, b) < .6);
+    for (const [tipo, a, b] of aparato) {
+      if (tipo === 'linea' || tipo === 'cuerda') {
+        if (barrasPerfil.length && (enBarra(a) || enBarra(b))) {
+          // Las dos cuerdas del trapecio, una a cada lado de la barra.
+          for (const z of [TRAPECIO, -TRAPECIO]) tramo(de2D(a, z), de2D(b, z), 1.9);
+          continue;
+        }
+        const A = resolver(a, pose, P), B = resolver(b, pose, P);
+        // Una correa que acaba en una mano cuelga en el plano de esa mano.
+        if (/^mano/.test(A.j) && !B.j) B.p = [B.p[0], B.p[1], A.p[2]];
+        if (/^mano/.test(B.j) && !A.j) A.p = [A.p[0], A.p[1], B.p[2]];
+        tramo(A.p, B.p, 1.9);
+      } else if (tipo === 'barra' && b) {
+        tramo(de2D(a), de2D(b), 3.2);
+      } else if (tipo === 'barra') {
+        tramo(de2D(a, -TRAPECIO - 3), de2D(a, TRAPECIO + 3), 3.2);
+      } else if (tipo === 'anclaje') {
+        for (const z of barrasPerfil.length ? [TRAPECIO, -TRAPECIO] : [0]) ap.push({ c: de2D(a, z), r: 3.4, color: 'anclaje' });
+      } else if (tipo === 'lazo' || tipo === 'envoltura') {
+        const { p, j } = resolver(a, pose, P);
+        let eje = [0, 1, 0], c = p, r = 5;
+        const lado = j && j.slice(-1);
+        if (j && j.startsWith('mano')) { eje = resta(p, P['codo' + lado]); c = suma(p, unit(eje), -3); r = 4.4; }
+        else if (j && j.startsWith('pie')) { eje = resta(p, P['rodilla' + lado]); c = suma(p, unit(eje), -4); r = 4.6; }
+        else if (j && j.startsWith('rodilla')) { eje = resta(p, P['cadera' + lado]); r = 5.4; }
+        else if (j === 'cadera') { eje = resta(P.cuello, P.cadera); r = 8; }
+        const pts = aro(c, eje, r);
+        for (let n = 0; n < pts.length - 1; n++) ap.push({ a: pts[n], b: pts[n + 1], ra: 1.5, rb: 1.5, color: 'ap' });
+      }
+    }
+    return { cuerpo, ap };
+  }
+
+  // ---------- Colores (del CSS, siguen al aparato y al modo claro/oscuro) ----------
+
+  const probador = document.createElement('canvas').getContext('2d');
+  function rgb(valor, porDefecto) {
+    probador.fillStyle = porDefecto;
+    probador.fillStyle = (valor || '').trim() || porDefecto;
+    const s = probador.fillStyle;
+    if (s[0] === '#') return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+    return s.match(/[\d.]+/g).slice(0, 3).map(Number);
+  }
+  const mezcla = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  function colores(el) {
+    const st = getComputedStyle(el);
+    const fondo = rgb(st.getPropertyValue('--surface-2'), '#1f232c');
+    const luz = (fondo[0] * .3 + fondo[1] * .59 + fondo[2] * .11) / 255;
+    return {
+      fondo, claro: luz > .5,
+      cuerpo: rgb(st.color, '#eef1f6'),
+      ap: rgb(st.getPropertyValue('--ap'), '#e86a92'),
+      pelo: rgb(st.getPropertyValue('--pelo'), '#b07a4e'),
+      anclaje: rgb(st.getPropertyValue('--muted'), '#9aa3b2'),
+      linea: rgb(st.getPropertyValue('--line'), '#2b303b')
+    };
+  }
+
+  // ---------- Pintar ----------
+
+  function camara(vista, ancho, alto) {
+    const g = vista.giro * RAD, h = vista.alto * RAD;
+    const cg = Math.cos(g), sg = Math.sin(g), ch = Math.cos(h), sh = Math.sin(h);
+    const esc = ancho / ANCHO, cx = ancho / 2, cy = alto / 2;
+    return p => {
+      const x1 = p[0] * cg + p[2] * sg, z1 = -p[0] * sg + p[2] * cg;
+      const y2 = p[1] * ch - z1 * sh, z2 = p[1] * sh + z1 * ch;
+      const s = DIST / (DIST - z2) * esc;
+      // z: para ordenar (lo de detrás primero); f: profundidad en horizontal, para apagar lo lejano.
+      return { x: cx + x1 * s, y: cy - y2 * s, z: z2, f: z1, s };
+    };
+  }
+
+  function trazarCapsula(ctx, a, b, ra, rb) {
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
+    ctx.beginPath();
+    if (L <= Math.abs(ra - rb) + .01) {
+      const c = ra >= rb ? a : b;
+      ctx.arc(c.x, c.y, Math.max(ra, rb), 0, 2 * Math.PI);
+      return null;
+    }
+    const ang = Math.atan2(dy, dx), phi = Math.acos((ra - rb) / L);
+    ctx.arc(a.x, a.y, ra, ang + phi, ang - phi + 2 * Math.PI);
+    ctx.arc(b.x, b.y, rb, ang - phi, ang + phi);
+    ctx.closePath();
+    return { ang, phi };
+  }
+
+  // Tres tonos (luz, base, sombra) de un color, apagados hacia el fondo según la profundidad.
+  function tonos(col, C, f) {
+    const niebla = limitar((10 - f) / 30, 0, 1) * .55;
+    const base = C[col];
+    return [mezcla(base, [255, 255, 255], .35), base, mezcla(base, [0, 0, 0], .38)].map(t => css(mezcla(t, C.fondo, niebla)));
+  }
+
+  function pintarCapsula(ctx, p, C, px) {
+    const { a, b } = p, ra = p.ra * a.s, rb = p.rb * b.s;
+    const [luz, base, sombra] = tonos(p.color, C, (a.f + b.f) / 2);
+    // El borde (del color del fondo) va por los lados y no llega a las puntas,
+    // para no morder la pieza contigua (como el contorno del brazo en el plano).
+    const forma = trazarCapsula(ctx, a, b, ra, rb);
+    if (p.borde && forma) {
+      const { ang, phi } = forma;
+      ctx.save();
+      ctx.strokeStyle = css(C.fondo);
+      ctx.lineWidth = 2.6 * px;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const s of [1, -1]) {
+        const ca = Math.cos(ang + s * phi), sa = Math.sin(ang + s * phi);
+        const A = [a.x + ca * ra, a.y + sa * ra], B = [b.x + ca * rb, b.y + sa * rb];
+        ctx.moveTo(A[0] + (B[0] - A[0]) * .2, A[1] + (B[1] - A[1]) * .2);
+        ctx.lineTo(A[0] + (B[0] - A[0]) * .8, A[1] + (B[1] - A[1]) * .8);
+      }
+      ctx.stroke();
+      ctx.restore();
+      trazarCapsula(ctx, a, b, ra, rb);
+    }
+    // Sombreado de cilindro, con la luz arriba a la izquierda.
+    const L = Math.hypot(b.x - a.x, b.y - a.y);
+    let nx = L > .01 ? -(b.y - a.y) / L : -.707, ny = L > .01 ? (b.x - a.x) / L : -.707;
+    if (nx + ny > 0) { nx = -nx; ny = -ny; }
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, r = (ra + rb) / 2;
+    const g = ctx.createLinearGradient(mx + nx * r, my + ny * r, mx - nx * r, my - ny * r);
+    g.addColorStop(0, luz);
+    g.addColorStop(.4, base);
+    g.addColorStop(1, sombra);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function pintarEsfera(ctx, p, C, px) {
+    const { c } = p, r = p.r * c.s;
+    const [luz, base, sombra] = tonos(p.color, C, c.f);
+    if (p.rizo) {
+      // Un rizo: bola lisa (las de al lado se funden con ella en una sola
+      // melena) con una onda clara encima.
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r, 0, 2 * Math.PI);
+      ctx.fillStyle = base;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(c.x + r * .05, c.y + r * .1, r * .6, Math.PI * 1.05, Math.PI * 1.7);
+      ctx.strokeStyle = luz;
+      ctx.lineWidth = r * .22;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      return;
+    }
+    if (p.borde) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r + 1.3 * px, 0, 2 * Math.PI);
+      ctx.fillStyle = css(C.fondo);
+      ctx.fill();
+    }
+    const g = ctx.createRadialGradient(c.x - r * .35, c.y - r * .4, r * .1, c.x, c.y, r);
+    g.addColorStop(0, luz);
+    g.addColorStop(.45, base);
+    g.addColorStop(1, sombra);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function pintar(L) {
+    if (!L.ultimo) return;
+    const { cv, ctx } = L;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.round((cv.clientWidth || 230) * dpr), h = Math.round(w * 1.2);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const [estado, suelo] = L.ultimo;
+    const C = colores(cv);
+    const proy = camara(L.vista, w, h);
+    const px = w / ANCHO;
+    const { cuerpo, ap } = escena(estado);
+    ctx.clearRect(0, 0, w, h);
+
+    // Suelo: una cuadrícula, y la sombra del cuerpo justo debajo.
+    ctx.save();
+    ctx.strokeStyle = css(C.linea);
+    ctx.lineWidth = Math.max(1, px * (suelo ? .9 : .6));
+    ctx.globalAlpha = suelo ? 1 : .7;
+    ctx.beginPath();
+    const linea = (p, q) => { const A = proy(p), B = proy(q); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); };
+    for (let x = -80; x <= 80; x += 20) linea([x, SUELO, -40], [x, SUELO, 40]);
+    for (let z = -40; z <= 40; z += 20) linea([-80, SUELO, z], [80, SUELO, z]);
+    ctx.stroke();
+    ctx.restore();
+    const sombra = L.sombra;
+    if (sombra.width !== w || sombra.height !== h) { sombra.width = w; sombra.height = h; }
+    const sctx = sombra.getContext('2d');
+    sctx.clearRect(0, 0, w, h);
+    sctx.fillStyle = '#000';
+    const alSuelo = p => proy([p[0], SUELO, p[2]]);
+    for (const p of cuerpo) {
+      if (p.c) { const c = alSuelo(p.c); sctx.beginPath(); sctx.ellipse(c.x, c.y, p.r * c.s, p.r * c.s * Math.max(.15, Math.sin(L.vista.alto * RAD)), 0, 0, 2 * Math.PI); sctx.fill(); continue; }
+      const a = alSuelo(p.a), b = alSuelo(p.b);
+      trazarCapsula(sctx, a, b, p.ra * a.s, p.rb * b.s);
+      sctx.fill();
+    }
+    ctx.save();
+    ctx.globalAlpha = C.claro ? .1 : .35;
+    ctx.drawImage(sombra, 0, 0);
+    ctx.restore();
+
+    // Cuerpo y aparato, de atrás adelante.
+    const piezas = [...cuerpo, ...ap].map(p => {
+      if (p.c) { const c = proy(p.c); return { ...p, c, z: c.z }; }
+      const a = proy(p.a), b = proy(p.b);
+      return { ...p, a, b, z: (a.z + b.z) / 2 + (p.sesgo || 0) };
+    });
+    piezas.sort((p, q) => p.z - q.z);
+    for (const p of piezas) (p.c ? pintarEsfera : pintarCapsula)(ctx, p, C, px);
+  }
+
+  // ---------- El lienzo ----------
+
+  const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function crear() {
+    const cv = document.createElement('canvas');
+    cv.width = 460;
+    cv.height = 552;
+    cv.setAttribute('role', 'img');
+    const L = { cv, ctx: cv.getContext('2d'), sombra: document.createElement('canvas'), vista: { ...VISTA }, ultimo: null };
+    let arrastre = null, viaje = null;
+    const repintar = () => pintar(L);
+    // Lleva la cámara a otra vista poco a poco.
+    const irA = (hacia, dur = 700) => {
+      cancelAnimationFrame(viaje);
+      if (reducido()) { L.vista = { ...hacia }; repintar(); return; }
+      const desde = { ...L.vista }, t0 = performance.now();
+      const paso = ahora => {
+        const k = Math.min(1, (ahora - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        L.vista = { giro: desde.giro + (hacia.giro - desde.giro) * e, alto: desde.alto + (hacia.alto - desde.alto) * e };
+        repintar();
+        if (k < 1 && cv.isConnected) viaje = requestAnimationFrame(paso);
+      };
+      viaje = requestAnimationFrame(paso);
+    };
+    // Arrastrar en horizontal gira alrededor; con ratón, en vertical cambia la altura.
+    // Con el dedo, el arrastre vertical se queda para hacer scroll.
+    cv.addEventListener('pointerdown', e => {
+      cancelAnimationFrame(viaje);
+      arrastre = { x: e.clientX, y: e.clientY, giro: L.vista.giro, alto: L.vista.alto, dedo: e.pointerType === 'touch' };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!arrastre) return;
+      L.vista.giro = arrastre.giro + (e.clientX - arrastre.x) * .6;
+      if (!arrastre.dedo) L.vista.alto = limitar(arrastre.alto + (e.clientY - arrastre.y) * .4, -5, 80);
+      repintar();
+    });
+    const soltar = () => { arrastre = null; };
+    cv.addEventListener('pointerup', soltar);
+    cv.addEventListener('pointercancel', soltar);
+    // Doble toque: vuelve a la vista de tres cuartos (o a la del dibujo plano, si ya estaba).
+    cv.addEventListener('dblclick', () => {
+      const enTresCuartos = Math.abs(L.vista.giro - VISTA.giro) < 1 && Math.abs(L.vista.alto - VISTA.alto) < 1;
+      irA(enTresCuartos ? { giro: 0, alto: 0 } : VISTA);
+    });
+    return {
+      el: cv,
+      pintar: (estado, suelo, etiqueta) => {
+        L.ultimo = [estado, suelo];
+        if (etiqueta) cv.setAttribute('aria-label', `${etiqueta} (en 3D)`);
+        repintar();
+      },
+      // Al pasar del plano a 3D, la cámara sale de la vista del dibujo plano.
+      entrar: () => { L.vista = { giro: 0, alto: 0 }; irA(VISTA, 900); },
+      // Pone la cámara en una vista ({ giro, alto }, en grados) sin animar.
+      vista: v => { cancelAnimationFrame(viaje); L.vista = { ...L.vista, ...v }; repintar(); }
+    };
+  }
+
+  return {
+    crear,
+    activo: () => { try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } },
+    recordar: si => { try { localStorage.setItem(CLAVE, si ? '1' : '0'); } catch (e) {} }
+  };
+})();

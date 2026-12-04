@@ -48,6 +48,12 @@
 // mantiene, si no es el último: p. ej. la invertida de straps, que termina
 // bajando a la colgada. En el combo animado, la figura siguiente y las vueltas
 // salen de ese fotograma.
+// `miraAlOtroLado: true` (opcional, en la figura) es para el dibujo 3D, que
+// pone el pelo en la nuca: de perfil se supone que la figura mira hacia donde
+// estaba la derecha al empezar (tronco − 90° en `postura`) y gira con el
+// cuerpo, y de frente, que mira hacia ti. Si una figura de perfil mira al otro
+// lado (p. ej. la gacela, sentada de lado en la barra mirando a la izquierda),
+// lleva esto para que el pelo no le tape la cara.
 
 // ---------- Posturas ----------
 //
@@ -671,6 +677,7 @@ const DIBUJOS = {
 
   'tra-angel': {
     aparato: TRAPECIO_FRENTE(130),
+    miraAlOtroLado: true,
     fotogramas: [
       // 1. De lado sobre la barra (mirando a la izquierda), una pierna estirada a lo largo de la barra, con el tobillo por fuera de la cuerda.
       postura({ en: [124, 126], tronco: 186, brazoI: [[104, 128], 0], brazoD: [[140, 96], 0], piernaI: [-90, -90], piernaD: [4, 0, 0.3, 1] }),
