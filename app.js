@@ -239,29 +239,57 @@ function rotarPunto(p, c, grados) {
   return [c[0] + dx * co - dy * s, c[1] + dx * s + dy * co];
 }
 
-// Sin giro, cada articulación va en línea recta de A a B. Con giro (grados),
-// el cuerpo además rota alrededor de su centro: así una invertida rueda en vez
-// de aplastarse a mitad de camino.
+// Huesos del monigote, de padre a hijo (cada padre sale antes que sus hijos).
+const HUESOS = [['cuello', 'cabeza'],
+  ['cuello', 'hombroI'], ['hombroI', 'codoI'], ['codoI', 'manoI'],
+  ['cuello', 'hombroD'], ['hombroD', 'codoD'], ['codoD', 'manoD'],
+  ['cadera', 'rodillaI'], ['rodillaI', 'pieI'], ['cadera', 'rodillaD'], ['rodillaD', 'pieD']];
+// Articulaciones que, si no se mueven entre dos fotogramas, hacen de eje: el
+// cuerpo gira alrededor del agarre (manos en las correas, corvas en la barra…).
+const AGARRES = ['manoI', 'manoD', 'rodillaI', 'rodillaD', 'pieI', 'pieD', 'cadera'];
+const conHombros = f => ({ ...f, hombroI: f.hombroI || f.cuello, hombroD: f.hombroD || f.cuello });
+const anguloEntre = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+const distancia = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+const alCorto = d => ((d + 180) % 360 + 360) % 360 - 180;
+const polar = (p, grados, largo) => {
+  const r = grados * Math.PI / 180;
+  return [p[0] + Math.cos(r) * largo, p[1] + Math.sin(r) * largo];
+};
+
+// La pose a una fracción k del camino entre los fotogramas a y b. No se mueve
+// cada articulación en línea recta: se interpola el ángulo de cada hueso
+// respecto al tronco (y su largo), así que brazos y piernas giran en vez de
+// encogerse o atravesar el cuerpo. El tronco gira por el lado corto, o por el
+// que diga `giro` (grados; positivo, en el sentido de las agujas del reloj).
+// Luego todo el cuerpo se coloca para que el eje (`pivote`, un agarre que no
+// se mueve o, si no hay, el centro del tronco) vaya en línea recta de a a b.
 function poseIntermedia(a, b, k, giro = 0, pivote = null, espejoForzado = null) {
-  const pose = {};
-  if (!giro) {
-    for (const j of ARTICULACIONES) if (a[j] && b[j]) pose[j] = lerpPunto(a[j], b[j], k);
-    return pose;
-  }
-  const cA = pivote ? a[pivote] : centroPose(a), cB = pivote ? b[pivote] : centroPose(b);
-  const c = lerpPunto(cA, cB, k);
-  // Los dibujos son de frente: cabeza abajo, la pierna izquierda sigue a la
-  // izquierda. Al rotar en el plano del dibujo más de 90° pasaría a la derecha,
-  // así que en ese caso cada extremidad se empareja con la del otro lado.
-  const g = ((giro % 360) + 360) % 360;
-  const espejo = espejoForzado ?? (g > 90 && g < 270);
+  a = conHombros(a);
+  b = conHombros(b);
+  // Con `espejo`, cada extremidad va hacia la del otro lado: en un dibujo de
+  // frente que gira en el plano del dibujo, la pierna que estaba a la izquierda
+  // acabaría a la derecha, pero el dibujo de llegada la tiene a la izquierda.
+  const espejo = !!giro && !!espejoForzado;
   const pareja = j => !espejo ? j : j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
-  for (const j of ARTICULACIONES) {
-    if (!a[j] || !b[pareja(j)]) continue;
-    const bRecta = rotarPunto(b[pareja(j)], cB, -giro);     // B devuelta a la orientación de A
-    const forma = lerpPunto(a[j], [bRecta[0] - cB[0] + cA[0], bRecta[1] - cB[1] + cA[1]], k);
-    pose[j] = rotarPunto([forma[0] - cA[0] + c[0], forma[1] - cA[1] + c[1]], c, giro * k);
+  const tA = anguloEntre(a.cadera, a.cuello), tB = anguloEntre(b.cadera, b.cuello);
+  let dT = alCorto(tB - tA);
+  if (giro) dT += 360 * Math.round((giro - dT) / 360);
+  const t = tA + dT * k;
+  const pose = { cadera: [0, 0] };
+  pose.cuello = polar(pose.cadera, t, lerp(distancia(a.cadera, a.cuello), distancia(b.cadera, b.cuello), k));
+  for (const [p, c] of HUESOS) {
+    const bp = b[pareja(p)], bc = b[pareja(c)];
+    if (!a[c] || !bc) continue;
+    const rA = alCorto(anguloEntre(a[p], a[c]) - tA), rB = alCorto(anguloEntre(bp, bc) - tB);
+    pose[c] = polar(pose[p], t + rA + alCorto(rB - rA) * k, lerp(distancia(a[p], a[c]), distancia(bp, bc), k));
   }
+  const eje = pivote || AGARRES.find(j => a[j] && b[pareja(j)] && distancia(a[j], b[pareja(j)]) < 1.5);
+  const destino = eje ? lerpPunto(a[eje], b[pareja(eje)], k) : lerpPunto(centroPose(a), centroPose(b), k);
+  const origen = eje ? pose[eje] : centroPose(pose);
+  for (const j in pose) pose[j] = [pose[j][0] + destino[0] - origen[0], pose[j][1] + destino[1] - origen[1]];
+  // Con espejo, a mitad de camino cada extremidad toma el nombre (y el tono) de
+  // la que va a ser al llegar, para que el último fotograma no dé un salto.
+  if (espejo && k >= .5) return Object.fromEntries(Object.entries(pose).map(([j, p]) => [pareja(j), p]));
   return pose;
 }
 
@@ -284,13 +312,15 @@ function estadoDibujo(fig, i, j, k) {
   const piezasB = B.aparato || fig.aparato || [];
   const conGiro = j > i ? B : A;                       // el fotograma que tiene el giro
   const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), conGiro.centroGiro || null, conGiro.espejo ?? null);
-  const mismaForma = piezasA.length === piezasB.length && piezasA.every((p, n) => p[0] === piezasB[n][0]);
+  const mismaForma = piezasA.length === piezasB.length
+    && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length);
   let aparato;
   if (mismaForma) {
     // Los puntos atados al cuerpo siguen a la pose; los fijos se interpolan.
     aparato = piezasB.map((pieza, n) => [pieza[0], ...pieza.slice(1).map((pb, m) => {
       const pa = piezasA[n][m + 1];
-      if (typeof pb === 'string') return pose[pb];
+      // Un punto que pasa de fijo a ir atado al cuerpo (un lazo que se agarra) viaja hasta él.
+      if (typeof pb === 'string') return typeof pa === 'string' ? pose[pb] : lerpPunto(pa, pose[pb], k);
       return lerpPunto(typeof pa === 'string' ? A[pa] : pa, pb, k);
     })]);
   } else {
@@ -299,26 +329,42 @@ function estadoDibujo(fig, i, j, k) {
   return { pose, aparato };
 }
 
+// El brazo y la pierna derechos (D) se pintan detrás del tronco y en un tono
+// más apagado: en los dibujos de perfil son los del lado lejano, y en los de
+// frente sirven para saber qué pierna pasa por delante.
 function svgDibujo(suelo, { pose, aparato }, etiqueta) {
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
   for (const [tipo, a, b] of aparato) {
     if (tipo === 'linea') detras.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
     else if (tipo === 'cuerda') delante.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
-    else if (tipo === 'barra') detras.push(`<path class="barra" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'barra' && b) detras.push(`<path class="barra" d="M${P(a)} L${P(b)}"/>`);
+    else if (tipo === 'barra') detras.push(`<circle class="barra-perfil" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="5.5"/>`);
     else if (tipo === 'anclaje') detras.push(`<circle class="anclaje" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
     else if (tipo === 'lazo') delante.push(`<ellipse class="ap" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" rx="6" ry="9"/>`);
     else if (tipo === 'envoltura') delante.push(`<path class="ap" d="M${(a[0] - 8).toFixed(1)} ${(a[1] + 1).toFixed(1)} q8 -8 16 0 q-8 8 -16 0"/>`);
   }
-  const hI = pose.hombroI || pose.cuello, hD = pose.hombroD || pose.cuello;
-  let d = `M${P(pose.cuello)} L${P(pose.cadera)}`
-    + ` M${P(hI)} L${P(pose.codoI)} L${P(pose.manoI)} M${P(hD)} L${P(pose.codoD)} L${P(pose.manoD)}`
-    + ` M${P(pose.cadera)} L${P(pose.rodillaI)} L${P(pose.pieI)} M${P(pose.cadera)} L${P(pose.rodillaD)} L${P(pose.pieD)}`;
-  if (pose.hombroI && pose.hombroD) d += ` M${P(pose.hombroI)} L${P(pose.hombroD)}`;
+  // El brazo de delante lleva un borde del color del fondo, para que se vea
+  // cuando pasa por delante de la cabeza o del tronco (en una colgada de
+  // perfil, por ejemplo). Empieza un poco después del hombro y acaba un poco
+  // antes de la mano, para no morder el tronco ni el aparato que agarra.
+  const contorno = l => {
+    const h = pose['hombro' + l] || pose.cuello, c = pose['codo' + l], m = pose['mano' + l];
+    const recorta = (a, b, px) => { const d = distancia(a, b), t = d > px + 2 ? px / d : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    return `<path class="contorno" d="M${P(recorta(h, c, 8))} L${P(c)} L${P(recorta(m, c, 7))}"/>`;
+  };
+  // Los brazos, más finos que las piernas: así no se confunden.
+  const lado = (l, clase) => `<path class="cuerpo ${clase}" d="M${P(pose.cadera)} L${P(pose['rodilla' + l])} L${P(pose['pie' + l])}"/>`
+    + (clase === 'cerca' ? contorno(l) : '')
+    + `<path class="cuerpo brazo ${clase}" d="M${P(pose['hombro' + l] || pose.cuello)} L${P(pose['codo' + l])} L${P(pose['mano' + l])}"/>`;
+  let tronco = `M${P(pose.cuello)} L${P(pose.cadera)}`;
+  if (pose.hombroI && pose.hombroD) tronco += ` M${P(pose.hombroI)} L${P(pose.hombroD)}`;
   return `<svg viewBox="0 0 200 240" role="img" aria-label="${etiqueta}">`
     + (suelo ? '<path class="suelo" d="M30 237 L170 237"/>' : '')
     + detras.join('')
-    + `<path class="cuerpo" d="${d}"/><circle class="cabeza" cx="${pose.cabeza[0].toFixed(1)}" cy="${pose.cabeza[1].toFixed(1)}" r="12"/>`
+    + lado('D', 'lejos')
+    + `<path class="cuerpo" d="${tronco}"/><circle class="cabeza" cx="${pose.cabeza[0].toFixed(1)}" cy="${pose.cabeza[1].toFixed(1)}" r="11"/>`
+    + lado('I', 'cerca')
     + delante.join('') + '</svg>';
 }
 

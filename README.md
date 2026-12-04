@@ -41,9 +41,15 @@ batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
 - **Dibujos**: están en `dibujos.js`, por `id` de figura. Cada figura tiene un
   fotograma por paso (la pose del monigote al terminar ese paso) y el aparato.
   En la ficha, el monigote recorre los pasos al abrirla, se puede avanzar paso
-  a paso y el paso actual se resalta en la lista. El formato está explicado al
-  principio de `dibujos.js`. Los colores salen del CSS, así que siguen el color
-  del aparato y el modo claro/oscuro.
+  a paso y el paso actual se resalta en la lista. Casi todos van de perfil,
+  mirando a la derecha al empezar (las invertidas, los batidos o las colgadas se
+  leen mejor así); los de piernas abiertas o en cruz van de frente. El lado
+  derecho del cuerpo se pinta detrás y más apagado. Las poses se escriben con
+  `postura()` (ángulo del tronco, de los brazos y de las piernas), para que el
+  monigote mida siempre lo mismo, y la animación gira cada hueso en vez de
+  llevar los puntos en línea recta. El formato y `postura()` están explicados
+  al principio de `dibujos.js`. Los colores salen del CSS, así que siguen el
+  color del aparato y el modo claro/oscuro.
 - **Vídeos**: campo opcional `video` en la figura. Puede ser un archivo del
   sitio (`video:'videos/tel-invertida.mp4'`), que se reproduce en la ficha al
   pulsar «Ver vídeo», o un enlace (`video:'https://…'`), que se abre fuera. Solo se admiten enlaces
