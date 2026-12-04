@@ -117,7 +117,7 @@ function matches(t) {
   if (state.soloDinamicos && !t.dinamico) return false;
   if (state.soloAnimadas && !tieneAnimacion(t)) return false;
   if (!state.q) return true;
-  const hay = norm([t.nombre, t.alias, ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
+  const hay = norm([t.nombre, t.alias, t.italiano || '', ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
   return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
 
@@ -554,6 +554,21 @@ function bloqueVideo(t) {
   return wrap;
 }
 
+// «EN French climb»: la etiqueta del idioma pegada al nombre, que va con su
+// `lang` para que el lector de pantalla lo pronuncie bien.
+function enIdioma(codigo, idioma, lang, texto) {
+  const etiqueta = document.createElement('abbr');
+  etiqueta.className = 'idioma';
+  etiqueta.title = idioma;
+  etiqueta.textContent = codigo;
+  const nombre = document.createElement('span');
+  nombre.lang = lang;
+  nombre.textContent = texto;
+  const s = document.createElement('span');
+  s.append(etiqueta, ' ', nombre);
+  return s;
+}
+
 function openSheet(t) {
   els.sheet.dataset.id = t.id;
   const b = els.sheetBody;
@@ -568,7 +583,8 @@ function openSheet(t) {
   h2.textContent = t.nombre;
   const alias = document.createElement('div');
   alias.className = 'alias';
-  alias.textContent = t.alias;
+  alias.append(enIdioma('EN', 'Inglés', 'en', t.alias));
+  if (t.italiano) alias.append(' · ', enIdioma('IT', 'Italiano', 'it', t.italiano));
   top.append(grab, h2, alias);
   if (t.otros && t.otros.length) {
     const otros = document.createElement('div');

@@ -127,6 +127,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sheet h2{margin:0;font-size:var(--t-l);line-height:1.25}
 .sheet h2:focus{outline:none}
 .sheet .alias{color:var(--muted);font-size:var(--t-s);margin-top:2px}
+.sheet .alias .idioma{font-size:var(--t-xs);font-weight:600;letter-spacing:.5px;text-decoration:none;opacity:.7}
 .sheet .otros{color:var(--muted);font-size:var(--t-s);font-style:italic;margin-top:4px;line-height:1.4}
 .ajustes h2{margin-bottom:18px}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
