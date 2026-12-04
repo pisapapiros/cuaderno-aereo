@@ -22,10 +22,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  montar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
     steps:
       - uses: actions/checkout@v7
 
@@ -46,4 +44,12 @@ jobs:
         with:
           retention-days: 1
 
+  # Va en un trabajo aparte: desplegar en el mismo trabajo que sube el
+  # artefacto falla a veces con «No artifacts named github-pages».
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
       - uses: actions/deploy-pages@v5
