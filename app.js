@@ -300,11 +300,24 @@ function poseIntermedia(a, b, k, giro = 0, pivote = null, espejoForzado = null) 
   return pose;
 }
 
-// Giro acumulado entre dos fotogramas (negativo si se va hacia atrás).
-function giroEntre(fig, i, j) {
+// Giro acumulado entre dos fotogramas (negativo si se va hacia atrás). Con
+// campo 'giroPortor', el del portor en los acroportes.
+function giroEntre(fig, i, j, campo = 'giro') {
   let g = 0;
-  for (let n = Math.min(i, j) + 1; n <= Math.max(i, j); n++) g += fig.fotogramas[n].giro || 0;
+  for (let n = Math.min(i, j) + 1; n <= Math.max(i, j); n++) g += fig.fotogramas[n][campo] || 0;
   return j < i ? -g : g;
+}
+
+// Interpola `profundidad` (solo para el 3D). Con `espejo`, como en
+// poseIntermedia, cada extremidad va hacia la del otro lado y a mitad de
+// camino toma su nombre.
+function profundidadEntre(pA = {}, pB = {}, k, espejo = false) {
+  const otro = c => !espejo ? c : c.endsWith('I') ? c.slice(0, -1) + 'D' : c.endsWith('D') ? c.slice(0, -1) + 'I' : c;
+  const p = {};
+  for (const c of new Set([...Object.keys(pA), ...Object.keys(pB).map(otro)])) {
+    p[k >= .5 ? otro(c) : c] = lerp(pA[c] || 0, pB[otro(c)] || 0, k);
+  }
+  return p;
 }
 
 // Convierte las piezas del aparato en coordenadas: los nombres de articulación
@@ -319,6 +332,20 @@ function estadoDibujo(fig, i, j, k) {
   const piezasB = B.aparato || fig.aparato || [];
   const conGiro = j > i ? B : A;                       // el fotograma que tiene el giro
   const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), conGiro.centroGiro || null, conGiro.espejo ?? null);
+  // Acroportes: el portor es otro monigote, que se anima igual. Con `apoyo`
+  // (una articulación del ágil y una del portor), el ágil va pegado a esa
+  // parte del portor mientras se mueve, en vez de ir cada uno por su lado.
+  let portor = null;
+  if (A.portor && B.portor) {
+    portor = poseIntermedia(A.portor, B.portor, k, giroEntre(fig, i, j, 'giroPortor'));
+    const ap = conGiro.apoyo;
+    if (ap && A[ap[0]] && B[ap[0]] && A.portor[ap[1]] && B.portor[ap[1]]) {
+      const desfase = f => [f[ap[0]][0] - f.portor[ap[1]][0], f[ap[0]][1] - f.portor[ap[1]][1]];
+      const d = lerpPunto(desfase(A), desfase(B), k), q = portor[ap[1]];
+      const mover = [q[0] + d[0] - pose[ap[0]][0], q[1] + d[1] - pose[ap[0]][1]];
+      for (const a in pose) pose[a] = [pose[a][0] + mover[0], pose[a][1] + mover[1]];
+    }
+  }
   const mismaForma = piezasA.length === piezasB.length
     && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length);
   let aparato;
@@ -336,22 +363,30 @@ function estadoDibujo(fig, i, j, k) {
   // Hacia dónde mira la cara (solo lo usa el dibujo 3D, para el pelo): 1 según
   // el convenio, −1 si la figura lleva `miraAlOtroLado`; entre medias, gira.
   const lado = f => (f.miraAlOtroLado ?? fig.miraAlOtroLado) ? -1 : 1;
-  // Cuánto sale cada parte del plano del dibujo (también solo para el 3D). Con
-  // `espejo`, como en poseIntermedia, cada extremidad va hacia la del otro lado
-  // y a mitad de camino toma su nombre.
+  // Cuánto sale cada parte del plano del dibujo (también solo para el 3D).
   const espejo = !!giroEntre(fig, i, j) && !!conGiro.espejo;
-  const otro = c => !espejo ? c : c.endsWith('I') ? c.slice(0, -1) + 'D' : c.endsWith('D') ? c.slice(0, -1) + 'I' : c;
-  const pA = A.profundidad || {}, pB = B.profundidad || {}, profundidad = {};
-  for (const c of new Set([...Object.keys(pA), ...Object.keys(pB).map(otro)])) {
-    profundidad[k >= .5 ? otro(c) : c] = lerp(pA[c] || 0, pB[otro(c)] || 0, k);
+  const profundidad = profundidadEntre(A.profundidad, B.profundidad, k, espejo);
+  const estado = { pose, aparato, mira: lerp(lado(A), lado(B), k), profundidad, alto: fig.alto || 240 };
+  if (portor) {
+    estado.portor = portor;
+    estado.profundidadPortor = profundidadEntre(A.profundidadPortor, B.profundidadPortor, k);
+    estado.portorDelante = !!(k < .5 ? A : B).portorDelante;
   }
-  return { pose, aparato, mira: lerp(lado(A), lado(B), k), profundidad };
+  return estado;
 }
 
 // El brazo y la pierna derechos (D) se pintan detrás del tronco y en un tono
 // más apagado: en los dibujos de perfil son los del lado lejano, y en los de
 // frente sirven para saber qué pierna pasa por delante.
-function svgDibujo(suelo, { pose, aparato }, etiqueta) {
+//
+// En los acroportes hay dos monigotes: el ágil (como en el resto de figuras)
+// y el portor, en el color del aparato, porque es lo que hace de aparato.
+// Se pintan por capas: lo lejano del ágil, el portor y lo cercano del ágil,
+// así que en una sentada en hombros una pierna del ágil pasa por delante de
+// la cabeza del portor y la otra por detrás. Con `portorDelante`, el brazo y
+// la pierna cercanos del portor van encima de todo (p. ej. sus brazos
+// abrazando los muslos del ágil).
+function svgDibujo(suelo, { pose, aparato, portor, portorDelante, alto = 240 }, etiqueta) {
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
   for (const [tipo, a, b] of aparato) {
@@ -363,27 +398,45 @@ function svgDibujo(suelo, { pose, aparato }, etiqueta) {
     else if (tipo === 'lazo') delante.push(`<ellipse class="ap" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" rx="6" ry="9"/>`);
     else if (tipo === 'envoltura') delante.push(`<path class="ap" d="M${(a[0] - 8).toFixed(1)} ${(a[1] + 1).toFixed(1)} q8 -8 16 0 q-8 8 -16 0"/>`);
   }
+  // Un monigote en tres capas: lo lejano, el tronco con la cabeza y lo cercano.
   // El brazo de delante lleva un borde del color del fondo, para que se vea
   // cuando pasa por delante de la cabeza o del tronco (en una colgada de
   // perfil, por ejemplo). Empieza un poco después del hombro y acaba un poco
   // antes de la mano, para no morder el tronco ni el aparato que agarra.
-  const contorno = l => {
-    const h = pose['hombro' + l] || pose.cuello, c = pose['codo' + l], m = pose['mano' + l];
-    const recorta = (a, b, px) => { const d = distancia(a, b), t = d > px + 2 ? px / d : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
-    return `<path class="contorno" d="M${P(recorta(h, c, 8))} L${P(c)} L${P(recorta(m, c, 7))}"/>`;
+  const monigote = (q, extra = '') => {
+    const contorno = l => {
+      const h = q['hombro' + l] || q.cuello, c = q['codo' + l], m = q['mano' + l];
+      const recorta = (a, b, px) => { const d = distancia(a, b), t = d > px + 2 ? px / d : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+      return `<path class="contorno" d="M${P(recorta(h, c, 8))} L${P(c)} L${P(recorta(m, c, 7))}"/>`;
+    };
+    // Los brazos, más finos que las piernas: así no se confunden.
+    const lado = (l, clase) => `<path class="cuerpo ${clase}${extra}" d="M${P(q.cadera)} L${P(q['rodilla' + l])} L${P(q['pie' + l])}"/>`
+      + (clase === 'cerca' ? contorno(l) : '')
+      + `<path class="cuerpo brazo ${clase}${extra}" d="M${P(q['hombro' + l] || q.cuello)} L${P(q['codo' + l])} L${P(q['mano' + l])}"/>`;
+    let tronco = `M${P(q.cuello)} L${P(q.cadera)}`;
+    if (q.hombroI && q.hombroD) tronco += ` M${P(q.hombroI)} L${P(q.hombroD)}`;
+    return {
+      lejos: lado('D', 'lejos'),
+      tronco: `<path class="cuerpo${extra}" d="${tronco}"/><circle class="cabeza${extra}" cx="${q.cabeza[0].toFixed(1)}" cy="${q.cabeza[1].toFixed(1)}" r="11"/>`,
+      cerca: lado('I', 'cerca')
+    };
   };
-  // Los brazos, más finos que las piernas: así no se confunden.
-  const lado = (l, clase) => `<path class="cuerpo ${clase}" d="M${P(pose.cadera)} L${P(pose['rodilla' + l])} L${P(pose['pie' + l])}"/>`
-    + (clase === 'cerca' ? contorno(l) : '')
-    + `<path class="cuerpo brazo ${clase}" d="M${P(pose['hombro' + l] || pose.cuello)} L${P(pose['codo' + l])} L${P(pose['mano' + l])}"/>`;
-  let tronco = `M${P(pose.cuello)} L${P(pose.cadera)}`;
-  if (pose.hombroI && pose.hombroD) tronco += ` M${P(pose.hombroI)} L${P(pose.hombroD)}`;
-  return `<svg viewBox="0 0 200 240" role="img" aria-label="${etiqueta}">`
-    + (suelo ? '<path class="suelo" d="M30 237 L170 237"/>' : '')
+  const agil = monigote(pose);
+  let cuerpos = agil.lejos + agil.tronco + agil.cerca;
+  if (portor) {
+    const p = monigote(portor, ' portor');
+    cuerpos = portorDelante
+      ? agil.lejos + p.lejos + p.tronco + agil.tronco + agil.cerca + p.cerca
+      : agil.lejos + p.lejos + p.tronco + p.cerca + agil.tronco + agil.cerca;
+  }
+  // `alto` (en dibujos.js) amplía el lienzo para las figuras que no caben en
+  // 240 de alto, con el suelo siempre abajo.
+  const ancho = alto / 1.2, x0 = 100 - ancho / 2;
+  const caja = alto === 240 ? '0 0 200 240' : `${x0.toFixed(1)} ${240 - alto} ${ancho.toFixed(1)} ${alto}`;
+  return `<svg viewBox="${caja}" role="img" aria-label="${etiqueta}">`
+    + (suelo ? `<path class="suelo" d="M${portor ? 14 : 30} 237 L${portor ? 186 : 170} 237"/>` : '')
     + detras.join('')
-    + lado('D', 'lejos')
-    + `<path class="cuerpo" d="${tronco}"/><circle class="cabeza" cx="${pose.cabeza[0].toFixed(1)}" cy="${pose.cabeza[1].toFixed(1)}" r="11"/>`
-    + lado('I', 'cerca')
+    + cuerpos
     + delante.join('') + '</svg>';
 }
 
@@ -419,6 +472,13 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   etiqueta.setAttribute('aria-live', 'polite');
   ctrl.append(prev, etiqueta, next, play);
   wrap.append(lienzo, ctrl);
+  // En los acroportes, quién es quién: el portor va en el color del aparato.
+  if (fig.fotogramas.some(f => f.portor)) {
+    const leyenda = document.createElement('p');
+    leyenda.className = 'dib-leyenda';
+    leyenda.innerHTML = '<span class="punto"></span>Ágil <span class="punto portor"></span>Portor';
+    wrap.append(leyenda);
+  }
 
   let actual = N - 1, frame = null, espera = null;
   const sueloDe = i => fig.fotogramas[i].suelo ?? !!fig.suelo;
@@ -711,8 +771,12 @@ function intentoCombo({ aparato, nivelMax, largo, tipo, animadas }) {
   while (n < largo && pila.length) {
     const actual = pila[pila.length - 1];
     const ultimoHueco = n === largo - 1;
-    const opciones = (salidas[actual.id] || [])
-      .filter(t => vale(t) && !usadas.has(t.id) && (!t.final || ultimoHueco));
+    // Las figuras `final` solo cierran el combo: en el último hueco o, si desde
+    // aquí no hay otra salida, antes de tiempo (el combo sale más corto, pero
+    // generarCombo se queda con el más largo que encuentre).
+    const salen = (salidas[actual.id] || []).filter(t => vale(t) && !usadas.has(t.id));
+    const siguen = salen.filter(t => !t.final);
+    const opciones = ultimoHueco || !siguen.length ? salen : siguen;
     if (opciones.length) {
       const sig = azar(opciones);
       pasos.push({ tipo: 'figura', t: sig });
@@ -801,9 +865,10 @@ function dibujoCombo(pasos) {
     const hasta = n < pasos.length - 1 ? posicion(fig) : fig.fotogramas.length - 1;
     const indices = paso.tipo === 'figura' ? fig.fotogramas.slice(0, hasta + 1).map((_, i) => i) : [posicion(fig)];
     indices.forEach((i, m) => {
-      const { giro, centroGiro, ...f } = fig.fotogramas[i];
-      // Solo la primera figura puede empezar desde el suelo; las demás van en el aire.
-      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: n === 0 && !!fig.suelo };
+      const { giro, giroPortor, centroGiro, ...f } = fig.fotogramas[i];
+      // Solo la primera figura puede empezar desde el suelo; las demás van en el
+      // aire. En los acroportes el portor siempre está en el suelo.
+      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: f.portor ? true : n === 0 && !!fig.suelo };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;
       // Hay dibujos sin hombros; al empalmarlos con otros que atan el aparato al
       // hombro, cuentan como si estuvieran en el cuello.
@@ -811,6 +876,7 @@ function dibujoCombo(pasos) {
       fr.hombroD ||= fr.cuello;
       if (m > 0) {
         if (giro) fr.giro = giro;
+        if (giroPortor) fr.giroPortor = giroPortor;
         if (centroGiro) fr.centroGiro = centroGiro;
       } else if (fotogramas.length) {
         const e = empalme(fotogramas[fotogramas.length - 1], fr);
@@ -820,7 +886,9 @@ function dibujoCombo(pasos) {
       info.push({ n, paso, i, total: fig.fotogramas.length, numFig });
     });
   });
-  return { fig: { fotogramas }, info };
+  // Si alguna figura necesita un lienzo más alto, el combo entero lo usa.
+  const alto = Math.max(240, ...pasos.map(p => DIBUJOS[p.t.id].alto || 240));
+  return { fig: { fotogramas, alto }, info };
 }
 
 // Reproductor del combo entero, sincronizado con la lista del combo. Se para

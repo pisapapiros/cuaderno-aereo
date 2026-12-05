@@ -2,7 +2,9 @@ const APARATOS = {
   telas:  { nombre: 'Telas',       corto: 'TEL' },
   cuerda: { nombre: 'Cuerda lisa', corto: 'CUE', breve: 'Cuerda' },
   trapecio:{ nombre: 'Trapecio',   corto: 'TRA' },
-  straps: { nombre: 'Straps',      corto: 'STR' }
+  straps: { nombre: 'Straps',      corto: 'STR' },
+  // En el suelo y por parejas: `deSuelo` quita del calentamiento lo de colgarse.
+  acroportes: { nombre: 'Acroportes', corto: 'ACR', breve: 'Acro', deSuelo: true }
 };
 
 const TRUCOS = [
@@ -341,5 +343,55 @@ const TRUCOS = [
     pasos:['Desde colgada a un brazo, genera un balanceo circular alrededor del punto de anclaje.','En cada vuelta, lanza las piernas hacia fuera y recógelas para dar el latigazo.','Mantén el hombro del lazo activo y el cuerpo largo en todas las vueltas.','Reduce el impulso poco a poco y vuelve a agarrar la segunda correa antes de parar.'],
     requisitos:['Piruetas en straps controladas.','Mucha fuerza de hombro y de agarre.','Supervisión de tu profe.'],
     errores:['Hombro que cede en el latigazo.','Parar o soltar de golpe.'],
-    seguridad:'Fuerza centrífuga alta sobre la muñeca y el hombro. Solo con tu profe, con los lazos revisados y espacio libre alrededor.' }
+    seguridad:'Fuerza centrífuga alta sobre la muñeca y el hombro. Solo con tu profe, con los lazos revisados y espacio libre alrededor.' },
+
+  // Acroportes: figuras por parejas. El portor (la base) sostiene y el ágil
+  // (quien vuela) va encima. Los pasos dicen qué hace cada uno.
+
+  { id:'acr-avion', nombre:'Avión', alias:'Front bird', italiano:'Front bird', otros:['Pájaro','Pájaro frontal','Bird','Airplane'], aparato:'acroportes', nivel:1,
+    pasos:['Portor: túmbate boca arriba y apoya las plantas en los huesos de la cadera del ágil, que está de pie frente a ti, con las puntas un poco hacia fuera.','Agarraos de las manos. Ágil: inclínate hacia delante y deja caer el peso en sus pies.','Portor: estira las piernas hasta tener los tobillos encima de la cadera. Ágil: despega los pies del suelo con el cuerpo recto y tenso.','Cuando estéis estables, soltad las manos. Ágil: abre los brazos y mira al frente.'],
+    requisitos:['Ágil: cuerpo tenso en plancha 30 segundos.','Portor: piernas estiradas en vertical, tumbado, sin que se doblen las rodillas.','Alguien que haga de seguridad las primeras veces.'],
+    errores:['Portor: pies en la tripa o en los muslos en vez de en los huesos de la cadera: el ágil se cae hacia un lado.','Portor: tobillos por delante o por detrás de la cadera: las piernas se cansan y el ágil se escurre.','Ágil: cuerpo blando, doblado por la cadera.'],
+    seguridad:'Las primeras veces, con alguien de seguridad al lado y las manos cerca de los hombros del ágil. Si algo se tuerce, el portor dobla las rodillas y deja al ágil de pie en el suelo: nada de aguantar a la fuerza.' },
+
+  { id:'acr-hoja-plegada', nombre:'Hoja plegada', alias:'Folded leaf', italiano:'Folded leaf', otros:['Hoja doblada'], aparato:'acroportes', nivel:1, desde:['acr-avion'],
+    pasos:['Desde el avión, portor: lleva los pies un poco hacia el pliegue de la cadera del ágil, sin sacar los tobillos de encima de tu cadera.','Ágil: dobla el tronco hacia abajo y deja colgar la cabeza y los brazos.','Ágil: suelta también las piernas y deja que el cuerpo cuelgue doblado por la cadera. Para salir, vuelve a estirarte hasta el avión.'],
+    requisitos:['Avión estable.'],
+    errores:['Portor: pies tan arriba que se clavan en la tripa: el ágil no se puede doblar.','Ágil: aguantar las piernas o el cuello en vez de soltarlos.'] },
+
+  { id:'acr-trono', nombre:'Trono', alias:'Throne', italiano:'Throne', aparato:'acroportes', nivel:1, desde:['acr-avion'],
+    pasos:['Desde el avión, agarraos de las manos. Ágil: lleva el peso a una cadera y recoge la otra rodilla hacia el pecho. Portor: pasa ese pie bajo su glúteo.','Repetid con el otro lado: los dos pies del portor quedan bajo los glúteos del ágil.','Ágil: incorpora el tronco y siéntate en sus pies, con las rodillas dobladas por encima de sus hombros. Portor: suelta las manos y agárrale los tobillos.','Portor: piernas estiradas, con los tobillos encima de la cadera. Ágil: espalda larga y brazos abiertos.'],
+    requisitos:['Avión estable.','Ágil: abdomen para recoger las rodillas sin dejar caer la cadera.'],
+    errores:['Portor: pies bajo los muslos en vez de bajo los glúteos: el ágil se va hacia atrás.','Ágil: sentarse por detrás de los pies, con la cadera fuera de su vertical.'],
+    seguridad:'Si el ágil se va hacia atrás, el portor dobla las rodillas para bajarlo. Las primeras veces, con alguien de seguridad detrás del ágil.' },
+
+  { id:'acr-pajaro-espalda', nombre:'Pájaro de espalda', alias:'Back bird', italiano:'Back bird', aparato:'acroportes', nivel:2,
+    pasos:['Portor: túmbate boca arriba y apoya las plantas en la parte baja de la espalda del ágil, que está de pie de espaldas a ti: justo encima de los glúteos y con las puntas hacia fuera.','Ágil: echa el peso atrás sobre sus pies y lleva los brazos atrás. Portor: agárrale las manos.','Portor: estira las piernas hasta tener los tobillos encima de la cadera. Ágil: despega los pies del suelo y túmbate de espaldas sobre sus pies.','Ágil: abre el pecho y alarga el cuerpo, con las piernas estiradas. Si estáis estables, soltad las manos y abre los brazos.'],
+    requisitos:['Avión estable.','Ágil: algo de movilidad de espalda y de hombros.'],
+    errores:['Portor: pies en mitad de la espalda, en las lumbares: duele y no sujeta.','Ágil: cuerpo blando, que se dobla por la cadera hacia el suelo.'],
+    seguridad:'Los pies, siempre en el sacro, nunca en las lumbares. Si el ágil se desequilibra, el portor dobla las rodillas y lo deja de pie en el suelo.' },
+
+  { id:'acr-muslos', nombre:'De pie en muslos', alias:'Thigh stand', italiano:'Thigh stand', aparato:'acroportes', nivel:2,
+    pasos:['Portor: pies algo más abiertos que la cadera y en sentadilla, con las rodillas encima de los pies y la espalda recta. Ágil: de pie delante, de espaldas al portor.','Agarraos de las manos. Ágil: sube un pie al muslo del portor, junto al pliegue de la cadera, nunca encima de la rodilla.','Ágil: sube el otro pie al otro muslo y estira las piernas. Portor: suelta las manos y abrázale los muslos por encima de las rodillas.','Portor: estira los brazos y lleva el peso atrás para hacer de contrapeso. Ágil: cuerpo recto, pecho abierto y brazos arriba.'],
+    requisitos:['Portor: sentadilla con la espalda recta 30 segundos.','Ágil: equilibrio de pie con el cuerpo tenso.'],
+    errores:['Ágil: pisar en mitad del muslo o en la rodilla: es lo que más duele y lo que antes cede.','Portor: rodillas que se meten hacia dentro.','Portor: brazos doblados, que tiran del ágil hacia atrás.'],
+    seguridad:'Para bajar, el ágil salta hacia delante con las rodillas dobladas mientras el portor le suelta los muslos. Las primeras veces, con alguien de seguridad delante del ágil.' },
+
+  { id:'acr-sentada-hombros', nombre:'Sentada en hombros', alias:'Shoulder sit', italiano:'Seduta sulle spalle', otros:['A hombros'], aparato:'acroportes', nivel:1,
+    pasos:['Portor: agáchate en sentadilla con la espalda recta. Ágil: colócate detrás y pasa una pierna por encima de su hombro.','Ágil: pasa la otra pierna, siéntate en sus hombros pegando la cadera a su nuca y mete los pies por detrás de su espalda, bajo las axilas. Portor: agárrale las rodillas.','Portor: levántate empujando con las piernas, con la espalda recta y la mirada al frente.','Ágil: tronco recto encima de su cabeza y brazos abiertos. Para bajar, el portor vuelve a la sentadilla.'],
+    requisitos:['Portor: sentadilla con la espalda recta y sin dolor de rodillas.','Ágil: sentarse con el abdomen activo, sin echarse atrás.'],
+    errores:['Portor: levantarse doblando la espalda en vez de empujar con las piernas.','Ágil: echarse hacia atrás: el portor no lo puede compensar.'],
+    seguridad:'Las primeras veces, con alguien de seguridad detrás. Si el ágil se va hacia atrás, el portor le sujeta las rodillas y se agacha.' },
+
+  { id:'acr-hombros', nombre:'De pie en hombros', alias:'Two-high', italiano:'In piedi sulle spalle', otros:['Columna','Standing on shoulders','Shoulder stand'], aparato:'acroportes', nivel:3, desde:['acr-sentada-hombros'],
+    pasos:['Desde la sentada en hombros, agarraos de las manos: el portor con las palmas hacia arriba, por encima de sus hombros, y el ágil apoyando el peso en ellas.','Ágil: empujando en sus manos, sube los pies a sus hombros, primero uno y luego el otro, y quédate en cuclillas.','Ágil: ponte de pie estirando las piernas. Portor: suelta las manos de una en una y agárrale las pantorrillas, apretándolas contra tu cabeza.','Ágil: cuerpo recto, con glúteo y abdomen apretados, y brazos abiertos. Portor: rodillas un poco dobladas y mirada al frente.'],
+    requisitos:['Sentada en hombros cómoda.','Ágil: ponerse de pie desde cuclillas sin manos, encima de algo bajo y estable.','Alguien que haga de seguridad.'],
+    errores:['Ágil: pies en el borde de los hombros, donde resbalan: van cerca del cuello.','Ágil: cadera doblada o por detrás de los pies.','Portor: mirar hacia arriba: se pierde el equilibrio.'],
+    seguridad:'Siempre con colchoneta y con alguien de seguridad detrás. Si algo falla, el ágil baja hacia delante, de pie y sin soltar las manos; nunca hacia atrás.' },
+
+  { id:'acr-bajada-hombros', nombre:'Bajada por delante', alias:'Front dismount', italiano:'Uscita in avanti', otros:['Bajada de hombros','Salida por delante'], aparato:'acroportes', nivel:3, desde:['acr-hombros'], final:true, dinamico:true,
+    pasos:['Con el ágil de pie en los hombros del portor, agarraos de las manos: el portor con los brazos arriba y el ágil con las rodillas un poco dobladas.','Ágil: da un paso al frente desde sus hombros, con el cuerpo recto y sin saltar hacia arriba.','Portor: aguanta sus manos y baja los brazos poco a poco para frenar la caída.','Ágil: aterriza de pie delante del portor, con las rodillas dobladas, y soltad las manos.'],
+    requisitos:['De pie en hombros estable.','Ágil: aterrizar con las rodillas dobladas al saltar desde una altura parecida.'],
+    errores:['Ágil: saltar hacia arriba o hacia atrás en vez de dar un paso al frente.','Portor: soltar las manos antes de que el ágil toque el suelo.','Ágil: aterrizar con las piernas estiradas.'],
+    seguridad:'Colchoneta y alguien de seguridad delante, a un lado. Practícala antes desde la sentada en hombros o desde un plinto, cogidos de las manos.' }
 ];

@@ -255,11 +255,18 @@ const Dibujo3D = (() => {
   }
 
   // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
-  function escena({ pose, aparato, mira, profundidad }) {
+  function escena({ pose, aparato, mira, profundidad, portor, profundidadPortor }) {
     const P = levantar(pose, profundidad);
     const cuerpo = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color: 'cuerpo', borde: true }));
     // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
     cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));
+    // Acroportes: el portor, otro muñeco igual, en el color del aparato y sin
+    // pelo (así se distinguen también al girar). Se levanta igual que el ágil.
+    if (portor) {
+      const Q = levantar(portor, profundidadPortor);
+      cuerpo.push(...CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: Q[a], b: Q[b], ra, rb, sesgo, color: 'ap', borde: true })),
+        { c: Q.cabeza, r: CABEZA, color: 'ap', borde: true });
+    }
     const ap = [];
     // Trozos cortos, para que se ordenen bien con el cuerpo al cruzarse.
     const tramo = (a, b, r, color = 'ap') => {
@@ -329,11 +336,16 @@ const Dibujo3D = (() => {
 
   // ---------- Pintar ----------
 
-  function camara(vista, ancho, alto) {
+  // `lienzo` es lo que se ve en vertical del dibujo plano (240, o `alto` en
+  // las figuras que no caben): se encuadra igual, con el suelo abajo, y la
+  // cámara gira alrededor del centro de lo que se ve.
+  function camara(vista, ancho, alto, lienzo = 240) {
     const g = vista.giro * RAD, h = vista.alto * RAD;
     const cg = Math.cos(g), sg = Math.sin(g), ch = Math.cos(h), sh = Math.sin(h);
-    const esc = ancho / ANCHO * vista.zoom, cx = ancho * (.5 + vista.x), cy = alto / 2 + ancho * vista.y;
-    return p => {
+    const esc = ancho / (ANCHO * lienzo / 240) * vista.zoom, cx = ancho * (.5 + vista.x), cy = alto / 2 + ancho * vista.y;
+    const centro = lienzo / 2 - 120;
+    return q => {
+      const p = [q[0], q[1] - centro, q[2]];
       const x1 = p[0] * cg + p[2] * sg, z1 = -p[0] * sg + p[2] * cg;
       const y2 = p[1] * ch - z1 * sh, z2 = p[1] * sh + z1 * ch;
       const s = DIST / (DIST - z2) * esc;
@@ -442,8 +454,9 @@ const Dibujo3D = (() => {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const [estado, suelo] = L.ultimo;
     const C = colores(cv);
-    const proy = camara(L.vista, w, h);
-    const px = w / ANCHO * L.vista.zoom;
+    const lienzo = estado.alto || 240;
+    const proy = camara(L.vista, w, h, lienzo);
+    const px = w / (ANCHO * lienzo / 240) * L.vista.zoom;
     const { cuerpo, ap } = escena(estado);
     ctx.clearRect(0, 0, w, h);
 
