@@ -38,9 +38,16 @@ const ICONOS = {
   vuelta: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>',
   marcador: '<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',
-  lapiz: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+  lapiz: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  barajar: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3"/><path d="M4 17h3c1.5 0 2.6-1.2 3.6-2.8M13.4 9.8C14.4 8.2 15.5 7 17 7h3"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
+  cambiar: '<path d="M7 4L4 7l3 3"/><path d="M4 7h12.5"/><path d="M17 14l3 3-3 3"/><path d="M20 17H7.5"/>',
+  voz: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>',
+  pitidos: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>',
+  silencio: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
+  llama: '<path d="M12 21c-3.8 0-6.5-2.6-6.5-6.3 0-3.3 2.3-5.2 3.5-7.6.5 1.9 1.4 3 2.5 3.6.1-3.4 1.5-5.9 3.9-7.7-.3 3.2 3.6 5.7 3.6 11.4 0 3.9-2.9 6.6-7 6.6z"/>'
 };
-const RELLENOS = new Set(['reproducir', 'pausa']);
+const RELLENOS = new Set(['reproducir', 'pausa', 'llama']);
 
 function icono(nombre) {
   const t = document.createElement('template');
@@ -1027,9 +1034,9 @@ const resumenGuardado = (g, pasos) => {
 const aviso = document.getElementById('aviso');
 let avisoTimer = null;
 const quitarAviso = () => { clearTimeout(avisoTimer); aviso.replaceChildren(); };
-// En «Generar», el aviso va por encima de los botones de abajo.
+// En «Generar» y en «Rutinas», el aviso va por encima de los botones de abajo.
 const colocarAviso = () => aviso.classList.toggle('sobre-cta',
-  !document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden);
+  (!document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden) || !document.getElementById('view-rutinas').hidden);
 function avisar(texto, accion) {
   clearTimeout(avisoTimer);
   const caja = document.createElement('div');
@@ -1258,20 +1265,20 @@ function buildGuardados() {
 
 /* ---------- Pestañas ---------- */
 
+// «Rutinas» (calentamiento y estiramiento) está en rutinas.js, que se carga después.
+const VISTAS = ['figuras', 'combos', 'rutinas'];
 function setVista(v) {
-  const combos = v === 'combos';
-  document.getElementById('tab-figuras').setAttribute('aria-selected', String(!combos));
-  document.getElementById('tab-combos').setAttribute('aria-selected', String(combos));
-  document.getElementById('view-figuras').hidden = combos;
-  document.getElementById('view-combos').hidden = !combos;
-  document.getElementById('figuras-tools').hidden = combos;
-  document.getElementById('combos-tools').hidden = !combos;
-  if (combos && sub.vista === 'generar' && !cEls.result.childElementCount) mostrarCombo();
+  for (const x of VISTAS) {
+    document.getElementById(`tab-${x}`).setAttribute('aria-selected', String(x === v));
+    document.getElementById(`view-${x}`).hidden = x !== v;
+    document.getElementById(`${x}-tools`).hidden = x !== v;
+  }
+  if (v === 'combos' && sub.vista === 'generar' && !cEls.result.childElementCount) mostrarCombo();
+  if (v === 'rutinas' && typeof alAbrirRutinas === 'function') alAbrirRutinas();
   colocarAviso();
   window.scrollTo(0, 0);
 }
-document.getElementById('tab-figuras').addEventListener('click', () => setVista('figuras'));
-document.getElementById('tab-combos').addEventListener('click', () => setVista('combos'));
+for (const v of VISTAS) document.getElementById(`tab-${v}`).addEventListener('click', () => setVista(v));
 
 els.sheet.addEventListener('click', e => {
   if (e.target === els.sheet) els.sheet.close();
