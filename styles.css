@@ -3,6 +3,7 @@
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705; --on-accent:#111;
   --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0;
   --cuerpo-lejos:#80869a; --pelo:#7d4f30;
+  --calentar:#f08a4b; --estirar:#5aa2f0;
   --radius:14px;
   /* Escala de letra: no uses otros tamaños. */
   --t-xs:12px; --t-s:14px; --t-m:16px; --t-l:22px; --t-xl:28px;
@@ -11,7 +12,8 @@
   :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
          --text:#151821; --muted:#5c6575; --accent:#8a6700; --on-accent:#fff;
          --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6;
-         --cuerpo-lejos:#959bab; --pelo:#4a2b18; }
+         --cuerpo-lejos:#959bab; --pelo:#4a2b18;
+         --calentar:#c2561b; --estirar:#2b6cc4; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -260,3 +262,126 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .media .btn{width:100%;text-decoration:none}
 .media video{display:block;width:100%;max-height:60vh;border-radius:12px;background:#000}
 .media-note{color:var(--muted);font-size:var(--t-xs);margin:6px 0 0;text-align:center}
+
+/* ---------- Rutinas: calentamiento y estiramiento ---------- */
+#rutinas-tools .segmentos{margin-top:0}
+/* Tu semana */
+.semana{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 10px;margin-bottom:18px}
+.semana-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.semana-cab .ctl-label{margin:0}
+.semana-racha{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:700;color:var(--calentar)}
+.semana-racha .ico{width:16px;height:16px}
+.semana-dias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dia{display:grid;justify-items:center;gap:4px;font-size:var(--t-xs);color:var(--muted);margin:0}
+.dia-punto{width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
+.dia.c .dia-punto{background:var(--calentar);border-color:var(--calentar)}
+.dia.e .dia-punto{background:var(--estirar);border-color:var(--estirar)}
+.dia.c.e .dia-punto{background:linear-gradient(135deg,var(--calentar) 50%,var(--estirar) 50%);border-color:transparent}
+.dia.hoy{color:var(--text);font-weight:700}
+.dia.hoy .dia-punto{outline:2px solid var(--text);outline-offset:2px}
+.dia.futuro .dia-punto{border-style:dashed}
+.semana-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:10px 0 0;font-size:var(--t-xs);color:var(--muted)}
+.semana-leyenda{white-space:nowrap}
+.semana-leyenda i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 8px;vertical-align:0}
+.semana-leyenda i.c{background:var(--calentar)}
+.semana-leyenda i.e{background:var(--estirar)}
+/* La rutina */
+.rut-titulo{font-size:var(--t-l);line-height:1.25;margin:22px 0 2px}
+#view-rutinas .count{margin-bottom:8px}
+.rut-pista{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--estirar);font-size:var(--t-s)}
+.rutina{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rutina > li{min-width:0;margin:0}
+.rutina .rut-grupo{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:8px 0 -2px 2px}
+.rutina .rut-grupo:first-child{margin-top:0}
+.rutina .card{padding:7px 4px 7px 8px;min-height:62px;gap:12px}
+.dibujo.mini{display:block;flex:0 0 auto;width:48px;height:48px;margin:0;padding:0;border-radius:10px}
+.dibujo.mini svg{width:48px;height:48px;max-width:none}
+.star.cambiar .ico{width:20px;height:20px}
+.rutina li.nuevo .fila{animation:rut-nuevo 1.4s ease-out}
+@keyframes rut-nuevo{from{box-shadow:0 0 0 3px var(--ap)}to{box-shadow:0 0 0 0 transparent}}
+.btn.otra{flex:0 0 auto;padding:0 18px}
+.btn.principal .ico-reproducir{width:18px;height:18px}
+/* Ficha de un ejercicio */
+.ficha-indicacion{margin:0;line-height:1.5}
+.ficha-nota{margin:8px 0 0;color:var(--muted);font-size:var(--t-s)}
+
+/* ---------- Reproductor de la rutina, a pantalla completa ---------- */
+#reproductor{width:100%;max-width:none;height:100%;max-height:none;margin:0;border-radius:0;overflow:hidden}
+@media(min-width:700px){#reproductor{max-width:460px;height:min(880px,94vh);margin:auto;border-radius:18px}}
+.rep{position:relative;display:flex;flex-direction:column;gap:8px;height:100%;
+  padding:calc(8px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+.rep-top{display:flex;align-items:center;gap:8px}
+.rep-icono{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;
+  background:var(--surface-2);color:var(--text);cursor:pointer}
+.rep-fase{flex:1;min-width:0;text-align:center;font-size:var(--t-xs);color:var(--muted);line-height:1.35;font-variant-numeric:tabular-nums}
+.rep-fase b{display:block;color:var(--text);font-size:var(--t-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-sonido{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);
+  border-radius:22px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--t-xs);font-weight:600;cursor:pointer}
+.rep-sonido .ico{width:18px;height:18px}
+.rep-barra{display:flex;gap:3px;height:5px;flex:0 0 auto}
+.rep-barra span{position:relative;flex:1;overflow:hidden;border-radius:3px;background:var(--line)}
+.rep-barra span::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--p,0));background:var(--ap)}
+.rep-salir{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:var(--radius);background:var(--surface-2);font-size:var(--t-s);font-weight:600}
+.rep-salir span{flex:1}
+.rep-salir .btn{flex:0 0 auto;min-height:40px;padding:0 14px}
+.rep-juego{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+/* El dibujo llena el hueco que quede: el lienzo va encima, a sangre. */
+.rep-dibujo{display:block;flex:1 1 0;min-height:110px;margin:0;padding:0}
+.rep-dibujo .dib-lienzo{position:absolute;inset:8px}
+.rep-dibujo svg{display:block;width:100%;height:100%;max-width:none}
+.rep-dibujo canvas{width:100%;height:100%;max-width:none;object-fit:contain}
+.rep-info{flex:0 0 auto}
+.rep-estado{margin:0;min-height:1.5em;font-size:var(--t-xs);font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ap)}
+.preparando .rep-estado{color:var(--muted)}
+.en-pausa .rep-estado{color:var(--accent)}
+.rep-info h2{margin:0;font-size:var(--t-l);line-height:1.2}
+.rep-info h2:focus{outline:none}
+.rep-info .alias{color:var(--muted);font-size:var(--t-xs);margin-top:2px}
+.rep-info .alias .idioma{font-weight:600;letter-spacing:.5px;text-decoration:none;opacity:.7}
+.rep-indicacion{margin:8px 0 0;font-size:var(--t-s);line-height:1.45;min-height:4.35em}
+.rep-aviso{margin:4px 0 0;font-size:var(--t-xs);line-height:1.4;color:var(--accent)}
+.rep-ctrl{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:28px}
+.rep-ctrl .dib-btn{width:52px;height:52px}
+.rep-anillo{position:relative;width:116px;height:116px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;
+  background:none;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rep-anillo > svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rep-anillo .fondo{fill:var(--surface-2);stroke:var(--line);stroke-width:8}
+.rep-anillo .progreso{fill:none;stroke:var(--ap);stroke-width:8;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73}
+.preparando .rep-anillo .progreso{stroke:var(--muted)}
+.rep-tiempo{position:relative;font-size:var(--t-xl);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rep-pausa-ico{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:var(--muted);line-height:0}
+.rep-pausa-ico .ico{width:14px;height:14px}
+.en-pausa .rep-pausa-ico{color:var(--accent)}
+.en-pausa .rep-tiempo{opacity:.55}
+.rep-extra{flex:0 0 auto;display:flex;justify-content:center;min-height:40px}
+.rep-despues{flex:0 0 auto;margin:0;text-align:center;font-size:var(--t-s);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Pantallas bajas (iPhone SE): menos aire */
+@media(max-height:700px){
+  .rep{gap:6px}
+  .rep-anillo{width:96px;height:96px}
+  .rep-pausa-ico{bottom:14px}
+  .rep-indicacion{min-height:0}
+}
+/* Pantalla final */
+.rep-fin{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;overflow:hidden}
+.rep-fin h2{margin:6px 0 0;font-size:var(--t-xl);line-height:1.2}
+.rep-fin h2:focus{outline:none}
+.fin-check svg{display:block;width:96px;height:96px}
+.fin-check circle{fill:none;stroke:var(--ap);stroke-width:4}
+.fin-check path{fill:none;stroke:var(--ap);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:0}
+.fin-frase{margin:0;max-width:320px;color:var(--muted)}
+.fin-datos{display:flex;gap:10px;margin:14px 0 4px}
+.fin-datos div{min-width:88px;padding:10px 8px;border-radius:12px;background:var(--surface-2);display:grid;gap:2px}
+.fin-datos b{font-size:var(--t-l);font-variant-numeric:tabular-nums}
+.fin-datos span{font-size:var(--t-xs);color:var(--muted)}
+.rep-fin .sheet-actions{align-self:stretch}
+.confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confeti i{position:absolute;top:-16px;left:var(--x);width:8px;height:13px;border-radius:2px;background:var(--c);
+  animation:confeti var(--d) cubic-bezier(.3,.6,.5,1) var(--r) forwards}
+@keyframes confeti{to{transform:translate(calc(var(--g) * 40px),110vh) rotate(calc(var(--g) * 720deg))}}
+@media (prefers-reduced-motion: no-preference){
+  .fin-check svg{animation:fin-entra .5s cubic-bezier(.2,1.4,.4,1)}
+  .fin-check path{animation:fin-trazo .5s .25s ease-out backwards}
+}
+@keyframes fin-entra{from{transform:scale(.4);opacity:0}}
+@keyframes fin-trazo{from{stroke-dashoffset:40}}

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cuaderno Aéreo</title>
-<meta name="description" content="Referencia de figuras de telas, cuerda lisa, trapecio y straps para consultar durante el entrenamiento.">
+<meta name="description" content="Referencia de figuras de telas, cuerda lisa, trapecio y straps, con calentamientos y estiramientos guiados, para el entrenamiento.">
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -22,6 +22,7 @@
   <div class="tabs" role="tablist" aria-label="Sección">
     <button class="tab" type="button" role="tab" id="tab-figuras" aria-controls="view-figuras" aria-selected="true">Figuras</button>
     <button class="tab" type="button" role="tab" id="tab-combos" aria-controls="view-combos" aria-selected="false">Combos</button>
+    <button class="tab" type="button" role="tab" id="tab-rutinas" aria-controls="view-rutinas" aria-selected="false">Rutinas</button>
   </div>
   <div id="figuras-tools">
     <div class="buscar">
@@ -38,6 +39,9 @@
   </div>
   <div id="combos-tools" hidden>
     <div class="segmentos dos" id="c-vistas" role="group" aria-label="Combos"></div>
+  </div>
+  <div id="rutinas-tools" hidden>
+    <div class="segmentos dos" id="r-modos" role="group" aria-label="Rutina"></div>
   </div>
 </header>
 <main>
@@ -62,6 +66,21 @@
       <ul id="c-lista"></ul>
     </div>
   </section>
+  <section id="view-rutinas" role="tabpanel" aria-labelledby="tab-rutinas" hidden>
+    <div class="semana" id="r-semana"></div>
+    <div class="ctl" id="r-ctl-aparato"><span class="ctl-label" id="lbl-r-aparato">Aparato</span><div class="chips" id="r-aparato" role="group" aria-labelledby="lbl-r-aparato"></div></div>
+    <div class="ctl" id="r-ctl-zona" hidden><span class="ctl-label" id="lbl-r-zona">Zona</span><div class="chips" id="r-zona" role="group" aria-labelledby="lbl-r-zona"></div></div>
+    <div class="ctl"><span class="ctl-label" id="lbl-r-minutos">Tiempo</span><div class="chips" id="r-minutos" role="group" aria-labelledby="lbl-r-minutos"></div></div>
+    <h2 class="rut-titulo" id="r-titulo"></h2>
+    <p class="count" id="r-resumen"></p>
+    <p class="rut-pista" id="r-pista" hidden></p>
+    <ol class="rutina" id="r-lista"></ol>
+    <div class="safety" id="r-consejo"></div>
+    <div class="combo-acciones">
+      <button class="btn otra" type="button" id="r-otra">Otra</button>
+      <button class="btn principal" type="button" id="r-empezar">Empezar</button>
+    </div>
+  </section>
 </main>
 <footer>
   Guía de repaso, no un sustituto de tu profe.<br>Las caídas, siempre con colchoneta y supervisión.
@@ -69,6 +88,7 @@
 <div class="aviso" id="aviso" role="status"></div>
 <dialog id="sheet"><div class="sheet" id="sheet-body"></div></dialog>
 <dialog id="hoja-combo" aria-labelledby="hoja-combo-titulo"><div class="sheet" id="hoja-combo-body"></div></dialog>
+<dialog id="reproductor" aria-labelledby="rep-nombre"><div class="rep" id="rep"></div></dialog>
 <dialog id="ajustes" aria-labelledby="ajustes-titulo">
   <div class="sheet ajustes">
     <h2 id="ajustes-titulo">Ajustes del combo</h2>
@@ -83,6 +103,8 @@
 <script src="tricks.js"></script>
 <script src="dibujos.js"></script>
 <script src="dibujo3d.js"></script>
+<script src="ejercicios.js"></script>
 <script src="app.js"></script>
+<script src="rutinas.js"></script>
 </body>
 </html>

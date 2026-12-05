@@ -7,6 +7,7 @@ consultar desde el móvil durante el entrenamiento.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
+- Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
@@ -62,7 +63,7 @@ Si una publicación falla en el paso de desplegar, relánzala entera
 `index.html` lleva una Content Security Policy que solo deja cargar scripts,
 estilos, imágenes y vídeos del propio sitio, y nada de código inline. Por eso:
 
-- El JavaScript va en `app.js` y el CSS en `styles.css`, nunca en `<script>`
+- El JavaScript va en archivos `.js` (`app.js`, `rutinas.js`…) y el CSS en `styles.css`, nunca en `<script>`
   o `<style>` dentro del HTML, ni en atributos `onclick=` o `style=` escritos
   en HTML (desde JS, `elemento.style` sí funciona).
 - Si añades un archivo nuevo, mételo también en `ASSETS` de `sw.js` y sube
@@ -161,6 +162,44 @@ con el mismo dibujo, lista y avisos de seguridad. Se guardan en el navegador
 una figura se ve también en los combos guardados. Por eso **no cambies el `id`
 de una figura que ya existe**: los combos guardados (y las figuras marcadas)
 la perderían, y en su lugar saldría «Una figura que ya no está en la app».
+
+### Rutinas
+
+La pestaña «Rutinas» monta un calentamiento (según el aparato, o «Sin
+aparato») o un estiramiento (completo o de una zona) de 5, 10 o 15 minutos.
+La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercicio
+por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
+
+- **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar).
+  Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
+  `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos
+  (`bucle`, `ritmo`, `pausa`, `lineal`, `portada`) están explicados al
+  principio del archivo. Los nombres siguen la misma regla que las figuras:
+  `alias` en inglés, `italiano` como se dice en Italia (si no se sabe, mejor
+  no ponerlo) y `otros`. Los de colgarse dibujan el aparato elegido, y en los
+  que llevan `lados` el segundo lado se dibuja en espejo.
+- **Cómo se monta** (`rutinas.js`): el calentamiento va por grupos (subir
+  pulsaciones, movilidad, estiramientos dinámicos, activación y en el aparato),
+  cada uno con su parte del tiempo, y en cada grupo entran primero los de
+  `prioridad` (hombros, muñecas, escápulas). El estiramiento reparte el tiempo
+  entre piernas, espalda y hombros (o usa solo la zona elegida), alarga las
+  posturas en las rutinas largas, va de pie → de rodillas → en el suelo para
+  no subir y bajar, y termina siempre con la postura del niño. Si sobra
+  tiempo, se estiran un poco los ejercicios para cuadrar los minutos.
+- **Reproductor**: cuenta atrás antes de cada ejercicio, aviso de cambio de
+  lado, pausa tocando el anillo, «+15 s», saltar adelante y atrás, y al final
+  confeti y un atajo a un combo del aparato. La voz (si el navegador tiene
+  voces en español), los pitidos o el silencio se eligen arriba a la derecha.
+  Mientras está abierto mantiene la pantalla encendida (Wake Lock, donde
+  existe). Si sales de la app, se pone en pausa; si el navegador no deja
+  mantener la pantalla y se bloquea sola, sigue contando (con la voz o los
+  pitidos se puede seguir sin mirar).
+- **Lo que se guarda** (en el navegador): los ajustes de la pestaña
+  (`cuaderno-aereo:rutinas`), la elección de sonido (`cuaderno-aereo:sonido`)
+  y las rutinas terminadas (`cuaderno-aereo:historial`, las 500 últimas), que
+  salen en la tira de la semana. Una rutina cuenta si se hizo al menos la
+  mitad. Si abres la pestaña entre 20 minutos y 4 horas después de calentar,
+  te propone estirar.
 
 ## Aviso
 
