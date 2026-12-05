@@ -1,7 +1,7 @@
 :root{
   --bg:#0f1115; --surface:#171a21; --surface-2:#1f232c; --line:#2b303b;
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705; --on-accent:#111;
-  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0;
+  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0; --acroportes:#7cbf5a;
   --cuerpo-lejos:#80869a; --pelo:#7d4f30;
   --calentar:#f08a4b; --estirar:#5aa2f0;
   --radius:14px;
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: light){
   :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
          --text:#151821; --muted:#5c6575; --accent:#8a6700; --on-accent:#fff;
-         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6;
+         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6; --acroportes:#3d7a22;
          --cuerpo-lejos:#959bab; --pelo:#4a2b18;
          --calentar:#c2561b; --estirar:#2b6cc4; }
 }
@@ -57,11 +57,13 @@ h1 span{color:var(--muted);font-weight:400;font-size:var(--t-s)}
   background:var(--text); color:var(--bg); font-size:var(--t-xs); font-weight:700; line-height:20px; text-align:center;
 }
 .segmentos{
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; margin-top:10px; padding:3px;
+  display:flex; gap:2px; margin-top:10px; padding:3px;
   background:var(--surface); border:1px solid var(--line); border-radius:12px;
 }
+/* Cada uno, lo que mide su nombre más un reparto igual del sitio que sobra */
 .segmento{
-  min-height:40px; padding:0 2px; border:none; border-radius:9px; background:none; color:var(--muted);
+  flex:1 1 auto; min-width:0;
+  min-height:40px; padding:0 4px; border:none; border-radius:9px; background:none; color:var(--muted);
   font:inherit; font-size:var(--t-s); font-weight:600; cursor:pointer;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
@@ -166,7 +168,7 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .btn.ajustar{flex:0 0 auto;padding:0 16px;min-height:44px;font-size:var(--t-s);border-radius:22px}
 .btn:disabled{opacity:.45;cursor:default}
 /* «Generar | Guardados», debajo de las pestañas */
-.segmentos.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.segmentos.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #combos-tools .segmentos{margin-top:0}
 /* Guardar y Otro combo, pegados abajo mientras bajas por el combo */
 .combo-acciones{
@@ -235,6 +237,13 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dibujo .barra-perfil{fill:var(--ap)}
 .dibujo .anclaje{fill:var(--muted)}
 .dibujo .suelo{stroke:var(--line);stroke-width:3;stroke-dasharray:6 7;stroke-linecap:round}
+/* Acroportes: el portor va en el color del aparato, y su lado lejano, más apagado */
+.dibujo .portor{stroke:var(--ap)}
+.dibujo .lejos.portor{stroke:var(--ap);stroke:color-mix(in srgb, var(--ap) 55%, var(--surface-2))}
+.dibujo .cabeza.portor{fill:var(--ap);stroke:none}
+.dib-leyenda{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:var(--t-xs);color:var(--muted)}
+.dib-leyenda .punto{width:10px;height:10px;border-radius:50%;background:var(--text)}
+.dib-leyenda .punto.portor{margin-left:8px;background:var(--ap)}
 .dib-ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
 /* Prueba 3D (dibujo3d.js) */
 .dibujo{position:relative}

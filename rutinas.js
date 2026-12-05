@@ -23,6 +23,10 @@ const ZONAS = { completo: 'Completo', piernas: 'Piernas', espalda: 'Espalda', ho
 const REPARTO_ZONAS = [['piernas', .42], ['espalda', .28], ['hombros', .3]];
 const MINUTOS = [5, 10, 15];
 const SIN_APARATO = 'suelo';
+// Si el calentamiento lleva el grupo «En el aparato» (colgarse). Los
+// acroportes (`deSuelo` en tricks.js) no tienen de dónde colgarse: calientan
+// como sin aparato.
+const calientaColgada = ap => ap !== SIN_APARATO && !APARATOS[ap].deSuelo;
 // En los estiramientos, cuanto más larga la rutina, más tiempo en cada postura.
 const ALARGA = { 5: 1, 10: 1.25, 15: 1.5 };
 
@@ -214,7 +218,7 @@ const duracionDe = r => r.items.reduce((s, it) => s + costeDe(r.modo, it), 0) + 
 
 function candidatos(modo, ajustes, grupo) {
   return EJERCICIOS.filter(ex => ex.tipo === modo && !ex.final && (modo === 'calentar'
-    ? ex.grupo === grupo && (grupo !== 'aparato' || ajustes.aparato !== SIN_APARATO)
+    ? ex.grupo === grupo && (grupo !== 'aparato' || calientaColgada(ajustes.aparato))
     : grupo === 'completo' || ex.zonas.includes(grupo)));
 }
 
@@ -231,7 +235,7 @@ function generarRutina(modo) {
   const base = ex => modo === 'estirar' ? redondear5(ex.seg * ALARGA[minutos]) : ex.seg;
   const nuevo = (ex, grupo) => ({ ex, base: base(ex), seg: base(ex), grupo });
   const reparto = modo === 'calentar'
-    ? GRUPOS.filter(([g]) => g !== 'aparato' || ajustes.aparato !== SIN_APARATO)
+    ? GRUPOS.filter(([g]) => g !== 'aparato' || calientaColgada(ajustes.aparato))
     : ajustes.zona === 'completo' ? REPARTO_ZONAS : [[ajustes.zona, 1]];
   const suma = reparto.reduce((s, [, p]) => s + p, 0);
   const items = [], usados = new Set();
@@ -342,7 +346,8 @@ function buildRutinas() {
     chip('Estirar', () => rut.modo === 'estirar', () => setModoRutina('estirar', true), { cls: 'segmento' })
   );
   rEls.aparato.append(
-    ...Object.entries(APARATOS).map(([k, ap]) => chip(ap.breve || ap.nombre, () => rut.aparato === k, cambia(() => { rut.aparato = k; }))),
+    ...Object.entries(APARATOS).map(([k, ap]) => chip(ap.breve || ap.nombre, () => rut.aparato === k, cambia(() => { rut.aparato = k; }),
+      { nombre: ap.breve ? ap.nombre : null })),
     chip('Sin aparato', () => rut.aparato === SIN_APARATO, cambia(() => { rut.aparato = SIN_APARATO; }))
   );
   rEls.zona.append(...Object.entries(ZONAS).map(([k, nombre]) =>

@@ -1,9 +1,10 @@
 # Cuaderno Aéreo
 
-Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps) pensada para
-consultar desde el móvil durante el entrenamiento.
+Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps) y de
+acroportes (por parejas, en el suelo) pensada para consultar desde el móvil durante el
+entrenamiento.
 
-- 61 figuras (23 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- 69 figuras (24 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
@@ -79,10 +80,23 @@ estilos, imágenes y vídeos del propio sitio, y nada de código inline. Por eso
 
 Las figuras están en `tricks.js`. Añadir una es meter un objeto más en `TRUCOS`
 con `id`, `nombre`, `alias` (nombre en inglés), `italiano` (como se dice en las
-escuelas italianas, que a veces es el inglés tal cual), `aparato`, `nivel` (1-3),
+escuelas italianas, que a veces es el inglés tal cual), `aparato` (uno de `APARATOS`, al
+principio del archivo), `nivel` (1-3),
 `pasos`, `requisitos`, y opcionalmente `otros` (nombres alternativos en español,
 inglés o italiano; salen en la ficha y cuentan para la búsqueda), `errores`, `seguridad` y `dinamico: true` (caídas, giros,
 batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
+
+### Acroportes
+
+Las figuras por parejas van con `aparato:'acroportes'`. El portor (la base) sostiene y el
+ágil (quien vuela) va encima; cada paso dice qué hace cada uno («Portor: …», «Ágil: …»).
+En `APARATOS` llevan `deSuelo: true`, que quita del calentamiento el grupo de colgarse: no
+hay de dónde. Los dibujos tienen dos monigotes: el ágil, como en el resto de figuras, y el
+portor, en el color del aparato (es lo que hace de aparato) y sin pelo en 3D. Se escriben
+igual, con `portor` en cada fotograma y, si hace falta, `apoyo` (para que el ágil vaya
+pegado a los pies o los hombros del portor mientras se mueve), `portorDelante` y `alto`
+(para las figuras de pie en los hombros, que no caben en el lienzo). Está explicado al
+principio de `dibujos.js`.
 
 ### Dibujos y vídeos
 
@@ -136,7 +150,9 @@ El generador de combos encadena figuras según de dónde se entra a cada una:
   (p. ej. la subida al trapecio, que se hace desde el suelo o desde los batidos).
 - `final: true`: la figura solo puede cerrar un combo: las caídas que sueltan
   la envoltura y las figuras que no te devuelven a la posición de entrada
-  (como la dislocación en straps).
+  (como la dislocación en straps). Va en el último hueco o, si la figura
+  anterior no tiene otra salida, antes, y el combo sale más corto (el
+  generador se queda con el más largo que encuentre).
 
 Si una figura no tiene salida, el combo deshace hasta la posición anterior
 ("vuelve a …") y sigue desde ahí. Una figura nueva sin `desde` nunca aparecerá
@@ -170,7 +186,8 @@ aparato») o un estiramiento (completo o de una zona) de 5, 10 o 15 minutos.
 La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercicio
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
-- **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar).
+- **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar). Con
+  acroportes no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos
   (`bucle`, `ritmo`, `pausa`, `lineal`, `portada`) están explicados al

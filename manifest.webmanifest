@@ -1,7 +1,7 @@
 {
   "name": "Cuaderno Aéreo",
   "short_name": "Aéreo",
-  "description": "Referencia de figuras de telas, cuerda lisa, trapecio y straps, con calentamientos y estiramientos guiados, para el entrenamiento.",
+  "description": "Referencia de figuras de telas, cuerda lisa, trapecio, straps y acroportes, con calentamientos y estiramientos guiados, para el entrenamiento.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
