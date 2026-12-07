@@ -1,10 +1,10 @@
 # Cuaderno Aéreo
 
-Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps) y de
-acroportes (por parejas, en el suelo) pensada para consultar desde el móvil durante el
-entrenamiento.
+Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps), de
+acroportes (por parejas, en el suelo) y de acrobacias de suelo (volteretas, ruedas,
+flic flac, mortales…) pensada para consultar desde el móvil durante el entrenamiento.
 
-- 69 figuras (24 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- 84 figuras (32 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
@@ -98,6 +98,38 @@ pegado a los pies o los hombros del portor mientras se mueve), `portorDelante` y
 (para las figuras de pie en los hombros, que no caben en el lienzo). Está explicado al
 principio de `dibujos.js`.
 
+### Acrobacias
+
+Las acrobacias de suelo (volteretas, pino, puente, ruedas, rondada, inversiones, paloma,
+flic flac, mortales, aerial, webster y arabian) van con `aparato:'acrobacias'`. Como los
+acroportes, llevan `deSuelo: true`: calientan sin colgarse y en el combo animado siempre se
+pinta el suelo. También llevan `consejoCombo`, que sustituye al consejo general del final
+de los avisos del combo (encadenar a poca altura, que en el suelo no tiene sentido).
+
+Las series se encadenan con `desde`, como el resto: la rondada va antes del flic flac, los
+dos antes del mortal atrás y del arabian, y la paloma antes del mortal adelante. Los
+mortales y el arabian llevan `final`.
+
+En los dibujos:
+
+- Las figuras hacia delante avanzan hacia la derecha. Las de hacia atrás (voltereta atrás,
+  flic flac, inversión atrás, mortal atrás, arabian) miran a la derecha y retroceden hacia
+  la izquierda. La rondada empieza mirando a la izquierda y termina de espaldas, mirando a
+  la derecha, lista para el flic flac.
+- Al girar, el monigote no se sale del lienzo porque cada transición se apoya en algo que
+  no se mueve: la animación toma como eje el primer apoyo (manos, rodillas, pies o cadera)
+  que está en el mismo punto en los dos fotogramas. Por eso el pie de delante o las manos
+  se repiten exactos de un fotograma al siguiente (con `fijo` o un punto de destino). Sin
+  apoyo común (los vuelos), gira sobre el centro del cuerpo, que va en línea recta.
+- Las de mucho recorrido llevan `alto` (300, 330 o 350): el lienzo crece sin cambiar de
+  proporción, así que también se ensancha.
+- Los auxiliares están en la sección «Acrobacias» de `dibujos.js`: `erguido`, `zancada`,
+  `apoyoManos` (manos al suelo sin mover el pie de delante), `preparacion`, `aterrizaje` y
+  `agrupado`, con `izquierda: true` para dibujarlas mirando al otro lado.
+- Los scripts comparten el ámbito global: un auxiliar nuevo de `dibujos.js` no puede
+  llamarse como otro de `ejercicios.js`, `app.js` o `rutinas.js` (`dePie`, por ejemplo,
+  ya existe), o la página no carga.
+
 ### Dibujos y vídeos
 
 - **Dibujos**: están en `dibujos.js`, por `id` de figura. Cada figura tiene un
@@ -187,7 +219,7 @@ La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercici
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
 - **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar). Con
-  acroportes no salen los de colgarse: el calentamiento es como «Sin aparato».
+  acroportes y acrobacias no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos
   (`bucle`, `ritmo`, `pausa`, `lineal`, `portada`) están explicados al

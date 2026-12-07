@@ -1,7 +1,7 @@
 :root{
   --bg:#0f1115; --surface:#171a21; --surface-2:#1f232c; --line:#2b303b;
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705; --on-accent:#111;
-  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0; --acroportes:#7cbf5a;
+  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --straps:#8f7cf0; --acroportes:#7cbf5a; --acrobacias:#5b8ef2;
   --cuerpo-lejos:#80869a; --pelo:#7d4f30;
   --calentar:#f08a4b; --estirar:#5aa2f0;
   --radius:14px;
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: light){
   :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
          --text:#151821; --muted:#5c6575; --accent:#8a6700; --on-accent:#fff;
-         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6; --acroportes:#3d7a22;
+         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --straps:#6a55d6; --acroportes:#3d7a22; --acrobacias:#2f5fc8;
          --cuerpo-lejos:#959bab; --pelo:#4a2b18;
          --calentar:#c2561b; --estirar:#2b6cc4; }
 }
@@ -68,6 +68,11 @@ h1 span{color:var(--muted);font-weight:400;font-size:var(--t-s)}
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .segmento[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+/* Los aparatos no caben todos en un móvil estrecho: en vez de cortar los
+   nombres, la barra se desliza de lado. Si sobra sitio, se reparte igual. */
+#f-aparato{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#f-aparato::-webkit-scrollbar{display:none}
+#f-aparato .segmento{flex-shrink:0}
 .panel-filtros{padding-top:14px}
 .panel-filtros .ctl{margin-bottom:12px}
 .enlace{

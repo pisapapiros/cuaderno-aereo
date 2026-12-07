@@ -91,10 +91,16 @@ function pintarFiltros() {
 
 function buildFilters() {
   const cambia = fn => () => { fn(); pintarFiltros(); render(); };
+  // La barra de aparatos se desliza de lado en un móvil estrecho: el que se
+  // pulsa se termina de mostrar entero.
+  const aparato = fn => e => {
+    cambia(fn)();
+    e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: movimientoReducido() ? 'auto' : 'smooth' });
+  };
   els.aparato.append(
-    chip('Todos', () => state.aparato === null, cambia(() => { state.aparato = null; }), { cls: 'segmento' }),
+    chip('Todos', () => state.aparato === null, aparato(() => { state.aparato = null; }), { cls: 'segmento' }),
     ...Object.entries(APARATOS).map(([k, ap]) =>
-      chip(ap.breve || ap.nombre, () => state.aparato === k, cambia(() => { state.aparato = k; }),
+      chip(ap.breve || ap.nombre, () => state.aparato === k, aparato(() => { state.aparato = k; }),
         { cls: 'segmento', nombre: ap.breve ? ap.nombre : null }))
   );
   els.nivel.append(...[1, 2, 3].map(n =>
@@ -867,8 +873,9 @@ function dibujoCombo(pasos) {
     indices.forEach((i, m) => {
       const { giro, giroPortor, centroGiro, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el
-      // aire. En los acroportes el portor siempre está en el suelo.
-      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: f.portor ? true : n === 0 && !!fig.suelo };
+      // aire. Las de suelo (`deSuelo`: acroportes y acrobacias) lo llevan siempre.
+      const deSuelo = !!APARATOS[paso.t.aparato].deSuelo;
+      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!fig.suelo) };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;
       // Hay dibujos sin hombros; al empalmarlos con otros que atan el aparato al
       // hombro, cuentan como si estuvieran en el cuello.
@@ -993,7 +1000,9 @@ function bloqueSeguridad(pasos) {
     line.append(b, document.createTextNode(t.seguridad || 'Figura avanzada: trabájala con supervisión.'));
     s.append(line);
   }
-  s.append(document.createTextNode('Encadena cada transición a baja altura antes de subir, y prueba el combo con tu profe.'));
+  const conFigura = pasos.find(p => p.t);
+  const ap = (conFigura && APARATOS[conFigura.t.aparato]) || {};
+  s.append(document.createTextNode(ap.consejoCombo || 'Encadena cada transición a baja altura antes de subir, y prueba el combo con tu profe.'));
   return s;
 }
 
