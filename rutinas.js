@@ -24,8 +24,8 @@ const REPARTO_ZONAS = [['piernas', .42], ['espalda', .28], ['hombros', .3]];
 const MINUTOS = [5, 10, 15];
 const SIN_APARATO = 'suelo';
 // Si el calentamiento lleva el grupo «En el aparato» (colgarse). Los
-// acroportes (`deSuelo` en tricks.js) no tienen de dónde colgarse: calientan
-// como sin aparato.
+// acroportes y las acrobacias (`deSuelo` en tricks.js) no tienen de dónde
+// colgarse: calientan como sin aparato.
 const calientaColgada = ap => ap !== SIN_APARATO && !APARATOS[ap].deSuelo;
 // En los estiramientos, cuanto más larga la rutina, más tiempo en cada postura.
 const ALARGA = { 5: 1, 10: 1.25, 15: 1.5 };

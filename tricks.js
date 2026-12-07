@@ -4,7 +4,11 @@ const APARATOS = {
   trapecio:{ nombre: 'Trapecio',   corto: 'TRA' },
   straps: { nombre: 'Straps',      corto: 'STR' },
   // En el suelo y por parejas: `deSuelo` quita del calentamiento lo de colgarse.
-  acroportes: { nombre: 'Acroportes', corto: 'ACR', breve: 'Acro', deSuelo: true }
+  acroportes: { nombre: 'Acroportes', corto: 'ACR', breve: 'Acro', deSuelo: true },
+  // En el suelo y sin aparato: volteretas, ruedas, mortales… `consejoCombo`
+  // sustituye el consejo general (subir poco a poco) al final del combo.
+  acrobacias: { nombre: 'Acrobacias', corto: 'ACB', breve: 'Acrob.', deSuelo: true,
+    consejoCombo: 'Trabaja cada figura por separado hasta que caigas siempre de pie y con control, y prueba la serie entera en colchoneta y con tu profe.' }
 };
 
 const TRUCOS = [
@@ -393,5 +397,98 @@ const TRUCOS = [
     pasos:['Con el ágil de pie en los hombros del portor, agarraos de las manos: el portor con los brazos arriba y el ágil con las rodillas un poco dobladas.','Ágil: da un paso al frente desde sus hombros, con el cuerpo recto y sin saltar hacia arriba.','Portor: aguanta sus manos y baja los brazos poco a poco para frenar la caída.','Ágil: aterriza de pie delante del portor, con las rodillas dobladas, y soltad las manos.'],
     requisitos:['De pie en hombros estable.','Ágil: aterrizar con las rodillas dobladas al saltar desde una altura parecida.'],
     errores:['Ágil: saltar hacia arriba o hacia atrás en vez de dar un paso al frente.','Portor: soltar las manos antes de que el ágil toque el suelo.','Ágil: aterrizar con las piernas estiradas.'],
-    seguridad:'Colchoneta y alguien de seguridad delante, a un lado. Practícala antes desde la sentada en hombros o desde un plinto, cogidos de las manos.' }
+    seguridad:'Colchoneta y alguien de seguridad delante, a un lado. Practícala antes desde la sentada en hombros o desde un plinto, cogidos de las manos.' },
+
+  // Acrobacias de suelo. Las series se encadenan como en el tapiz: la rondada
+  // entra a las figuras hacia atrás (flic flac, mortal atrás, arabian) y la
+  // paloma, al mortal adelante. Los mortales cierran la serie.
+
+  { id:'acb-voltereta-adelante', nombre:'Voltereta adelante', alias:'Forward roll', italiano:'Capovolta avanti', otros:['Voltereta hacia delante','Rol adelante','Front roll'], aparato:'acrobacias', nivel:1, inicio:true, desde:['acb-pino'],
+    pasos:['De pie, con los brazos estirados al frente, agáchate en cuclillas.','Apoya las manos en el suelo a la anchura de los hombros, un poco por delante de los pies.','Mete la barbilla en el pecho, empuja con las piernas y rueda apoyando la nuca y la espalda, nunca la cabeza.','Agárrate las espinillas al rodar, para seguir hecho una bola, y levántate sin apoyar las manos.'],
+    requisitos:['Ponerte en cuclillas y levantarte sin manos.','Cuello sin molestias.'],
+    errores:['Apoyar la coronilla en vez de la nuca: el peso va al cuello.','Soltar las rodillas a mitad: te quedas tumbado.','Apoyar las manos para levantarte.'],
+    seguridad:'Siempre en colchoneta. La cabeza no carga peso: si te molesta el cuello, para.' },
+
+  { id:'acb-voltereta-atras', nombre:'Voltereta atrás', alias:'Backward roll', italiano:'Capovolta indietro', otros:['Voltereta hacia atrás','Rol atrás','Back roll'], aparato:'acrobacias', nivel:1, inicio:true, desde:['acb-voltereta-adelante'],
+    pasos:['De pie, de espaldas a la colchoneta, agáchate en cuclillas con la barbilla en el pecho.','Lleva las manos junto a las orejas, con las palmas hacia arriba y los dedos hacia los hombros.','Siéntate hacia atrás y rueda por la espalda, hecho una bola, hasta apoyar las manos detrás de la cabeza.','Empuja fuerte con las manos para quitar el peso del cuello, pasa las rodillas por encima de la cabeza y cae en cuclillas.'],
+    requisitos:['Voltereta adelante.','Rodar adelante y atrás tumbado y hecho una bola (la mecedora).'],
+    errores:['No empujar con las manos: todo el peso va al cuello.','Abrir la bola a mitad y quedarte atascado sobre la espalda.','Pasar la cabeza de lado.'],
+    seguridad:'Empieza en un plano inclinado (una cuña), para que ruedes solo. Si notas el peso en el cuello, para y trabaja el empuje de brazos.' },
+
+  { id:'acb-pino', nombre:'Pino', alias:'Handstand', italiano:'Verticale', otros:['Vertical','Parada de manos'], aparato:'acrobacias', nivel:1,
+    pasos:['De pie, con los brazos arriba pegados a las orejas, da un paso largo al frente.','Baja las manos al suelo a la anchura de los hombros y lanza la pierna de atrás hacia arriba.','Junta las piernas arriba: cuerpo recto, hombros empujando el suelo, abdomen y glúteo apretados, mirada entre las manos.','Para bajar, baja una pierna y luego la otra, por el mismo camino.'],
+    requisitos:['Plancha con los brazos estirados, 30 segundos.','Pino contra la pared (de espaldas a ella, subiendo los pies por la pared), 30 segundos.'],
+    errores:['Doblar los brazos o hundir los hombros.','Arquear la espalda en forma de plátano en vez de apretar el abdomen.','Manos demasiado cerca o demasiado lejos del pie de delante.'],
+    seguridad:'Aprende a salir si te pasas: gira una mano y baja de lado, como en una rueda, o, en colchoneta, mete la barbilla y rueda.' },
+
+  { id:'acb-puente', nombre:'Puente', alias:'Bridge', italiano:'Ponte', otros:['Backbend'], aparato:'acrobacias', nivel:1,
+    pasos:['Túmbate boca arriba con las rodillas dobladas y los pies apoyados cerca del glúteo, a la anchura de la cadera.','Apoya las manos junto a las orejas, con los dedos hacia los hombros y los codos hacia el techo.','Empuja con las piernas y los brazos a la vez y sube la cadera hasta estirar los brazos.','Lleva los hombros por encima de las manos y mira al suelo. Para bajar, mete la barbilla y apoya la espalda despacio.'],
+    requisitos:['Brazos estirados por encima de la cabeza, pegados a las orejas, sin arquear la espalda.','Espalda calentada (gato-vaca, cobra).'],
+    errores:['Pies demasiado lejos: todo el arco va a la zona lumbar.','Rodillas que se abren hacia fuera.','Brazos doblados, con la cabeza apoyada en el suelo.'],
+    seguridad:'Calienta bien la espalda y los hombros antes. Si notas pinchazos en la zona lumbar, para.' },
+
+  { id:'acb-rueda-lateral', nombre:'Rueda lateral', alias:'Cartwheel', italiano:'Ruota', otros:['Rueda','Medialuna','Rueda de carro'], aparato:'acrobacias', nivel:1, inicio:true, desde:['acb-voltereta-atras'],
+    pasos:['De pie, con los brazos arriba, da un paso largo de lado hacia donde vas a ir, doblando esa pierna.','Apoya en el suelo la mano de ese lado y lanza la otra pierna hacia arriba.','Apoya la otra mano en la misma línea y pasa por el pino con las piernas abiertas.','Baja una pierna y luego la otra, sobre la misma línea, y termina de pie con los brazos arriba.'],
+    requisitos:['Pino con las piernas abiertas, contra la pared o un momento.','Aguantar el peso en las manos con los codos estirados.'],
+    errores:['Doblar la cadera: las piernas pasan de lado en vez de por encima.','Manos y pies fuera de la línea.','Doblar los brazos.'] },
+
+  { id:'acb-rondada', nombre:'Rondada', alias:'Round-off', italiano:'Rondata', otros:['Round off','Rondó'], aparato:'acrobacias', nivel:2, dinamico:true,
+    pasos:['Coge carrerilla, da un saltito sobre una pierna y apóyate en zancada, con los brazos arriba.','Apoya las manos una tras otra, como en una rueda, girando un cuarto de vuelta: la segunda, de lado y un poco girada hacia dentro.','Junta las piernas arriba, en el pino, y sigue girando hasta quedar de espaldas a donde ibas.','Empuja el suelo con los hombros y lleva los pies juntos al suelo con un latigazo: caes de cara a donde empezaste, con los brazos arriba.'],
+    requisitos:['Rueda lateral recta.','Pino sólido.','Hombros fuertes para empujar el suelo.'],
+    errores:['Juntar las piernas tarde: caes de lado o con los pies separados.','No empujar el suelo con los hombros: sales bajo y sin impulso.','Caer con el pecho hacia delante y encorvado.'],
+    seguridad:'Es la entrada de casi todas las series hacia atrás. Hasta que no caigas con los pies juntos y el cuerpo recto, no encadenes nada detrás.' },
+
+  { id:'acb-inversion-adelante', nombre:'Inversión adelante', alias:'Front walkover', italiano:'Rovesciata avanti', otros:['Pasada adelante','Walkover'], aparato:'acrobacias', nivel:2,
+    pasos:['De pie, con los brazos arriba, da un paso al frente con una pierna.','Apoya las manos y lanza la pierna de atrás hacia arriba.','Pasa por el pino con las piernas abiertas y apoya en el suelo el pie de la pierna que subió primero, arqueando la espalda: quedas en puente, con la otra pierna arriba.','Empuja el suelo con las manos y sube el pecho hasta quedar de pie, con la otra pierna estirada al frente.'],
+    requisitos:['Puente con los hombros encima de las manos.','Pino con las piernas abiertas.','Spagat o casi.'],
+    errores:['Doblar los brazos al pasar por el pino.','Subir tirando de la cabeza en vez de empujar con el pecho y los brazos.','Doblar la pierna de apoyo.'],
+    seguridad:'Las primeras veces, con alguien que te ayude con una mano en la espalda baja al subir del puente.' },
+
+  { id:'acb-inversion-atras', nombre:'Inversión atrás', alias:'Back walkover', italiano:'Rovesciata indietro', otros:['Pasada atrás'], aparato:'acrobacias', nivel:2,
+    pasos:['De pie, con los brazos arriba pegados a las orejas, sube una pierna estirada al frente.','Echa la cadera adelante y arquea la espalda hacia atrás, mirando las manos, hasta apoyarlas en el suelo.','Empuja con la pierna de apoyo, pasa por el pino con las piernas abiertas y apoya en el suelo el pie de la pierna que subió primero.','Empuja el suelo con las manos, baja la otra pierna por delante y sube el pecho hasta quedar de pie, con los brazos arriba.'],
+    requisitos:['Bajar al puente desde de pie y volver a subir.','Spagat o casi.'],
+    errores:['Doblar las rodillas y bajar sentado.','Echar la cabeza atrás antes que los brazos.','Hombros cerrados: todo el arco va a la zona lumbar.'],
+    seguridad:'Las primeras veces, con alguien que te ayude con una mano en la espalda baja.' },
+
+  { id:'acb-paloma', nombre:'Paloma', alias:'Front handspring', italiano:'Ribaltata avanti', otros:['Handspring','Ribaltata'], aparato:'acrobacias', nivel:2, dinamico:true,
+    pasos:['Coge carrerilla, da el saltito de entrada y cae en zancada, con los brazos arriba pegados a las orejas.','Apoya las manos lejos, en línea con los brazos, y lanza la pierna de atrás hacia arriba.','Junta las piernas en el pino y empuja el suelo con los hombros para despegar las manos.','Vuela un momento con el cuerpo recto y cae con los dos pies a la vez, los brazos arriba y la cadera adelantada.'],
+    requisitos:['Pino sólido.','Puente.','Empujar el suelo con los hombros desde el pino (saltitos de manos en el pino).'],
+    errores:['Doblar los brazos al apoyar las manos.','Llevar los hombros por delante de las manos: no hay empuje.','Caer con las piernas separadas o sentado.'],
+    seguridad:'Al principio, con alguien que te ayude bajo los hombros y la espalda, y cae en una colchoneta alta.' },
+
+  { id:'acb-flic-flac', nombre:'Flic flac', alias:'Back handspring', italiano:'Flic-flac', otros:['Flic-flac','Flick-flack','Flick','BHS','Ribaltata indietro'], aparato:'acrobacias', nivel:2, inicio:true, desde:['acb-rondada'], dinamico:true,
+    pasos:['De pie, con los brazos arriba, bájalos hacia atrás y siéntate como en una silla: las rodillas encima de los pies y el peso atrás.','Lanza los brazos arriba y atrás y empuja con las piernas: salta hacia atrás, con el cuerpo arqueado, hasta las manos.','Al apoyar las manos, empuja el suelo con los hombros y lleva los pies juntos al suelo con un latigazo.','Cae de pie, con los brazos arriba y listo para encadenar.'],
+    requisitos:['Puente.','Pino sólido.','Rondada con caída limpia, si lo haces detrás de ella.'],
+    errores:['Dejarse caer hacia atrás sin saltar: el cuerpo no llega a las manos y apoyas la cabeza.','Sentarse demasiado, con las rodillas por delante de los pies.','Doblar los brazos al apoyar.'],
+    seguridad:'Nunca solo al principio: con tu profe ayudándote en la espalda y los muslos, o sobre un rulo o una cuña. Si los brazos ceden, cae la cabeza.' },
+
+  { id:'acb-mortal-atras', nombre:'Mortal atrás', alias:'Backflip', italiano:'Salto indietro', otros:['Back tuck','Mortal atrás agrupado','Salto indietro raccolto','Salto mortale all’indietro'], aparato:'acrobacias', nivel:3, inicio:true, desde:['acb-rondada','acb-flic-flac'], final:true, dinamico:true,
+    pasos:['De pie, con los pies a la anchura de la cadera, baja los brazos y dobla las rodillas, sin echar la cadera atrás.','Lanza los brazos arriba y salta hacia arriba con todo el cuerpo estirado, no hacia atrás.','En lo más alto, sube las rodillas al pecho y agárralas: el cuerpo gira hacia atrás.','Cuando veas el suelo, abre y cae con los pies juntos y las rodillas dobladas.'],
+    requisitos:['Saltar alto en vertical con los brazos arriba y el cuerpo recto.','Flic flac o, como mínimo, voltereta atrás y saltos agrupados en el trampolín.','Alguien que sepa hacerte la ayuda.'],
+    errores:['Saltar hacia atrás en vez de hacia arriba: sale bajo y caes de cabeza.','Echar la cabeza atrás antes de despegar.','Abrir tarde y caer de rodillas o sentado.'],
+    seguridad:'Solo con tu profe ayudándote (una mano en la espalda baja y otra en los muslos) y en colchoneta blanda, hasta que caigas siempre de pie. Mejor aprenderlo antes en el trampolín o en el foso.' },
+
+  { id:'acb-mortal-adelante', nombre:'Mortal adelante', alias:'Front flip', italiano:'Salto avanti', otros:['Front tuck','Mortal adelante agrupado','Salto avanti raccolto'], aparato:'acrobacias', nivel:3, inicio:true, desde:['acb-paloma'], final:true, dinamico:true,
+    pasos:['Coge carrerilla y da el saltito de entrada para caer con los dos pies juntos, con los brazos arriba.','Rebota en el suelo y salta hacia arriba con el cuerpo recto, sin echar el pecho adelante.','Arriba, lleva los brazos hacia abajo, mete la barbilla y agarra las rodillas contra el pecho.','Cuando veas el suelo, abre y cae con los pies juntos, las rodillas dobladas y el pecho alto.'],
+    requisitos:['Voltereta adelante.','Saltos agrupados en el trampolín.','Paloma, si lo haces detrás de ella.'],
+    errores:['Tirarte hacia delante en vez de saltar hacia arriba: no te da la vuelta.','Abrir pronto y caer sentado.','Bajar la cabeza antes de despegar.'],
+    seguridad:'Con tu profe ayudándote y en colchoneta blanda o en el foso. Si no completas el giro, mete la barbilla y rueda.' },
+
+  { id:'acb-aerial', nombre:'Rueda sin manos', alias:'Aerial', italiano:'Ruota senza mani', otros:['Aerial','Mortal lateral','Side aerial'], aparato:'acrobacias', nivel:3, dinamico:true,
+    pasos:['Coge carrerilla y cae en zancada, con la pierna de delante doblada y los brazos arriba.','Baja el pecho a la vez que lanzas la pierna de atrás hacia arriba con fuerza, y empuja el suelo con la de delante.','En el aire, gira de lado con las piernas abiertas y los brazos recogidos: las manos no tocan el suelo.','Cae primero sobre la pierna que lanzaste y luego sobre la otra, y sube el pecho.'],
+    requisitos:['Rueda lateral rápida y con una sola mano.','Spagat o casi.','Piernas fuertes para lanzar alto.'],
+    errores:['Girar de lado sin subir la pierna de atrás: no hay altura.','Mirar al suelo y encogerte: caes encima.','Doblar la pierna de apoyo al despegar.'],
+    seguridad:'Empieza con ruedas a una mano y luego con la mano solo rozando el suelo. Las primeras sin manos, en colchoneta y con tu profe ayudándote en la cadera.' },
+
+  { id:'acb-webster', nombre:'Webster', alias:'Webster', italiano:'Webster', aparato:'acrobacias', nivel:3, dinamico:true,
+    pasos:['Coge carrerilla y cae en zancada sobre la pierna de delante, con los brazos arriba.','Baja el pecho mientras lanzas la pierna de atrás hacia arriba con fuerza y empujas el suelo con la de delante.','Gira hacia delante en el aire con las piernas abiertas, sin poner las manos.','Cae sobre la pierna que lanzaste y sube el pecho; la otra baja después, por delante.'],
+    requisitos:['Inversión adelante.','Paloma o mortal adelante.','Spagat o casi.'],
+    errores:['No lanzar la pierna: sin ella no hay giro.','Subir el pecho tarde y caer hacia delante.','Caer con la pierna de apoyo estirada.'],
+    seguridad:'Aprende antes la inversión adelante a una mano y luego sin manos, con ayuda. Siempre en colchoneta blanda y, al principio, con tu profe al lado.' },
+
+  { id:'acb-arabian', nombre:'Arabian', alias:'Arabian', italiano:'Arabian', otros:['Arabian tuck'], aparato:'acrobacias', nivel:3, inicio:true, desde:['acb-rondada','acb-flic-flac'], final:true, dinamico:true,
+    pasos:['De pie, baja los brazos y dobla las rodillas, como para un mortal atrás.','Salta hacia arriba y hacia atrás y, nada más despegar, gira media vuelta: quedas de cara a donde vas.','Agrupa, metiendo la barbilla y subiendo las rodillas al pecho: terminas el giro como en un mortal adelante.','Abre y cae con los pies juntos y las rodillas dobladas, de cara a donde has saltado.'],
+    requisitos:['Mortal atrás y mortal adelante seguros.','Saltos con media vuelta en el trampolín.'],
+    errores:['Girar antes de despegar: sale torcido.','Saltar demasiado hacia atrás y quedarte sin altura para el mortal.','Abrir tarde.'],
+    seguridad:'Solo cuando tengas los dos mortales seguros. Apréndelo en el trampolín o en el foso, y con tu profe.' }
 ];
