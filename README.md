@@ -4,10 +4,11 @@ Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps
 acroportes (por parejas, en el suelo) y de acrobacias de suelo (volteretas, ruedas,
 flic flac, mortales…) pensada para consultar desde el móvil durante el entrenamiento.
 
-- 84 figuras (32 dinámicas) con pasos, prerrequisitos, errores comunes y notas de seguridad.
+- 103 figuras (36 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
+- Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
@@ -83,8 +84,15 @@ con `id`, `nombre`, `alias` (nombre en inglés), `italiano` (como se dice en las
 escuelas italianas, que a veces es el inglés tal cual), `aparato` (uno de `APARATOS`, al
 principio del archivo), `nivel` (1-3),
 `pasos`, `requisitos`, y opcionalmente `otros` (nombres alternativos en español,
-inglés o italiano; salen en la ficha y cuentan para la búsqueda), `errores`, `seguridad` y `dinamico: true` (caídas, giros,
-batidos y demás figuras con impulso; salen en el filtro «Dinámicos»).
+inglés o italiano; salen en la ficha y cuentan para la búsqueda), `errores`, `seguridad`, `dinamico: true` (caídas, giros,
+batidos y demás figuras con impulso; salen en el filtro «Dinámicos») y `progresion`: los
+escalones para aprenderla, de más fácil a más difícil, que salen en la ficha como «Cómo
+aprenderla». Las progresiones que comparten varias figuras (la invertida, la llave de
+cadera) están al principio del archivo.
+
+Muchas figuras de trapecio, cuerda y telas, sus correcciones técnicas y las progresiones
+vienen del capítulo 2 del manual de la FEDEC (la federación europea de escuelas de circo),
+*Manual for Static Trapeze, Rope and Silks*.
 
 ### Acroportes
 
@@ -210,6 +218,14 @@ con el mismo dibujo, lista y avisos de seguridad. Se guardan en el navegador
 una figura se ve también en los combos guardados. Por eso **no cambies el `id`
 de una figura que ya existe**: los combos guardados (y las figuras marcadas)
 la perderían, y en su lugar saldría «Una figura que ya no está en la app».
+
+Debajo de cada combo generado sale un reto creativo (se quita en Ajustar,
+«Reto creativo»). Son los juegos para crear del mismo manual de la FEDEC y
+están en `RETOS`, en `app.js`. Los que llevan `palmadas: true` piden parar con
+una palmada y seguir con otra; con «Palmadas con la app», la app dice «¡Para!»
+y «¡Sigue…!» a ratos al azar (con la voz de las rutinas y unos pitidos que
+suenan aunque estén en silencio), con lo que devuelve `sigue(n)`. Esos no salen
+en los aparatos de suelo, y los que llevan `aparatos` solo salen en esos.
 
 ### Rutinas
 

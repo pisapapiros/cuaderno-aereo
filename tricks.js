@@ -11,21 +11,35 @@ const APARATOS = {
     consejoCombo: 'Trabaja cada figura por separado hasta que caigas siempre de pie y con control, y prueba la serie entera en colchoneta y con tu profe.' }
 };
 
+// Progresiones que comparten varias figuras (campo `progresion`): los pasos
+// para aprenderla, de más fácil a más difícil.
+const PROGRESION_INVERTIDA = [
+  'Brazos doblados: sube las piernas dobladas y separadas, y estira brazos y piernas cuando la cadera haya pasado por encima de la cabeza.',
+  'Brazos doblados y piernas en straddle; estira los brazos ya invertida.',
+  'Brazos doblados y piernas juntas en carpa.',
+  'Repite las tres con los brazos estirados: agrupada, en straddle y en carpa.'
+];
+const progresionLlaveCadera = tela => [
+  `Desde el suelo: una pierna por delante de la ${tela} y otra por detrás; sube las piernas en tijera para atraparla y gira hacia ella. Con las piernas bien abiertas es más fácil.`,
+  `Colgada, con la ${tela} por detrás de la rodilla de arriba: sube la pierna de abajo mientras bajas la de arriba y gira hacia la ${tela}, para que quede en la ingle y no enrollada en la pierna. Dóblate rápido y suelta la mano de arriba.`,
+  'Desde la invertida, sin tocar el suelo.'
+];
+
 const TRUCOS = [
   { id:'tel-trepada-francesa', nombre:'Trepada francesa', alias:'French climb', italiano:'Salita francese', otros:['Subida francesa'], aparato:'telas', nivel:1,
-    pasos:['Con las dos telas juntas, agárralas por encima de la cabeza.','Sube las rodillas y envuelve la tela una vez alrededor de una pierna, de forma que acabe por encima del empeine.','Pisa la tela sobre el empeine con el otro pie para hacer la pinza.','Ponte de pie sobre la pinza, sube las manos y repite.'],
+    pasos:['Con las dos telas juntas, agárralas por encima de la cabeza.','Sube las rodillas y envuelve la tela una vez alrededor de una pierna, de forma que acabe por encima del empeine.','Pisa la tela sobre el empeine con la planta del otro pie para hacer la pinza.','Ponte de pie sobre la pinza, sube las manos y repite.'],
     requisitos:['Colgarse de las telas 20 segundos sin soltar.','Bloqueo de escápulas activo.'],
-    errores:['Tirar solo con brazos en vez de empujar con piernas.','Perder la presión entre los pies y resbalar.'] },
+    errores:['Tirar solo con brazos en vez de empujar con piernas.','Perder la presión entre los pies y resbalar.','Pie de abajo torcido hacia dentro (en hoz): mantenlo recto para que la tela no se escape.','Hombros subidos al trepar: bájalos y abre el pecho para trepar con el tronco y no solo con los brazos.'] },
 
   { id:'tel-trepada-rusa', nombre:'Trepada rusa', alias:'Russian climb', italiano:'Salita russa', otros:['Subida rusa','Salita classica'], aparato:'telas', nivel:1,
     pasos:['Con las dos telas juntas, agárralas por encima de la cabeza.','Sube las rodillas y engancha la tela con un pie, sin darle la vuelta a la pierna, de forma que pase por encima del empeine.','Pisa la tela sobre ese empeine con el otro pie.','Ponte de pie sobre la pisada, sube las manos y repite el enganche en cada escalón.'],
     requisitos:['Trepada francesa cómoda.'],
-    errores:['Enganchar el tejido flojo y que ceda al cargar peso.','Mirar los pies en vez de mantener el pecho alto.'] },
+    errores:['Enganchar el tejido flojo y que ceda al cargar peso.','Mirar los pies en vez de mantener el pecho alto.','Estirar del todo la rodilla de arriba: déjala un poco doblada, con la tela entre las rodillas, para que no se tuerza.'] },
 
   { id:'tel-llave-pie', nombre:'Llave de pie simple', alias:'Single footlock', italiano:'Chiave di piede', otros:['Llave de pie','Footlock','Foot lock','Nodo piede'], aparato:'telas', nivel:1, desde:['tel-trepada-francesa','tel-trepada-rusa'],
     pasos:['Desde la trepada, con las rodillas arriba, pasa la tela por fuera del pie y por debajo, hasta que la cola quede sobre el empeine.','Pisa la cola sobre el empeine con el otro pie para fijar la vuelta.','Comprueba que la envoltura queda tensa antes de cargar peso.','Estira las piernas para quedarte de pie en la llave.'],
     requisitos:['Trepada básica.','Saber deshacer la llave con control.'],
-    errores:['Envolver por dentro del tobillo: la llave se suelta al cargar.','Cargar peso sin verificar la vuelta.'],
+    errores:['Envolver por dentro del tobillo: la llave se suelta al cargar.','Cargar peso sin verificar la vuelta.','Hacer la llave con los pies pegados al cuerpo: cuelga con la cadera separada de la tela y los pies delante, a la altura de la cadera.','Recoger poca tela con el pie libre: la vuelta sale corta y se escapa.'],
     seguridad:'Practica siempre a la altura de la cadera hasta que la envoltura te salga idéntica diez veces seguidas.' },
 
   { id:'tel-doble-llave-pie', nombre:'Doble llave de pie', alias:'Double footlock', italiano:'Doppia chiave di piede', otros:['Doble llave','Double foot lock'], aparato:'telas', nivel:1, desde:['tel-llave-pie'],
@@ -36,6 +50,7 @@ const TRUCOS = [
   { id:'tel-invertida', nombre:'Invertida', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck up','Tuck inversion'], aparato:'telas', nivel:1,
     pasos:['Agarra las telas a la altura de la cara, codos ligeramente flexionados.','Activa abdomen y lleva las rodillas al pecho sin balancearte.','Sigue rodando la cadera hacia arriba hasta quedar cabeza abajo.','Estira las piernas hacia el techo, mirada al suelo.'],
     requisitos:['Colgada activa con hombros encajados.','Compactar en L colgada 5 segundos.'],
+    progresion:PROGRESION_INVERTIDA,
     errores:['Usar impulso de piernas en vez de abdomen.','Dejar los hombros pasivos, colgando de las articulaciones.'] },
 
   { id:'tel-bandera', nombre:'Bandera', alias:'Flag', italiano:'Bandiera', aparato:'telas', nivel:2, desde:['tel-invertida'],
@@ -46,7 +61,8 @@ const TRUCOS = [
   { id:'tel-llave-cadera', nombre:'Llave de cadera', alias:'Hip key', italiano:'Chiave di ventre', otros:['Hip lock','Hiplock'], aparato:'telas', nivel:2, desde:['tel-invertida'],
     pasos:['Invierte con las telas separadas.','Pasa la pierna de delante por delante de su tela y bájala: la tela queda en el pliegue de la cadera.','Lleva la otra pierna atrás, estirada, para bloquear la envoltura.','Comprueba el bloqueo antes de soltar las manos.'],
     requisitos:['Invertida sin impulso.'],
-    errores:['Envoltura floja que se deshace al girar.','Soltar las manos antes de verificar.'],
+    progresion:progresionLlaveCadera('tela'),
+    errores:['Envoltura floja que se deshace al girar.','Soltar las manos antes de verificar.','Que la tela se enrolle en la pierna en vez de quedar en la ingle.'],
     seguridad:'Es la base de casi todas las caídas. Si la llave no está perfecta, no sigas a una caída.' },
 
   { id:'tel-arabesque', nombre:'Arabesque en llave de pie', alias:'Footlock arabesque', italiano:'Arabesque in chiave di piede', otros:['Arabesca','Arabesque'], aparato:'telas', nivel:2, desde:['tel-llave-pie'],
@@ -99,26 +115,40 @@ const TRUCOS = [
     errores:['Dejar más tela floja de la que controlas.','Cuerpo blando al recibir el tirón.'],
     seguridad:'De las caídas con más tirón: más tela floja es más caída. Empieza con muy poca tela, con colchoneta y siempre con supervisión.' },
 
+  { id:'tel-spagat', nombre:'Spagat en las telas', alias:'Splits', italiano:'Spaccata', otros:['Split','Straddle split'], aparato:'telas', nivel:2, desde:['tel-doble-llave-pie'],
+    pasos:['Desde la doble llave de pie, siéntate sobre los talones con las manos en las telas.','Sube las manos por las telas, con los brazos estirados.','Abre las piernas a los lados hasta el spagat, con el pecho alto.'],
+    requisitos:['Doble llave de pie fiable.','Spagat lateral en el suelo, o casi.'],
+    errores:['Abrir más de lo que te da el spagat del suelo.','Dejar caer el pecho.'],
+    seguridad:'Las telas tiran de los pies hacia fuera: abre poco a poco y con las manos sujetando.' },
+
+  { id:'tel-paracaidas', nombre:'Paracaídas', alias:'Parachute', italiano:'Paracadute', aparato:'telas', nivel:3, desde:['tel-invertida'], final:true, dinamico:true,
+    pasos:['Invierte en straddle con las telas separadas.','Envuelve cada pierna por fuera y luego por dentro de su tela, y atrapa las telas entre las piernas.','Pasa las telas por la espalda y luego por delante del cuerpo.','Agarra las telas y rueda hacia delante, con los brazos abiertos.'],
+    requisitos:['Invertida en straddle sin impulso.','Cruz de espalda.','Supervisión de tu profe.'],
+    errores:['Envolturas flojas o desiguales.','Rodar con el cuerpo blando.'],
+    seguridad:'Revisa las envolturas antes de rodar. Colchoneta y supervisión, y primero a poca altura.' },
+
   { id:'cue-trepada', nombre:'Trepada en cuerda', alias:'Rope climb', italiano:'Salita in corda', otros:['Subida en cuerda','Climb'], aparato:'cuerda', nivel:1,
-    pasos:['Agarra la cuerda por encima de la cabeza con las dos manos.','Sube las rodillas y pasa la cuerda por fuera de un muslo y sobre el empeine.','Pisa con el otro pie para bloquear.','Estira las piernas y sube las manos.'],
+    pasos:['Agarra la cuerda por encima de la cabeza con las dos manos.','Sube las rodillas y pasa la cuerda por fuera de un muslo y sobre el empeine.','Pisa con la planta del otro pie, apretando la cuerda contra el empeine de abajo.','Estira las piernas, empujando la pierna de abajo un poco hacia delante, y sube las manos.'],
     requisitos:['Colgada activa 20 segundos.'],
-    errores:['Bloquear con el pie equivocado y resbalar.','Trepar solo con brazos.'] },
+    errores:['Bloquear con el pie equivocado y resbalar.','Trepar solo con brazos.','Pie de abajo torcido hacia dentro (en hoz): mantenlo recto.','Hombros subidos: bájalos y abre el pecho para trepar con el tronco.'] },
 
   { id:'cue-llave-pie', nombre:'Llave de pie en cuerda', alias:'Foot lock', italiano:'Chiave di piede', otros:['Footlock','Llave de pie','Nodo piede'], aparato:'cuerda', nivel:1, desde:['cue-trepada'],
-    pasos:['Envuelve la cuerda alrededor del tobillo y bajo el empeine.','Fija la vuelta pisando con el otro pie.','Verifica la tensión antes de cargar.'],
+    pasos:['Colgada con la cadera separada de la cuerda y los pies delante, a la altura de la cadera, envuelve la cuerda alrededor del tobillo y bajo el empeine.','Fija la vuelta pisando con el otro pie.','Verifica la tensión antes de cargar.'],
     requisitos:['Trepada básica.'],
-    errores:['Vuelta floja.','Cargar sin comprobar.'],
+    errores:['Vuelta floja.','Cargar sin comprobar.','Recoger poca cuerda con el pie libre: la vuelta sale corta y se escapa.'],
     seguridad:'La cuerda quema más que la tela: revisa la envoltura y evita deslizamientos con la piel descubierta.' },
 
-  { id:'cue-invertida', nombre:'Invertida en cuerda', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck inversion'], aparato:'cuerda', nivel:1,
-    pasos:['Agarra la cuerda a la altura de la cara.','Compacta las rodillas al pecho con el abdomen.','Rueda la cadera hacia arriba y estira las piernas.'],
+  { id:'cue-invertida', nombre:'Invertida en cuerda', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck inversion'], aparato:'cuerda', nivel:1, desde:['cue-trepada-pinza'], inicio:true,
+    pasos:['Agarra la cuerda a la altura de la cara.','Compacta las rodillas al pecho con el abdomen.','Rueda la cadera hacia arriba y estira las piernas cuando la cadera pase por encima de la cabeza.'],
     requisitos:['Compactar en L colgada.'],
-    errores:['Impulso en vez de control abdominal.'] },
+    progresion:PROGRESION_INVERTIDA,
+    errores:['Impulso en vez de control abdominal.','Estirar las piernas antes de que la cadera pase por encima de la cabeza.'] },
 
   { id:'cue-llave-cadera', nombre:'Llave de cadera en cuerda', alias:'Hip key', italiano:'Chiave di ventre', otros:['Hip lock','Hiplock'], aparato:'cuerda', nivel:2, desde:['cue-invertida'],
     pasos:['Invierte y pasa la pierna de delante por delante de la cuerda: la cuerda queda en el pliegue de la cadera.','Lleva la otra pierna atrás, estirada, para bloquear la envoltura.','Comprueba el bloqueo con el muslo antes de soltar las manos.'],
     requisitos:['Invertida en cuerda.'],
-    errores:['Envoltura demasiado alta en la cintura.'] },
+    progresion:progresionLlaveCadera('cuerda'),
+    errores:['Envoltura demasiado alta en la cintura.','Que la cuerda se enrolle en la pierna en vez de quedar en la ingle.'] },
 
   { id:'cue-banco', nombre:'Banco', alias:'Seat wrap', italiano:'Seduta', otros:['Asiento','Sit wrap','Seat'], aparato:'cuerda', nivel:2, desde:['cue-llave-cadera'],
     pasos:['Desde llave de cadera, pasa la cuerda por detrás del muslo.','Siéntate sobre la envoltura repartiendo el peso.','Estira una pierna para marcar la forma.'],
@@ -189,48 +219,111 @@ const TRUCOS = [
     errores:['Agrupar tarde y quedarse sin rotación.','Recibir con el hombro pasivo.'],
     seguridad:'La figura con más riesgo de la cuerda. Nunca sin supervisión directa, colchoneta gruesa y progresiones previas en suelo.' },
 
+  { id:'cue-trepada-pinza', nombre:'Trepada sin piernas', alias:'Straddle climb', otros:['Pike climb','Trepada en pinza','Rope climb without legs'], aparato:'cuerda', nivel:3,
+    pasos:['Colgada de la cuerda, sube las piernas estiradas hasta la horizontal, en straddle o en carpa.','Sube una mano por encima de la otra sin bajar las piernas.','Sigue mano a mano, con los hombros activos y las piernas quietas.'],
+    requisitos:['L colgada 10 segundos.','Dominadas.'],
+    progresion:['Apréndela primero bajando: mano a mano hacia abajo, con las piernas arriba.','Subiendo, con las rodillas dobladas (agrupada).','Subiendo, con las piernas estiradas en straddle o en carpa.'],
+    errores:['Dejar caer las piernas al cambiar de mano.','Balancearse para subir.'] },
+
+  { id:'cue-bandera', nombre:'Bandera en cuerda', alias:'Flag', otros:['Rope flag'], aparato:'cuerda', nivel:3,
+    pasos:['Agarra la cuerda con las dos manos, una arriba y otra más abajo, con los brazos estirados.','Empuja la mano de abajo hacia abajo y hacia fuera, con el brazo a 90° del cuerpo o algo más, nunca menos.','Separa el cuerpo de la cuerda, de lado y en línea, con los dos brazos estirados y tensos.'],
+    requisitos:['Colgada activa sólida.','Plancha lateral en el suelo 30 segundos.'],
+    errores:['Doblar los brazos.','Cerrar el brazo de abajo por debajo de 90°.','Cadera caída que rompe la línea.'],
+    seguridad:'Mucha carga en los hombros: empieza con el cuerpo casi vertical y ábrelo poco a poco.' },
+
+  { id:'cue-colgada-corvas', nombre:'Colgada de corvas en cuerda', alias:'Hocks hang', otros:['Knee hang','Colgada de rodillas'], aparato:'cuerda', nivel:2, desde:['cue-trepada'],
+    pasos:['Desde la trepada en una pierna, engancha la cuerda con la corva de la otra.','Con la mano de abajo, pasa por debajo de las rodillas y empuja la cuerda hacia arriba mientras las rodillas la aprietan.','Baja la cadera con las puntas estiradas, apretando la cuerda detrás de las rodillas.','Suelta una mano y luego, despacio, la otra: cuelga cabeza abajo.'],
+    requisitos:['Trepada en cuerda.','Invertida en cuerda.'],
+    progresion:['Desde la trepada, a poca altura.','Desde un lazo de cuerda: pasa las piernas estiradas y algo separadas por el lazo, con las rodillas mirando arriba antes de doblarlas.'],
+    errores:['Dejar mucho rato la mano de abajo: tira de la cuerda y la saca de las corvas.','Puntas sueltas: estíralas para cerrar el enganche.'],
+    seguridad:'Solo te sujetan las corvas: apréndela a poca altura y con colchoneta.' },
+
+  { id:'cue-rueda-corvas', nombre:'Rueda de corvas', alias:'Hocks cartwheel', aparato:'cuerda', nivel:3, desde:['cue-colgada-corvas'], final:true, dinamico:true,
+    pasos:['Desde la colgada de corvas, pasa la cuerda por delante del cuerpo y alrededor de la espalda.','Agarra con una mano la cuerda más cercana a las rodillas y con la otra la cola, lejos, por encima de la cabeza.','Suelta las piernas, mejor una y luego la otra: el cuerpo rueda de lado.','Abajo, arquea la espalda, mira arriba y abre los brazos en un crucifijo fuerte.'],
+    requisitos:['Colgada de corvas en cuerda sólida.','Crucifijo.','Supervisión de tu profe.'],
+    progresion:['Con media vuelta de envoltura.','Soltando una pierna y luego la otra.','Soltando las dos piernas a la vez.'],
+    errores:['Cuerpo blando al rodar.','No abrir los brazos al final: el crucifijo es lo que te frena.'],
+    seguridad:'Colchoneta y supervisión. Empieza con media vuelta de envoltura y a poca altura.' },
+
+  { id:'cue-catcher', nombre:'Catcher', alias:'Catcher’s', otros:['Catchers','Catcher’s hang','Medio catcher'], aparato:'cuerda', nivel:2, desde:['cue-invertida'],
+    pasos:['Invierte y engancha la cuerda con la corva de una pierna: la cadera sube por encima de las manos.','Sujeta la cuerda en la ingle con la mano de abajo y busca la cola por encima de la cabeza, no por detrás de la espalda.','En cuanto agarres la cola, suelta la mano de la ingle.','Cuelga cabeza abajo con la cadera nivelada y relajada, y el cuerpo recto hacia el suelo.'],
+    requisitos:['Invertida en cuerda sin impulso.','Llave de cadera en cuerda.'],
+    progresion:['Medio catcher: solo hasta agarrar la cola, y deshaz.','Catcher completo, con las rodillas juntas.','Variantes: rodillas separadas o las dos piernas estiradas.'],
+    errores:['Buscar la cola por detrás de la espalda.','Dejar la mano en la ingle después de agarrar la cola.','Cadera torcida: nivélala para colgar recta.'] },
+
+  { id:'cue-stag', nombre:'Stag', alias:'Stag', aparato:'cuerda', nivel:2, desde:['cue-catcher'],
+    pasos:['Desde el catcher, pega el cuerpo a la cuerda, sin dejar que se separe.','Pasa el brazo por debajo de la rodilla contraria y agarra la cuerda.','Barre la pierna estirada hacia abajo para incorporarte, apretando la cuerda detrás de la rodilla.','Ya derecha, abre el brazo libre y la pierna estirada.'],
+    requisitos:['Catcher sólido.'],
+    errores:['Dejar que el cuerpo se separe de la cuerda.','Aflojar la corva al incorporarte: la cuerda se escapa.'] },
+
+  { id:'cue-caida-catcher', nombre:'Caída de catcher', alias:'Catcher’s drop', aparato:'cuerda', nivel:3, desde:['cue-catcher'], final:true, dinamico:true,
+    pasos:['Desde el catcher, tira de la cuerda en la cadera hasta hacer un lazo de unos 60 cm.','A la vez, sujeta la cuerda en la ingle y junta las rodillas.','Suelta las manos y cae: el lazo se recoge hasta frenarte.','Recibe con el cuerpo tenso y las rodillas juntas.'],
+    requisitos:['Catcher automatizado.','Supervisión de tu profe.'],
+    errores:['Separar las rodillas al caer.','Hacer el lazo más largo de lo que controlas: más lazo, más caída.'],
+    seguridad:'Colchoneta y supervisión siempre. Empieza con un lazo corto y a poca altura.' },
+
+  { id:'cue-estrella-mar', nombre:'Estrella de mar', alias:'Starfish', otros:['Catcher’s baby drop','Baby drop'], aparato:'cuerda', nivel:3, desde:['cue-catcher'], final:true, dinamico:true,
+    pasos:['Desde el catcher, pasa la cuerda por delante del cuerpo.','Estira brazos y piernas en estrella, con todo el cuerpo tenso.','Suelta y deja que el cuerpo ruede de lado con la estrella marcada.','Recibe cabeza abajo cuando la cuerda te frene, sin perder la forma.'],
+    requisitos:['Catcher automatizado.','Supervisión de tu profe.'],
+    errores:['Perder la tensión de la estrella mientras ruedas.','Soltar antes de tener la cuerda por delante.'],
+    seguridad:'Es la caída más pequeña del catcher, pero sigue siendo una caída: colchoneta, poca altura y tu profe delante.' },
+
+  { id:'cue-equilibrio-frontal', nombre:'Equilibrio frontal en cuerda', alias:'Front balance', italiano:'Front balance', aparato:'cuerda', nivel:2, desde:['cue-trepada','cue-llave-pie'],
+    pasos:['De pie en la cuerda, baja rápido la mano de abajo hasta debajo de la cadera, para hacerte un asiento con la cuerda.','A la vez, lleva las dos piernas a un lado de la cuerda.','Dóblate por la mitad rápido y suelta enseguida la mano de arriba.'],
+    requisitos:['Trepada o llave de pie cómodas.','Fuerza de abdomen.'],
+    errores:['Hacer el asiento despacio: la cuerda se escapa de la cadera.','Quedarte con la mano de arriba agarrada: el equilibrio no llega.'] },
+
+  { id:'cue-back-balance', nombre:'Equilibrio de espalda en cuerda', alias:'Back balance', italiano:'Back balance', aparato:'cuerda', nivel:3, desde:['cue-catcher'],
+    pasos:['Desde el medio catcher, coloca la cuerda sobre la cadera, no en la cintura.','Estira el brazo de abajo y empuja con él contra la cadera.','Con el cuerpo en su sitio, suelta la mano de arriba, echa la cabeza atrás y lleva el peso del brazo más allá de la cabeza.'],
+    requisitos:['Catcher sólido.','Movilidad de espalda y hombros.'],
+    progresion:['Si te falta flexibilidad, abre y dobla un poco las piernas.','Con las piernas estiradas.'],
+    errores:['Cuerda en la cintura en vez de en la cadera.','Doblar el brazo de abajo.'] },
+
   { id:'tra-subida', nombre:'Subida a la barra', alias:'Pullover', italiano:'Salita in capovolta', otros:['Pull over','Subida de barriga'], aparato:'trapecio', nivel:1, desde:['tra-batidos'], inicio:true,
-    pasos:['Agarra la barra con las manos a la anchura de los hombros y empieza a tirar.','Lleva las rodillas al pecho y pasa las piernas por encima de la barra.','Rueda la cadera por encima de la barra hasta quedar en apoyo, con los brazos estirados.'],
+    pasos:['Agarra la barra con las manos a la anchura de los hombros y empieza a tirar.','Apunta con las rodillas a la barra a la vez que tiras con los brazos, y pasa las piernas por encima.','Lleva la cadera a la barra y, mientras los pies bajan por el otro lado, sube el tronco hasta quedar en apoyo, con los brazos estirados.'],
     requisitos:['Colgada activa.','Compactar colgada.'],
-    errores:['Impulsar con las piernas sin activar el abdomen.','Barra por debajo de la cadera al rodar.'] },
+    progresion:['Primero desde los batidos: el balanceo te ayuda a subir.','Después desde parada, sin batido: pide bastante más fuerza.'],
+    errores:['Impulsar con las piernas sin activar el abdomen.','Tirar con los brazos tarde, cuando las piernas ya han subido.','Barra por debajo de la cadera al rodar.'] },
 
   { id:'tra-sentada', nombre:'Sentada en barra', alias:'Sit', italiano:'Seduta', otros:['Sentado','Seat','Sitting'], aparato:'trapecio', nivel:1, desde:['tra-subida'],
     pasos:['Desde el apoyo, pasa las piernas por delante de la barra y siéntate con la barra bajo los isquios.','Agarra las cuerdas a la altura del pecho.','Alarga la columna y encuentra el equilibrio.'],
     requisitos:['Subida a la barra.'],
     errores:['Sentarse demasiado atrás y perder el equilibrio.'] },
 
-  { id:'tra-colgada-rodillas', nombre:'Colgada de rodillas', alias:'Knee hang', italiano:'Doppia poplitea', otros:['Colgada de corvas','Hock hang','Hocks'], aparato:'trapecio', nivel:1, desde:['tra-sentada'],
+  { id:'tra-colgada-rodillas', nombre:'Colgada de rodillas', alias:'Knee hang', italiano:'Doppia poplitea', otros:['Colgada de corvas','Hock hang','Hocks'], aparato:'trapecio', nivel:1, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
     pasos:['Desde sentada, échate atrás con las manos en las cuerdas hasta tener la barra en las corvas.','Sujétate a las cuerdas mientras bajas el tronco.','Deja caer los brazos cuando el enganche esté firme.'],
     requisitos:['Sentada estable.'],
-    errores:['Enganchar con la corva demasiado abierta.'],
+    errores:['Enganchar con la corva demasiado abierta.','Cadera echada atrás: empújala hacia delante para que las corvas agarren bien la barra.'],
     seguridad:'Baja siempre el tronco con las manos en las cuerdas, nunca soltándote de golpe.' },
 
   { id:'tra-nido', nombre:'Nido', alias:"Bird's nest", italiano:'Nido', otros:['Nido de pájaro','Nest'], aparato:'trapecio', nivel:2, desde:['tra-batidos'],
-    pasos:['Colgada de la barra con las manos, sube las piernas agrupadas hasta quedar cabeza abajo.','Engancha los empeines en las cuerdas, uno en cada una, por encima de las manos.','Empuja la cadera hacia delante y arquea la espalda: tripa hacia el suelo y pecho al frente.'],
+    pasos:['Colgada de la barra con las manos, sube las piernas agrupadas hasta quedar cabeza abajo.','Engancha los empeines en las cuerdas, uno en cada una, por encima de las manos.','Empuja la cadera hacia delante y arquea la espalda: tripa hacia el suelo, pecho al frente y una curva continua de los hombros a la cadera.'],
     requisitos:['Colgada activa de la barra.','Subir las piernas agrupadas colgada de las manos.','Movilidad de espalda.'],
-    errores:['Forzar la lumbar en vez de repartir el arco.'] },
+    progresion:['Primero con las manos en la barra.','Cuando la postura sea cómoda, con las manos en las cuerdas.'],
+    errores:['Forzar la lumbar en vez de repartir el arco.','Doblar las rodillas: las piernas van estiradas.'] },
 
-  { id:'tra-media-luna', nombre:'Media luna', alias:'Half moon', italiano:'Mezzaluna', aparato:'trapecio', nivel:2, desde:['tra-sentada'],
+  { id:'tra-media-luna', nombre:'Media luna', alias:'Half moon', italiano:'Mezzaluna', aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
     pasos:['Desde sentada, pasa una pierna por fuera de la cuerda.','Engancha la corva y deja caer el tronco hacia el lado.','Estira la pierna libre y abre el pecho.'],
     requisitos:['Sentada estable.'],
     errores:['Cadera girada que rompe la línea.'] },
 
-  { id:'tra-angel', nombre:'Gacela', alias:'Gazelle', italiano:'Gazzella', aparato:'trapecio', nivel:2, desde:['tra-sentada'],
-    pasos:['Desde sentada, ponte de lado sobre la barra y estira una pierna a lo largo de ella, con el tobillo por fuera de la cuerda.','Dobla la otra pierna, con la cuerda entre la rodilla y el cuerpo.','Déjate caer hacia atrás por debajo de la barra y abre los brazos.'],
+  { id:'tra-angel', nombre:'Gacela', alias:'Gazelle', italiano:'Gazzella', aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
+    pasos:['Desde sentada, ponte de lado sobre la barra, con la barra entre los glúteos, y estira una pierna a lo largo de ella, con el tobillo por fuera de la cuerda.','Dobla la otra pierna, con la cuerda entre la rodilla y el cuerpo.','Déjate caer hacia atrás por debajo de la barra y abre los brazos.'],
     requisitos:['Sentada estable.','Colgada de rodillas.'],
     errores:['Apoyo inestable en la barra.','Dejarse caer sin la cuerda bien sujeta entre la rodilla y el cuerpo.'] },
 
-  { id:'tra-amazona', nombre:'Amazona', alias:'Amazon', italiano:'Amazzone', aparato:'trapecio', nivel:2, desde:['tra-sentada'],
+  { id:'tra-amazona', nombre:'Amazona', alias:'Amazon', italiano:'Amazzone', aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
     pasos:['Desde sentada junto a una cuerda, pásala por detrás del cuello.','Inclínate hacia fuera: la cuerda queda atrapada entre el cuello y el hombro.','Estira hacia abajo el brazo de ese lado hasta agarrar la barra, y suelta la otra mano.'],
     requisitos:['Sentada estable.','Hombros estables.'],
+    progresion:['Primero con la otra mano en la cuerda, de apoyo.','Cuando la postura sea estable, suéltala y estira el brazo libre.'],
     errores:['Dejar que la cuerda suba hacia la garganta en vez de quedar entre el cuello y el hombro.'] },
 
-  { id:'tra-molinillo', nombre:'Molinillo', alias:'Mill circle', italiano:'Mulinello', otros:['Molino','Stride circle'], aparato:'trapecio', nivel:2, desde:['tra-sentada'], dinamico:true,
+  { id:'tra-molinillo', nombre:'Molinillo', alias:'Mill circle', italiano:'Mulinello', otros:['Molino','Stride circle'], aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'], dinamico:true,
     pasos:['Desde sentada, pasa una pierna por delante de la barra y otra por detrás.','Agarra las cuerdas y deja caer el peso hacia atrás.','Gira alrededor de la barra manteniendo las piernas en tijera.'],
     requisitos:['Sentada y colgada de rodillas.'],
     errores:['Cerrar la tijera durante el giro.'] },
 
-  { id:'tra-plancha', nombre:'Plancha en cuerdas', alias:'Planche', italiano:'Planche', otros:['Plancha'], aparato:'trapecio', nivel:3, desde:['tra-sentada'],
+  { id:'tra-plancha', nombre:'Plancha en cuerdas', alias:'Planche', italiano:'Planche', otros:['Plancha'], aparato:'trapecio', nivel:3, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
     pasos:['Agarra las dos cuerdas por encima de la barra.','Bloquea escápulas y lleva el cuerpo a la horizontal.','Mantén la línea con abdomen y glúteo activos.'],
     requisitos:['Mucha fuerza de core y hombros.'],
     errores:['Cadera caída.','Hombros por delante de las manos.'] },
@@ -238,10 +331,10 @@ const TRUCOS = [
   { id:'tra-colgada-tobillos', nombre:'Colgada de tobillos', alias:'Ankle hang', italiano:'Tenuta talloni', aparato:'trapecio', nivel:3, desde:['tra-nido'],
     pasos:['Desde el nido, baja los pies por las cuerdas hasta la barra.','Con la barra detrás de los tobillos y un pie en cada cuerda, por el empeine, pon los pies en flexión y estira las piernas.','Suelta las manos poco a poco y baja el tronco con control hasta colgar de los tobillos.'],
     requisitos:['Bloqueo de tobillos verificado.','Supervisión.'],
-    errores:['Bloqueo flojo.','Soltar las manos sin comprobar.'],
+    errores:['Bloqueo flojo.','Pies relajados: mantenlos en flexión, empujando las cuerdas hacia dentro.','Soltar las manos sin comprobar.'],
     seguridad:'De las figuras con más riesgo del trapecio. Nunca sin colchoneta y sin alguien mirando el bloqueo.' },
 
-  { id:'tra-caida-espalda', nombre:'Caída de espalda', alias:'Drop to hocks', italiano:'Caduta indietro in poplitea', aparato:'trapecio', nivel:3, desde:['tra-sentada'], dinamico:true,
+  { id:'tra-caida-espalda', nombre:'Caída de espalda', alias:'Drop to hocks', italiano:'Caduta indietro in poplitea', aparato:'trapecio', nivel:3, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'], dinamico:true,
     pasos:['Desde sentada, con las manos en las cuerdas, echa el tronco un poco atrás.','Suelta y déjate caer hacia atrás con control: la barra resbala hasta las corvas.','Frena el movimiento con las piernas y el abdomen.'],
     requisitos:['Colgada de rodillas sólida.','Fuerza de isquios.'],
     errores:['Soltar el control y caer de golpe.'],
@@ -250,7 +343,7 @@ const TRUCOS = [
   { id:'tra-batidos', nombre:'Batidos', alias:'Beats', italiano:'Slanci', otros:['Balanceos','Swings'], aparato:'trapecio', nivel:1, dinamico:true,
     pasos:['Cuelga de la barra con agarre activo y los hombros encajados.','Arquea ligeramente llevando las piernas hacia atrás.','Pasa a posición hueca llevando las piernas hacia delante.','Encadena el movimiento desde el abdomen, sin doblar los codos, y frena antes de soltar.'],
     requisitos:['Colgada activa 30 segundos.'],
-    errores:['Generar el impulso con los brazos en vez de con el cuerpo.','Soltar la barra en pleno balanceo.'],
+    errores:['Generar el impulso con los brazos en vez de con el cuerpo.','Hombros subidos hacia las orejas: bájalos para que el cuello quede largo.','Piernas y lumbar sueltas: el batido sale del cuerpo tenso, llevando las piernas hacia abajo y atrás.','Soltar la barra en pleno balanceo.'],
     seguridad:'Suelta siempre con el cuerpo quieto, nunca en el punto alto del balanceo.' },
 
   { id:'tra-vuelta-cadera', nombre:'Vuelta de cadera atrás', alias:'Back hip circle', italiano:'Giro addominale indietro', otros:['Vuelta de cadera','Hip circle'], aparato:'trapecio', nivel:2, desde:['tra-subida'], dinamico:true,
@@ -262,7 +355,49 @@ const TRUCOS = [
     pasos:['Desde colgada de rodillas, genera un balanceo controlado.','En el punto que te marque tu profe, suelta las corvas.','Deja que la barra resbale hasta el bloqueo de talones con los pies en flexión.','Recibe con los tobillos firmes y el cuerpo tenso.'],
     requisitos:['Colgada de tobillos sólida y verificada.','Supervisión de tu profe.'],
     errores:['Pies relajados que no bloquean.','Soltar las corvas fuera de tiempo.'],
+    progresion:['Colgada de talones estática, primero con loncha (el arnés con cuerda que sujeta tu profe): abre despacio y sube siempre con la cabeza primero.','La caída desde un balanceo pequeño, también con loncha.','Sin loncha, solo cuando tu profe lo vea claro.'],
     seguridad:'De los dinámicos con más riesgo del trapecio. Nunca sin colchoneta gruesa, supervisión directa y progresiones previas.' },
+
+  { id:'tra-equilibrio-frontal', nombre:'Equilibrio frontal', alias:'Front balance', italiano:'Front balance', aparato:'trapecio', nivel:2, desde:['tra-subida','tra-vuelta-cadera'],
+    pasos:['Desde el apoyo, con las manos en la barra, desliza la barra hasta justo debajo de los huesos de la cadera.','Inclina el tronco hacia delante mientras las piernas, estiradas y juntas, suben por detrás.','En el punto de equilibrio, suelta las manos y abre los brazos: pecho alto y glúteos apretados.'],
+    requisitos:['Subida a la barra con un apoyo estable.','Fuerza de espalda y glúteos: superman y extensiones en el suelo.'],
+    progresion:['Busca el punto de equilibrio con las manos en las cuerdas.','Suelta una mano y luego la otra.'],
+    errores:['Dejar caer el pecho: mantenlo alto.','Glúteos y piernas sueltos: la línea se rompe y pierdes el equilibrio.','Apoyar en la tripa: el apoyo va justo debajo de los huesos de la cadera, aunque el punto exacto cambia de una persona a otra.'],
+    seguridad:'Si pierdes el equilibrio, caes de cabeza hacia delante: practícalo con las manos cerca de las cuerdas y colchoneta debajo.' },
+
+  { id:'tra-equilibrio-sentada', nombre:'Equilibrio sentada', alias:'Seat balance', italiano:'Seat balance', aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
+    pasos:['Sentada con las manos en las cuerdas, échate un poco atrás hasta apoyarte en la base de la pelvis.','Sube las rodillas y aprieta el abdomen.','Suelta las manos y estira las piernas: mantén el equilibrio moviéndolas lo mínimo.'],
+    requisitos:['Sentada estable.','V en el suelo (piernas y tronco arriba) 10 segundos.'],
+    progresion:['Con las rodillas dobladas y las manos cerca de las cuerdas.','Con las piernas estiradas.'],
+    errores:['Quedarse sentada sobre los muslos: el apoyo va en la base de la pelvis.','Corregir el equilibrio con grandes movimientos de piernas.','Abdomen suelto.'] },
+
+  { id:'tra-equilibrio-espalda', nombre:'Equilibrio de espalda', alias:'Back balance', italiano:'Back balance', aparato:'trapecio', nivel:3, desde:['tra-sentada','tra-equilibrio-sentada','tra-skinners','tra-voltereta-adelante'],
+    pasos:['Sentada con las manos en las cuerdas, desliza la cadera hacia delante hasta tener la barra bajo el coxis.','Échate atrás y alarga el cuerpo de las costillas a los pies, con las piernas arriba y las manos todavía en las cuerdas.','En el punto de equilibrio, suelta las manos y deja caer los brazos hacia el suelo, con los hombros en vertical.'],
+    requisitos:['Equilibrio sentada estable.','Movilidad de hombros y espalda.'],
+    errores:['Cerrar la cadera: el cuerpo va largo, de las costillas a los pies.','Apoyar en la cintura en vez de en el coxis (el punto exacto cambia de una persona a otra).'],
+    seguridad:'Si pierdes el equilibrio, caes de espaldas y de cabeza: apréndelo a poca altura, con colchoneta y alguien que te asegure.' },
+
+  { id:'tra-voltereta-atras', nombre:'Voltereta atrás a de pie', alias:'Backward roll to stand', italiano:'Capovolta indietro', otros:['Backward roll from sitting','Back roll'], aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante'],
+    pasos:['Sentada, agarra las cuerdas bien arriba con los brazos estirados.','Sube las piernas y tira con los brazos: rueda hacia atrás hasta quedar cabeza abajo, en carpa.','Sigue rodando hasta apoyar las puntas de los pies en la barra.','Desenrolla el cuerpo hasta quedar de pie en la barra, con las manos en las cuerdas.'],
+    requisitos:['Sentada estable.','Invertida o subida de piernas colgada.'],
+    errores:['Agarrar bajo, con los brazos doblados: estíralos y agarra alto.','Soltar la tensión cuando los pies llegan a la barra.'] },
+
+  { id:'tra-voltereta-adelante', nombre:'Voltereta adelante a sentada', alias:'Forward roll to sit', italiano:'Capovolta avanti', otros:['Forward roll from stand'], aparato:'trapecio', nivel:2, desde:['tra-voltereta-atras'],
+    pasos:['De pie en la barra con las manos en las cuerdas, dóblate por la cadera hasta quedar en carpa.','Levanta los pies de la barra y rueda hacia delante, cabeza abajo.','Tira con los brazos para llegar sentada a la barra.'],
+    requisitos:['De pie en la barra estable (voltereta atrás).','Fuerza para tirar con los brazos.'],
+    errores:['Soltar las cuerdas o aflojar los brazos al rodar.','Llegar a la barra de golpe: frena tirando con los brazos.'] },
+
+  { id:'tra-equilibrio-rodillas', nombre:'Equilibrio de rodillas', alias:'Knee balance', italiano:'Knee balance', aparato:'trapecio', nivel:3, desde:['tra-voltereta-atras'],
+    pasos:['De pie en la barra con las manos en las cuerdas, baja hasta apoyar las rodillas: la barra queda bajo la cabeza de la tibia, justo debajo de la rodilla.','Lleva la cadera atrás hasta encontrar el equilibrio, con las manos aún en las cuerdas.','Suelta las manos y estira los brazos al frente.'],
+    requisitos:['De pie en la barra estable.','Equilibrio sentada.'],
+    errores:['Cadera adelantada: llévala atrás.','Apoyar la rótula en vez de la tibia: duele y resbala.'],
+    seguridad:'Si pierdes el equilibrio, agárrate a las cuerdas antes de caer. Colchoneta y poca altura hasta que sea estable.' },
+
+  { id:'tra-skinners', nombre:'De corvas a sentada', alias:'Skinners', otros:['Skinners to sit'], aparato:'trapecio', nivel:2, desde:['tra-colgada-rodillas','tra-caida-espalda'],
+    pasos:['Colgada de rodillas, con la barra bien sujeta en las corvas, pasa las manos por debajo de la barra y agarra las cuerdas.','Tira hacia atrás y rueda agrupada alrededor de la barra, sin soltar las corvas.','Sigue rodando hasta quedar sentada en la barra.'],
+    requisitos:['Colgada de rodillas sólida.','Subir las rodillas al pecho colgada de las manos.'],
+    progresion:['Desde colgada de rodillas quieta.','Desde un batido de corvas: al final del balanceo lleva el pecho a la barra y sigue igual.','Con una sola pierna en la barra: la libre ayuda a coger impulso, y la de la corva no se suelta hasta estar sentada.'],
+    errores:['Soltar las corvas antes de estar sentada.','Tirar solo con los brazos, sin agruparte.'] },
 
   { id:'str-colgada', nombre:'Colgada activa en straps', alias:'Active hang', italiano:'Sospensione attiva', aparato:'straps', nivel:1,
     pasos:['Comprueba que los dos lazos están a la misma altura.','Mete cada mano en su lazo hasta que quede ajustado alrededor de la muñeca y agarra la correa por encima.','Cuelga con los brazos estirados y aleja los hombros de las orejas.','Mantén el cuerpo quieto, sin balancearte, de 10 a 20 segundos.'],
