@@ -4,7 +4,7 @@ Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps
 acroportes (por parejas, en el suelo) y de acrobacias de suelo (volteretas, ruedas,
 flic flac, mortales…) pensada para consultar desde el móvil durante el entrenamiento.
 
-- 103 figuras (36 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 113 figuras (36 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
@@ -93,6 +93,10 @@ cadera) están al principio del archivo.
 Muchas figuras de trapecio, cuerda y telas, sus correcciones técnicas y las progresiones
 vienen del capítulo 2 del manual de la FEDEC (la federación europea de escuelas de circo),
 *Manual for Static Trapeze, Rope and Silks*.
+
+Parte del repertorio de trapecio fijo (subida por corvas, de pie en la barra, cruz por
+detrás, estrella, planchas, bajadas…) sigue la progresión de la
+*Méthodologie trapézoïdale* de Yvette Challande. Los textos y los dibujos son propios.
 
 ### Acroportes
 

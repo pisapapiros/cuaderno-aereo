@@ -268,6 +268,23 @@ const colgadaRodillas = (x, y, resto) => postura({ fijo: ['rodillaI', [x, y - 2]
 // Sentada de perfil, con la barra bajo los muslos y las manos en las cuerdas.
 const SENTADA = postura({ en: [93, 126], tronco: 182, brazoI: [[100, 98], 0], brazoD: [[100, 104], 0], piernaI: [88, 2], piernaD: [92, 4],
   aparato: TRAPECIO(130) });
+// Lo mismo con la barra en (x, y), sin el aparato (va en la figura).
+const sentadaEn = (x, y, resto) => postura({ en: [x - 7, y - 4], tronco: 182, brazoI: [[x, y - 32], 0], brazoD: [[x, y - 26], 0],
+  piernaI: [88, 2], piernaD: [92, 4], ...resto });
+// Colgada de la barra con las manos, de perfil y mirando a la derecha, con la barra en (x, y).
+const colgadaManos = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 180, brazoI: [174, 174], brazoD: [174, 174],
+  piernaI: [2, 0], piernaD: [-2, 0], ...resto });
+// Colgada en L (piernas estiradas al frente), con la cadera un poco atrás para que el peso caiga bajo las manos.
+// Los brazos van algo por delante del tronco: así, al rodar hasta cabeza abajo (o al volver), giran por
+// delante y el cuerpo pasa por debajo de la barra, no por encima.
+const colgadaL = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 168, brazoI: [160, 160], brazoD: [160, 160],
+  piernaI: [90, 90], piernaD: [88, 88], ...resto });
+// Cabeza abajo y agrupada, colgada de las manos con la cadera junto a la barra (ahora mira a la izquierda).
+const invertidaAgrupada = (x, y, resto) => postura({ en: [x + 3, y + 6], tronco: 0, brazoI: [[x, y], 90], brazoD: [[x, y], 90],
+  piernaI: [-35, 185], piernaD: [-30, 182], ...resto });
+// Trapecio de frente con las cuerdas cruzadas (la barra ha dado media vuelta).
+const TRAPECIO_CRUZADO = y => [['anclaje', [60, 10]], ['anclaje', [140, 10]], ['linea', [60, 10], [140, y]],
+  ['linea', [140, 10], [60, y]], ['barra', [54, y], [146, y]]];
 
 // Straps: las dos correas cuelgan de un anclaje alto, fuera del dibujo, y
 // acaban en un lazo en cada muñeca. De perfil se ven como una sola correa.
@@ -596,7 +613,7 @@ const DIBUJOS = {
   'cue-invertida': {
     suelo: true,
     aparato: CUERDA,
-    fotogramas: [INVERTIDA_PASOS[0], INVERTIDA_PASOS[1], { ...INVERTIDA_PASOS[3], giro: -180 }]
+    fotogramas: INVERTIDA_PASOS
   },
 
   'cue-llave-cadera': {
@@ -777,11 +794,12 @@ const DIBUJOS = {
     aparato: [['linea', [74, 0], [74, 240]]],
     fotogramas: [
       // 1. Las dos manos en la cuerda, una arriba y otra más abajo, brazos estirados.
-      postura({ frente: true, fijo: ['pieI', [100, 237]], brazoI: [[74, 54], -90], brazoD: [[74, 104], 90], piernaI: [-2, -2], piernaD: [2, 2], profundidad: { brazoD: 10 } }),
+      postura({ frente: true, fijo: ['pieI', [100, 237]], brazoI: [[74, 66], -90], brazoD: [[74, 104], 90], piernaI: [-2, -2], piernaD: [2, 2], profundidad: { brazoD: 10 } }),
       // 2. Empuja la mano de abajo hacia abajo y hacia fuera: el cuerpo se separa de la cuerda.
-      postura({ frente: true, fijo: ['pieI', [116, 237]], tronco: 196, brazoI: [[74, 54], -90], brazoD: [[74, 112], 90], piernaI: [-4, -4], piernaD: [2, 2], profundidad: { brazoD: 10 } }),
-      // 3. El cuerpo, de lado y en línea, sin tocar el suelo.
-      postura({ frente: true, en: [120, 146], tronco: 212, brazoI: [[74, 40], -90], brazoD: [[74, 110], 90], piernaI: [30, 30], piernaD: [36, 36], profundidad: { brazoD: 10 } })
+      postura({ frente: true, fijo: ['pieI', [116, 237]], tronco: 196, brazoI: [[74, 72], -90], brazoD: [[74, 112], 90], piernaI: [-4, -4], piernaD: [2, 2], profundidad: { brazoD: 10 } }),
+      // 3. El cuerpo, de lado y en línea, sin tocar el suelo. La mano de arriba no se mueve;
+      // los dos brazos estirados, y el de abajo a más de 90° del cuerpo.
+      postura({ frente: true, en: [144, 152], tronco: 212, brazoI: [[74, 72], -90], brazoD: [[74, 110], -90], piernaI: [30, 30], piernaD: [36, 36], profundidad: { brazoD: 10 } })
     ]
   },
 
@@ -956,7 +974,7 @@ const DIBUJOS = {
       // 3. Empuja la cadera y arquea: tripa hacia el suelo, pecho al frente, el cuerpo forma un aro con el trapecio.
       // La cadera va hacia delante (a la izquierda, adonde mira cabeza abajo), con manos y pies detrás.
       postura({ en: [45, 124], tronco: 69, cabeza: 110, brazoI: [[100, 100], -90], brazoD: [[100, 100], -90],
-        piernaI: [[98, 74], 90], piernaD: [[96, 76], 90] })
+        piernaI: [[98, 74], -90], piernaD: [[96, 76], -90] })
     ]
   },
 
@@ -991,9 +1009,9 @@ const DIBUJOS = {
       ['linea', 'cuello', [140, 130]], ['barra', [54, 130], [146, 130]]],
     fotogramas: [
       // 1. De frente, sentada junto a la cuerda derecha, que pasa por detrás del cuello.
-      postura({ frente: true, en: [124, 128], tronco: 178, brazoI: [[108, 128], -90], brazoD: [[140, 88], 90], piernaI: [-8, -2, 0.3, 1], piernaD: [8, 2, 0.3, 1] }),
+      postura({ frente: true, en: [124, 128], tronco: 178, brazoI: [[108, 128], -90], brazoD: [[132, 48], 90], piernaI: [-8, -2, 0.3, 1], piernaD: [8, 2, 0.3, 1] }),
       // 2. Se inclina hacia fuera: la cuerda queda atrapada entre el cuello y el hombro.
-      postura({ frente: true, en: [124, 128], tronco: 150, brazoI: [[140, 104], -90], brazoD: [[142, 58], 90], piernaI: [-80, -80], piernaD: [4, 0, 0.3, 1], profundidad: { piernaI: 10 } }),
+      postura({ frente: true, en: [124, 128], tronco: 150, brazoI: [[145.5, 104], -90], brazoD: [[146.5, 58], 90], piernaI: [-80, -80], piernaD: [4, 0, 0.3, 1], profundidad: { piernaI: 10 } }),
       // 3. El brazo de abajo baja hasta la barra, al lado; el otro se suelta.
       postura({ frente: true, en: [124, 128], tronco: 140, brazoI: [-150, -160], brazoD: [[146, 130], 90], piernaI: [-80, -80], piernaD: [4, 0, 0.3, 1], profundidad: { piernaI: 10, brazoI: -15 } })
     ]
@@ -1002,24 +1020,26 @@ const DIBUJOS = {
   'tra-molinillo': {
     aparato: TRAPECIO(120),
     fotogramas: [
-      // 1. A caballo sobre la barra, piernas estiradas: una por delante y otra por detrás. Manos en las cuerdas.
-      postura({ en: [100, 117], tronco: 180, brazoI: [[101, 40], 90], brazoD: [[101, 44], 90], piernaI: [48, 48], piernaD: [-48, -48] }),
-      // 2. Deja caer el peso hacia atrás, sin cerrar la tijera.
-      postura({ giro: -90, centroGiro: 'cadera', en: [100, 117], tronco: 270, brazoI: [[100, 112], 0], brazoD: [[100, 108], 0], piernaI: [138, 138], piernaD: [42, 42] }),
-      // 3. Gira alrededor de la barra hasta volver arriba, con las piernas en tijera.
-      postura({ giro: -270, centroGiro: 'cadera', en: [100, 117], tronco: 180, brazoI: [[101, 40], 90], brazoD: [[101, 44], 90], piernaI: [48, 48], piernaD: [-48, -48] })
+      // 1. A horcajadas sobre la barra, una pierna delante y otra detrás. Manos en las cuerdas.
+      postura({ en: [100, 117], tronco: 180, brazoI: [[101, 74], 0], brazoD: [[101, 80], 0], piernaI: [36, 36], piernaD: [-36, -36] }),
+      // 2. Manos en la barra, brazos estirados, piernas abiertas: la barra en la ingle.
+      postura({ en: [100, 116], tronco: 178, brazoI: [[103, 121], -90], brazoD: [[103, 121], -90], piernaI: [50, 50], piernaD: [-50, -50] }),
+      // 3. Se lanza hacia delante y gira alrededor de la barra, que sigue en la ingle: a media vuelta, cabeza abajo.
+      postura({ giro: 180, centroGiro: 'cadera', en: [100, 124], tronco: -2, brazoI: [[97, 119], 90], brazoD: [[97, 119], 90], piernaI: [-130, -130], piernaD: [130, 130] }),
+      // 4. Termina la vuelta: otra vez arriba, apoyada a horcajadas.
+      postura({ giro: 180, centroGiro: 'cadera', en: [100, 116], tronco: 178, brazoI: [[103, 121], -90], brazoD: [[103, 121], -90], piernaI: [50, 50], piernaD: [-50, -50] })
     ]
   },
 
   'tra-plancha': {
-    aparato: TRAPECIO(140, 70),
+    aparato: TRAPECIO(140),
     fotogramas: [
-      // 1. Sentada, agarra las dos cuerdas justo por encima de la barra.
-      postura({ en: [64, 136], tronco: 182, brazoI: [[70, 126], 0], brazoD: [[70, 130], 0], piernaI: [88, 2], piernaD: [92, 4] }),
-      // 2. Escápulas bloqueadas, sube el cuerpo hacia la horizontal sobre las manos.
-      postura({ en: [116, 86], tronco: 258, cabeza: 262, brazoI: [[70, 128], 90], brazoD: [[70, 128], 90], piernaI: [80, 80], piernaD: [78, 78] }),
-      // 3. Cuerpo en línea, horizontal, con abdomen y glúteo activos.
-      postura({ en: [122, 80], tronco: 270, cabeza: 268, brazoI: [[70, 128], 90], brazoD: [[70, 128], 90], piernaI: [90, 90], piernaD: [88, 88] })
+      // 1. Sentada, agarra cada cuerda justo por encima de la barra.
+      postura({ en: [93, 136], tronco: 182, brazoI: [[100, 128], 0], brazoD: [[100, 128], 0], piernaI: [88, 2], piernaD: [92, 4] }),
+      // 2. Plancha agrupada: los hombros por delante de las manos y la cadera arriba, con las rodillas al pecho.
+      postura({ en: [121, 88], tronco: -82, cabeza: -88, brazoI: [[100, 128], 90], brazoD: [[100, 128], 90], piernaI: [-38, 112], piernaD: [-34, 116] }),
+      // 3. Cuerpo horizontal: hombros por delante y piernas por detrás, con las manos debajo del centro.
+      postura({ en: [115, 88], tronco: -90, cabeza: -92, brazoI: [[100, 128], 90], brazoD: [[100, 128], 90], piernaI: [90, 90], piernaD: [88, 88] })
     ]
   },
 
@@ -1133,11 +1153,12 @@ const DIBUJOS = {
       // 1. Sentada, con las manos bien arriba en las cuerdas y los brazos estirados.
       postura({ en: [93, 166], tronco: 182, brazoI: [[100, 70], -90], brazoD: [[100, 76], -90], piernaI: [88, 2], piernaD: [92, 4] }),
       // 2. Sube las piernas y rueda atrás: cabeza abajo, en carpa, colgada de las manos.
-      postura({ giro: -180, fijo: ['manoI', [100, 70]], tronco: 0, brazoI: [196, 196], brazoD: [194, 194], piernaI: [224, 224], piernaD: [220, 220] }),
+      // Brazos a 204 para que, al rodar, las manos sigan en las cuerdas y la cadera pase por delante.
+      postura({ giro: -180, fijo: ['manoI', [100, 70]], tronco: 0, brazoI: [204, 204], brazoD: [202, 202], piernaI: [224, 224], piernaD: [220, 220] }),
       // 3. Las puntas de los pies llegan a la barra: de pie, doblada por la cadera.
-      postura({ giro: -20, fijo: ['pieI', [100, 165]], tronco: 22, cabeza: 10, brazoI: [[100, 148], -90], brazoD: [[100, 152], -90], piernaI: [0, 0], piernaD: [2, 2] }),
+      postura({ giro: -20, fijo: ['pieI', [100, 165]], tronco: 22, cabeza: 10, brazoI: [[100, 104], -90], brazoD: [[100, 108], -90], piernaI: [0, 0], piernaD: [2, 2] }),
       // 4. Se desenrolla hasta quedar de pie en la barra, con las manos en las cuerdas.
-      postura({ giro: -160, fijo: ['pieI', [100, 165]], tronco: 180, brazoI: [[103, 72], -90], brazoD: [[103, 76], -90], piernaI: [0, 0], piernaD: [2, 2] })
+      postura({ giro: -160, fijo: ['pieI', [100, 165]], tronco: 180, brazoI: [[100, 72], -90], brazoD: [[100, 76], -90], piernaI: [0, 0], piernaD: [2, 2] })
     ]
   },
 
@@ -1145,11 +1166,11 @@ const DIBUJOS = {
     aparato: TRAPECIO(170),
     fotogramas: [
       // 1. De pie en la barra, se dobla por la cadera hasta quedar en carpa.
-      postura({ fijo: ['pieI', [100, 165]], tronco: 22, cabeza: 10, brazoI: [[100, 148], -90], brazoD: [[100, 152], -90], piernaI: [0, 0], piernaD: [2, 2] }),
+      postura({ fijo: ['pieI', [100, 165]], tronco: 22, cabeza: 10, brazoI: [[100, 104], -90], brazoD: [[100, 108], -90], piernaI: [0, 0], piernaD: [2, 2] }),
       // 2. Los pies dejan la barra y rueda hacia delante: cabeza abajo, colgada de las manos.
-      postura({ giro: 20, fijo: ['manoI', [100, 158]], tronco: 0, brazoI: [176, 176], brazoD: [178, 178], piernaI: [140, 140], piernaD: [144, 144] }),
+      postura({ giro: 20, fijo: ['manoI', [100, 158]], tronco: 0, brazoI: [160, 160], brazoD: [162, 162], piernaI: [140, 140], piernaD: [144, 144] }),
       // 3. Tira con los brazos y llega sentada a la barra.
-      postura({ giro: 180, en: [93, 166], tronco: 182, brazoI: [[100, 136], 0], brazoD: [[100, 142], 0], piernaI: [88, 2], piernaD: [92, 4] })
+      postura({ giro: 180, en: [93, 166], tronco: 182, brazoI: [[100, 120], 90], brazoD: [[100, 126], 90], piernaI: [88, 2], piernaD: [92, 4] })
     ]
   },
 
@@ -1174,6 +1195,152 @@ const DIBUJOS = {
       postura({ giro: 40, fijo: ['rodillaI', [100, 98]], tronco: 196, cabeza: 186, brazoI: [[100, 82], 0], brazoD: [[100, 86], 0], piernaI: [110, 40], piernaD: [108, 38] }),
       // 3. Sentada en la barra.
       postura({ giro: 20, en: [93, 96], tronco: 182, brazoI: [[100, 68], 0], brazoD: [[100, 74], 0], piernaI: [88, 2], piernaD: [92, 4] })
+    ]
+  },
+
+  // ---------- Trapecio: figuras de la «Méthodologie trapézoïdale» ----------
+
+  'tra-subida-corvas': {
+    aparato: TRAPECIO(92),
+    fotogramas: [
+      // 1. Colgada de las manos, con las piernas estiradas en L.
+      colgadaL(100, 92),
+      // 2. Agrupa y rueda hacia atrás: cabeza abajo, con la cadera junto a la barra (ahora mira a la izquierda).
+      invertidaAgrupada(100, 92, { giro: -180 }),
+      // 3. Muslos por encima de la barra y rodillas dobladas: la barra en las corvas, aún con las manos en ella.
+      postura({ fijo: ['rodillaI', [100, 90]], tronco: -118, cabeza: -128, brazoI: [[98, 93], 90], brazoD: [[98, 93], 90], piernaI: [180, 80], piernaD: [178, 78] }),
+      // 4. Suelta las manos: colgada de rodillas.
+      colgadaRodillas(100, 92),
+      // 5. Se enrolla hacia arriba por delante hasta agarrar las cuerdas.
+      postura({ giro: 130, fijo: ['rodillaI', [100, 90]], tronco: -130, cabeza: -145, brazoI: [[100, 60], 0], brazoD: [[100, 66], 0], piernaI: [180, 70], piernaD: [178, 68] }),
+      // 6. Tira de las cuerdas y pasa la cadera por encima de la barra: sentada (otra vez mirando a la derecha).
+      sentadaEn(100, 92, { giro: 48 })
+    ]
+  },
+
+  'tra-straddle': {
+    // De frente y ya cabeza abajo: la vuelta desde la colgada no se puede dibujar de frente sin que parezca una rueda.
+    aparato: TRAPECIO_FRENTE(100),
+    fotogramas: [
+      // 1. Cabeza abajo, con la cadera junto a la barra y las piernas juntas hacia el techo.
+      postura({ frente: true, tronco: 0, en: [100, 102], brazoI: [[82, 100], 90], brazoD: [[118, 100], -90],
+        piernaI: [-177, -177], piernaD: [177, 177] }),
+      // 2. Abre las piernas por fuera de los brazos y las estira hacia el techo, en V.
+      postura({ frente: true, tronco: 0, en: [100, 102], brazoI: [[82, 100], 90], brazoD: [[118, 100], -90],
+        piernaI: [-152, -152], piernaD: [152, 152], profundidad: { piernaI: 10, piernaD: 10 } }),
+      // 3. Las baja abiertas hasta la horizontal, a la altura de la barra.
+      postura({ frente: true, tronco: 0, en: [100, 102], brazoI: [[82, 100], 90], brazoD: [[118, 100], -90],
+        piernaI: [-100, -100], piernaD: [100, 100], profundidad: { piernaI: 12, piernaD: 12 } })
+    ]
+  },
+
+  'tra-una-corva': {
+    aparato: TRAPECIO(92, 120),
+    fotogramas: [
+      // 1. Colgada de rodillas, con las corvas bien cerradas: talones hacia los glúteos.
+      colgadaRodillas(120, 92, { piernaI: [180, 58], piernaD: [178, 56] }),
+      // 2. Desengancha la pierna de atrás y la estira hacia el techo; la otra sigue cerrada.
+      colgadaRodillas(120, 92, { tronco: 4, piernaI: [180, 58], piernaD: [186, 186] }),
+      // 3. Abre los brazos y alarga el cuerpo hacia el suelo.
+      colgadaRodillas(120, 92, { tronco: 4, brazoI: [-40, -40], brazoD: [36, 36], piernaI: [180, 58], piernaD: [186, 186] })
+    ]
+  },
+
+  'tra-de-pie': {
+    aparato: TRAPECIO(196),
+    fotogramas: [
+      // 1. Sentada, con las manos altas en las cuerdas.
+      sentadaEn(100, 196, { brazoI: [[100, 100], 0], brazoD: [[100, 106], 0] }),
+      // 2. Sin mover las manos, tira de las cuerdas y apoya los pies en la barra: en cuclillas.
+      postura({ fijo: ['pieI', [101, 190]], tronco: 160, cabeza: 170, brazoI: [[101, 100], 0], brazoD: [[101, 106], 0], piernaI: [106, -14], piernaD: [102, -18] }),
+      // 3. De pie, con las manos a la altura de los hombros (los pies no se mueven de la barra).
+      postura({ centroGiro: 'pieI', fijo: ['pieI', [101, 190]], tronco: 180, brazoI: [[101, 76], 0], brazoD: [[101, 82], 0], piernaI: [1, 0], piernaD: [-1, 0] }),
+      // 4. Equilibrio de pie: suelta una mano y abre el brazo.
+      postura({ fijo: ['pieI', [101, 190]], tronco: 180, brazoI: [[101, 76], 0], brazoD: [-128, -128], piernaI: [1, 0], piernaD: [-1, 0] })
+    ]
+  },
+
+  'tra-cruz-espalda': {
+    // De frente, de pie en la barra. Al dar media vuelta con la barra, las cuerdas se cruzan a la espalda.
+    fotogramas: [
+      // 1. De pie, cada mano en su cuerda a la altura de los hombros.
+      postura({ frente: true, fijo: ['pieI', [88, 200]], brazoI: [[61, 80], 0], brazoD: [[139, 80], 0], piernaI: [-8, -8], piernaD: [8, 8],
+        aparato: TRAPECIO_FRENTE(206) }),
+      // 2. Media vuelta con la barra: las cuerdas se cruzan en X a su espalda. Manos altas en las cuerdas.
+      postura({ frente: true, fijo: ['pieI', [88, 200]], brazoI: [[73, 40], -90], brazoD: [[127, 40], 90], piernaI: [-8, -8], piernaD: [8, 8],
+        aparato: TRAPECIO_CRUZADO(206) }),
+      // 3. El cruce queda a media espalda, una cuerda bajo cada axila; agarra las cuerdas junto a los hombros.
+      postura({ frente: true, fijo: ['pieI', [88, 200]], brazoI: [[84, 66], -90], brazoD: [[116, 66], 90], piernaI: [-8, -8], piernaD: [8, 8],
+        profundidad: { tronco: 8 }, aparato: TRAPECIO_CRUZADO(206) }),
+      // 4. Empuja la barra atrás, se inclina adelante sobre el cruce y abre los brazos.
+      postura({ frente: true, fijo: ['pieI', [88, 200]], brazoI: [-100, -104], brazoD: [100, 104], piernaI: [-8, -8], piernaD: [8, 8],
+        profundidad: { tronco: 22, piernaI: -10, piernaD: -10, brazoI: -10, brazoD: -10 }, aparato: TRAPECIO_CRUZADO(206) })
+    ]
+  },
+
+  'tra-estrella': {
+    aparato: TRAPECIO_FRENTE(206),
+    fotogramas: [
+      // 1. De pie en la barra, manos altas en las cuerdas.
+      postura({ frente: true, fijo: ['pieI', [92, 200]], brazoI: [[61, 32], -90], brazoD: [[139, 32], 90], piernaI: [-4, -4], piernaD: [4, 4] }),
+      // 2. Pisa la cuerda de la izquierda con el arco del pie, a la altura de la rodilla.
+      postura({ frente: true, fijo: ['pieD', [108, 200]], brazoI: [[61, 32], -90], brazoD: [[139, 32], 90], piernaI: [[61, 158], 180], piernaD: [4, 4] }),
+      // 3. Pisa la otra: brazos y piernas en X, empujando las cuerdas hacia fuera.
+      postura({ frente: true, en: [100, 116], brazoI: [[61, 26], -90], brazoD: [[139, 26], 90], piernaI: [[61, 176], -90], piernaD: [[139, 176], 90] })
+    ]
+  },
+
+  'tra-plancha-facial': {
+    aparato: TRAPECIO(60),
+    fotogramas: [
+      // 1. Colgada de la barra, quieta.
+      colgadaManos(100, 60),
+      // 2. Agrupada, con la espalda horizontal y boca arriba.
+      postura({ fijo: ['manoI', [100, 60]], tronco: -90, cabeza: -96, brazoI: [140, 140], brazoD: [140, 140], piernaI: [-150, 84], piernaD: [-146, 88] }),
+      // 3. Piernas estiradas: el cuerpo recto y horizontal, boca arriba.
+      postura({ fijo: ['manoI', [100, 60]], tronco: -90, cabeza: -94, brazoI: [140, 140], brazoD: [140, 140], piernaI: [90, 90], piernaD: [88, 88] })
+    ]
+  },
+
+  'tra-plancha-dorsal': {
+    aparato: TRAPECIO(60),
+    fotogramas: [
+      // 1. Colgada de la barra, quieta.
+      colgadaManos(100, 60),
+      // 2. Agrupa y rueda hacia atrás: cabeza abajo, con la cadera junto a la barra.
+      invertidaAgrupada(100, 60, { giro: -180 }),
+      // 3. Sigue girando hacia atrás y baja hasta la horizontal, boca abajo: cabeza a la derecha, pies a la izquierda.
+      postura({ giro: -90, fijo: ['manoI', [100, 60]], tronco: 90, cabeza: 94, brazoI: [-146, -146], brazoD: [-146, -146], piernaI: [-90, -90], piernaD: [-92, -92] })
+    ]
+  },
+
+  'tra-bajada-atras': {
+    aparato: TRAPECIO(62),
+    alto: 270,
+    fotogramas: [
+      // 1. Sentada con las piernas estiradas al frente y las manos en la barra, junto a la cadera.
+      postura({ en: [95, 57], tronco: 180, brazoI: [[100, 62], -90], brazoD: [[100, 62], -90], piernaI: [88, 88], piernaD: [90, 90] }),
+      // 2. Rueda hacia atrás sin soltar la barra: cabeza abajo y agrupada.
+      invertidaAgrupada(100, 62, { giro: -180 }),
+      // 3. Baja las piernas por delante hasta la L (otra vez mirando a la derecha).
+      colgadaL(100, 62, { giro: 194 }),
+      // 4. Colgada, quieta, lista para soltar.
+      colgadaManos(100, 62)
+    ]
+  },
+
+  'tra-bajada-delante': {
+    aparato: TRAPECIO(62),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, con la barra en los muslos.
+      apoyo(62),
+      // 2. Dobla la cadera sobre la barra y rueda hacia delante: tronco colgando por delante, piernas por detrás.
+      postura({ giro: 145, en: [99, 56], tronco: 12, cabeza: 6, brazoI: [[101, 62], 90], brazoD: [[101, 62], 90], piernaI: [-16, -16], piernaD: [-20, -20] }),
+      // 3. Sigue rodando con las manos en la barra: la cadera pasa por debajo y las piernas quedan delante, en L.
+      colgadaL(100, 62, { giro: 194 }),
+      // 4. Colgada, quieta, lista para soltar.
+      colgadaManos(100, 62)
     ]
   },
 
