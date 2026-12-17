@@ -697,6 +697,16 @@ function openSheet(t) {
   if (tipoVideo(t.video)) b.append(bloqueVideo(t));
   b.append(hPasos, olPasos);
   b.append(...section('Antes de intentarlo', t.requisitos, false));
+  if (t.progresion) {
+    // Los pasos para aprenderla, como escalones: cada uno tiene que salir
+    // siempre antes de subir al siguiente, y si un día no sale, se vuelve al
+    // anterior.
+    const [h, ol] = section('Cómo aprenderla', t.progresion, true);
+    const nota = document.createElement('p');
+    nota.className = 'progresion-nota';
+    nota.textContent = 'Pasa al siguiente escalón cuando el anterior te salga siempre. Si un día no sale, vuelve al anterior.';
+    b.append(h, nota, ol);
+  }
   if (t.errores) b.append(...section('Errores comunes', t.errores, false));
 
   if (t.seguridad) {
@@ -737,13 +747,14 @@ for (const t of TRUCOS) for (const d of t.desde || []) (salidas[d] ||= []).push(
 
 const TIPOS = { mezcla: 'Mezcla', estaticos: 'Solo estáticos', dinamico: 'Con dinámico' };
 const ANIMACION = [[false, 'Da igual'], [true, 'En todos los pasos', 'reproducir']];
-const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', animadas: false, ultimo: null };
+const combo = { aparato: 'telas', nivelMax: 2, largo: 4, tipo: 'mezcla', animadas: false, reto: true, ultimo: null };
 const cEls = {
   aparato: document.getElementById('c-aparato'),
   nivel: document.getElementById('c-nivel'),
   largo: document.getElementById('c-largo'),
   tipo: document.getElementById('c-tipo'),
   anim: document.getElementById('c-anim'),
+  reto: document.getElementById('c-reto'),
   resumen: document.getElementById('c-resumen'),
   ajustar: document.getElementById('c-ajustar'),
   ajustes: document.getElementById('ajustes'),
@@ -943,14 +954,20 @@ function buildComboControls() {
     chip(label, () => combo.tipo === k, cambia('tipo', k))));
   cEls.anim.append(...ANIMACION.map(([v, label, ico]) =>
     chip(label, () => combo.animadas === v, cambia('animadas', v), { ico })));
+  // Poner o quitar el reto no cambia el combo: no hace falta generar otro.
+  cEls.reto.append(...[[true, 'Con reto'], [false, 'Sin reto']].map(([v, label]) =>
+    chip(label, () => combo.reto === v, () => { combo.reto = v; pintarChips(); })));
 
   cEls.ajustar.prepend(icono('filtros'));
-  let antes = null;
+  let antes = null, retoAntes = null;
   const clave = () => JSON.stringify([combo.aparato, combo.nivelMax, combo.largo, combo.tipo, combo.animadas]);
-  cEls.ajustar.addEventListener('click', () => { antes = clave(); cEls.ajustes.showModal(); });
+  cEls.ajustar.addEventListener('click', () => { antes = clave(); retoAntes = combo.reto; cEls.ajustes.showModal(); });
   document.getElementById('ajustes-listo').addEventListener('click', () => cEls.ajustes.close());
   cEls.ajustes.addEventListener('click', e => { if (e.target === cEls.ajustes) cEls.ajustes.close(); });
-  cEls.ajustes.addEventListener('close', () => { if (clave() !== antes) mostrarCombo(); });
+  cEls.ajustes.addEventListener('close', () => {
+    if (clave() !== antes) mostrarCombo();
+    else if (combo.reto !== retoAntes) ponerReto();
+  });
 }
 
 // «Telas · hasta Intermedio · 4 figuras · Mezcla»
@@ -1006,10 +1023,178 @@ function bloqueSeguridad(pasos) {
   return s;
 }
 
+/* ---------- Retos creativos ---------- */
+
+// Juegos para crear del manual de la FEDEC (la federación europea de escuelas
+// de circo): cada combo de «Generar» trae uno, que se puede cambiar por otro.
+// Los de `palmadas` piden a alguien que dé una palmada para parar y otra para
+// seguir; si entrenas sin nadie, la app hace de profe (ver más abajo). `sigue(n)`
+// es lo que pide la palmada n de seguir. No salen en los aparatos de suelo:
+// parar en seco en mitad de un mortal o de un portor no es buena idea.
+// `aparatos`: solo en esos.
+const PARTES_GUIA = ['la cabeza', 'el pecho', 'la cadera', 'un codo', 'una rodilla', 'los pies', 'una mano'];
+const RETOS = [
+  { titulo: 'Para y cambia de ritmo', palmadas: true,
+    texto: 'Haz el combo y, con cada palmada, para en seco donde estés. Con la siguiente, sigue a un ritmo muy distinto: si ibas despacio, rápido, y al revés.',
+    sigue: n => n % 2 ? 'muy despacio' : 'rápido' },
+  { titulo: 'Para y cambia de dirección', palmadas: true,
+    texto: 'Con cada palmada, para donde estés. Con la siguiente, sigue hacia otro lado: si subías, baja; si girabas hacia un lado, gira hacia el otro. Si te atreves, cambia también el ritmo.',
+    sigue: () => 'hacia otro lado' },
+  { titulo: 'Que guíe otra parte del cuerpo', palmadas: true,
+    texto: 'Con cada palmada, para donde estés. Con la siguiente, sigue en la misma dirección, como si no hubieras parado, pero que el movimiento lo lleve otra parte del cuerpo: la cabeza, el pecho, un codo, una rodilla…',
+    sigue: () => `que guíe ${azar(PARTES_GUIA)}` },
+  { titulo: 'Enlaces libres',
+    texto: 'Las figuras del combo son obligatorias y van en este orden, pero cómo pasas de una a otra lo decides tú: sube, baja, gira, haz una pausa… Si entrenáis en grupo, haced todas el mismo combo y mirad los enlaces de cada una.' },
+  { titulo: 'El mismo combo, otra música',
+    texto: 'Haz el combo con tres músicas muy distintas: una lenta, una rápida y una que no pegue nada. Deja que cada una cambie cómo lo haces: el ritmo, las pausas, la intención.' },
+  { titulo: 'Relevo', aparatos: ['telas', 'cuerda'],
+    texto: 'En pareja: una hace el combo arriba y la otra sube a relevarla. El relevo es un diálogo entre las dos: os tocáis, os apoyáis, os pasáis el peso… En grupo, cada una releva a la anterior.',
+    aviso: ap => `Solo si el anclaje y la ${ap === 'telas' ? 'tela' : 'cuerda'} aguantan a dos personas a la vez: pregúntaselo a tu profe.` }
+];
+const AVISO_PALMADAS = '¿Entrenas sin nadie? La app da las palmadas: dice «¡Para!» y «¡Sigue!» cuando menos te lo esperas. Si una te pilla en mitad de una caída o de un dinámico, termínalo y para después.';
+
+const retosPara = ap => RETOS.filter(r => (!r.palmadas || !APARATOS[ap].deSuelo) && (!r.aparatos || r.aparatos.includes(ap)));
+let retoActual = null;
+function elegirReto(ap) {
+  const posibles = retosPara(ap);
+  const otros = posibles.filter(r => r !== retoActual);
+  retoActual = azar(otros.length ? otros : posibles);
+}
+
+function bloqueReto(ap) {
+  const r = retoActual;
+  const s = document.createElement('section');
+  s.className = 'reto';
+  s.style.setProperty('--ap', `var(--${ap})`);
+  const h = document.createElement('h3');
+  h.textContent = 'Reto creativo';
+  const titulo = document.createElement('p');
+  titulo.className = 'reto-titulo';
+  titulo.textContent = r.titulo;
+  const texto = document.createElement('p');
+  texto.textContent = r.texto;
+  s.append(h, titulo, texto);
+  const aviso = r.palmadas ? AVISO_PALMADAS : r.aviso?.(ap);
+  if (aviso) {
+    const a = document.createElement('p');
+    a.className = 'reto-aviso';
+    a.textContent = aviso;
+    s.append(a);
+  }
+  const acciones = document.createElement('div');
+  acciones.className = 'reto-acciones';
+  if (r.palmadas) {
+    const estado = document.createElement('p');
+    estado.className = 'reto-estado';
+    estado.hidden = true;
+    const boton = document.createElement('button');
+    boton.className = 'btn';
+    boton.type = 'button';
+    pintarBotonPalmadas(boton, false);
+    boton.addEventListener('click', () => palmadas.boton === boton ? pararPalmadas() : empezarPalmadas(r, boton, estado));
+    s.append(estado);
+    acciones.append(boton);
+  }
+  const otro = document.createElement('button');
+  otro.className = 'btn';
+  otro.type = 'button';
+  otro.append(icono('barajar'), 'Otro reto');
+  otro.addEventListener('click', () => {
+    elegirReto(ap);
+    ponerReto();
+    cEls.result.querySelector('.reto .btn:last-child')?.focus();
+  });
+  acciones.append(otro);
+  s.append(acciones);
+  return s;
+}
+
+// Pone, cambia o quita el reto del combo que se está viendo.
+function ponerReto() {
+  pararPalmadas();
+  const viejo = cEls.result.querySelector('.reto');
+  if (!combo.reto || !comboActual.length) { viejo?.remove(); return; }
+  if (!retoActual || !retosPara(combo.aparato).includes(retoActual)) elegirReto(combo.aparato);
+  const nuevo = bloqueReto(combo.aparato);
+  if (viejo) viejo.replaceWith(nuevo);
+  else cEls.result.querySelector('.safety')?.before(nuevo);
+}
+
+// La app hace de profe: a ratos al azar dice «¡Para!» y, al poco, «¡Sigue…!»
+// con lo que pide el reto. Usa el sonido de las rutinas (rutinas.js): la voz si
+// está puesta y, siempre, unos pitidos. Mantiene la pantalla encendida y se
+// para sola al salir de «Generar», al cambiar de combo o de reto, o a los 6
+// minutos, por si se queda olvidada.
+const palmadas = { reto: null, boton: null, estado: null, timer: null, n: 0, hasta: 0 };
+const segundosEntre = (a, b) => (a + Math.random() * (b - a)) * 1000;
+const SONIDO_PALMADA = {
+  para: () => { tono(784, .14, 0, .26, true); tono(523, .3, .16, .26, true); },
+  sigue: () => { tono(660, .12, 0, .26, true); tono(988, .3, .15, .26, true); }
+};
+
+function pintarBotonPalmadas(boton, activas) {
+  boton.replaceChildren(icono(activas ? 'pausa' : 'reproducir'), activas ? 'Parar palmadas' : 'Palmadas con la app');
+  boton.classList.toggle('activo', activas);
+}
+
+const palmadasVivas = () => !!palmadas.boton?.isConnected
+  && !document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden;
+
+function empezarPalmadas(reto, boton, estado) {
+  pararPalmadas();
+  prepararSonido();
+  Object.assign(palmadas, { reto, boton, estado, n: Math.floor(Math.random() * 2), hasta: Date.now() + 6 * 60e3 });
+  pintarBotonPalmadas(boton, true);
+  estado.hidden = false;
+  estado.textContent = 'Empieza el combo';
+  // Lo primero que se dice tiene que ir dentro del toque (si no, Safari no habla).
+  SONIDO_PALMADA.sigue();
+  decir('Empieza el combo.', true);
+  mantenerPantalla();
+  palmadas.timer = setTimeout(darPara, segundosEntre(8, 16));
+}
+
+function darPara() {
+  if (!palmadasVivas()) return pararPalmadas();
+  if (Date.now() > palmadas.hasta) {
+    decir('Se acabaron las palmadas.');
+    return pararPalmadas(false);
+  }
+  SONIDO_PALMADA.para();
+  decir('¡Para!');
+  palmadas.estado.textContent = '¡Para!';
+  palmadas.timer = setTimeout(darSigue, segundosEntre(3, 6));
+}
+
+function darSigue() {
+  if (!palmadasVivas()) return pararPalmadas();
+  const que = palmadas.reto.sigue(palmadas.n++);
+  SONIDO_PALMADA.sigue();
+  decir(`¡Sigue, ${que}!`);
+  palmadas.estado.textContent = `Sigue: ${que}`;
+  palmadas.timer = setTimeout(darPara, segundosEntre(8, 16));
+}
+
+function pararPalmadas(callarYa = true) {
+  if (!palmadas.boton) return;
+  clearTimeout(palmadas.timer);
+  pintarBotonPalmadas(palmadas.boton, false);
+  palmadas.estado.hidden = true;
+  Object.assign(palmadas, { reto: null, boton: null, estado: null, timer: null });
+  if (callarYa) callar();
+  soltarPantalla();
+}
+
+// La pantalla se suelta sola al salir de la app: al volver, se pide otra vez.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && palmadas.boton) mantenerPantalla();
+});
+
 // El combo que se ve en «Generar»: es el que guarda el botón Guardar.
 let comboActual = [];
 
 function mostrarCombo() {
+  pararPalmadas();
   const pasos = generarCombo();
   comboActual = pasos;
   pintarGuardar();
@@ -1062,6 +1247,10 @@ function mostrarCombo() {
     nota(`${filtro} solo se ${hechas === 1 ? 'puede' : 'pueden'} encadenar ${hechas} ${hechas === 1 ? 'figura' : 'figuras'}.${frase(sugerencias(masLargo), ' para combos más largos.')}`);
   }
 
+  if (combo.reto) {
+    elegirReto(combo.aparato);
+    out.push(bloqueReto(combo.aparato));
+  }
   out.push(bloqueSeguridad(pasos));
   cEls.result.replaceChildren(...out);
 }
@@ -1311,6 +1500,7 @@ function abrirGuardado(g) {
 const sub = { vista: 'generar' };
 function setSubvista(v) {
   sub.vista = v;
+  pararPalmadas();
   pintarChips();
   cEls.vistaGenerar.hidden = v !== 'generar';
   cEls.vistaGuardados.hidden = v !== 'guardados';
@@ -1345,6 +1535,7 @@ function buildGuardados() {
 // «Rutinas» (calentamiento y estiramiento) está en rutinas.js, que se carga después.
 const VISTAS = ['figuras', 'combos', 'rutinas'];
 function setVista(v) {
+  pararPalmadas();
   for (const x of VISTAS) {
     document.getElementById(`tab-${x}`).setAttribute('aria-selected', String(x === v));
     document.getElementById(`view-${x}`).hidden = x !== v;

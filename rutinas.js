@@ -639,9 +639,11 @@ function prepararSonido() {
   if (hayVoz && !sonido.voz) sonido.voz = vozEspanola();
 }
 
-function tono(frec, dur, cuando = 0, vol = .22) {
+// `siempre`: suena aunque el sonido esté en silencio (las palmadas de los retos
+// creativos no sirven de nada sin sonido).
+function tono(frec, dur, cuando = 0, vol = .22, siempre = false) {
   const c = sonido.ctx;
-  if (!c || sonido.modo === 'nada') return;
+  if (!c || (sonido.modo === 'nada' && !siempre)) return;
   try {
     const t = c.currentTime + cuando, o = c.createOscillator(), g = c.createGain();
     o.type = 'sine';
