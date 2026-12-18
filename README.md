@@ -21,7 +21,8 @@ Sitio estático sin dependencias ni build.
 
 La app se publica en GitHub Pages bajo una ruta secreta,
 `https://pisapapiros.github.io/cuaderno-aereo/<clave>/`. Cada push a `main`
-la vuelve a publicar con `.github/workflows/publicar.yml`. La clave es el
+la vuelve a publicar con `.github/workflows/publicar.yml`, que antes pasa la
+comprobación (ver más abajo): si falla, no publica nada. La clave es el
 secreto `CLAVE` del repo, así que no está en ningún archivo. En la raíz, y en
 cualquier ruta que no exista, sale `publicar/portada.html` («pide el enlace»).
 Ninguna de las dos páginas sale en buscadores (`noindex`).
@@ -70,14 +71,33 @@ estilos, imágenes y vídeos del propio sitio, y nada de código inline. Por eso
 - El JavaScript va en archivos `.js` (`app.js`, `rutinas.js`…) y el CSS en `styles.css`, nunca en `<script>`
   o `<style>` dentro del HTML, ni en atributos `onclick=` o `style=` escritos
   en HTML (desde JS, `elemento.style` sí funciona).
-- Si añades un archivo nuevo, mételo también en `ASSETS` de `sw.js` y sube
-  la versión de `CACHE`.
+- Si añades un archivo nuevo, mételo también en `ASSETS` de `sw.js`. La
+  versión de `CACHE` no se toca: al publicar se pone la del commit, así que
+  cada publicación estrena caché y borra la anterior.
 - Si algún día hace falta cargar algo de otro dominio, hay que añadirlo a la
   CSP a propósito.
 
 ## En local
 
     python3 -m http.server 8777
+
+## Cambios y comprobaciones
+
+Todo entra por PR: `main` no admite push directo y solo deja fusionar con la
+comprobación en verde y la rama al día con `main`. La comprobación es
+`publicar/comprobar.mjs`, sin dependencias (basta Node):
+
+    node publicar/comprobar.mjs
+
+Revisa que el JavaScript no tenga errores de sintaxis; que cada figura tenga
+un id único, aparato, nivel, pasos y nombre en inglés, y que lo que nombra en
+`desde` exista; que cada dibujo sea de una figura; que cuadre el número de
+figuras del README; que todo lo que se publica esté en `ASSETS` de `sw.js`, y
+que nada choque con la CSP. Si a una figura le falta el nombre italiano, solo
+avisa.
+
+Corre en cada PR (`.github/workflows/comprobar.yml`) y otra vez antes de
+publicar. Las reglas para las sesiones de Claude están en `CLAUDE.md`.
 
 ## Contenido
 

@@ -4,6 +4,7 @@
 # Para dar un enlace nuevo y dejar sin actualizaciones a quien tenga el viejo:
 #   ./publicar/nuevo-enlace.sh
 # En la raíz y en cualquier ruta que no exista sale publicar/portada.html.
+# Antes de montar el sitio pasa publicar/comprobar.mjs: si falla, no se publica.
 
 name: Publicar
 
@@ -28,6 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Comprobar la app
+        run: node publicar/comprobar.mjs
+
       - name: Montar el sitio
         env:
           CLAVE: ${{ secrets.CLAVE }}
@@ -37,7 +41,15 @@ jobs:
             exit 1
           fi
           mkdir -p "_site/$CLAVE"
-          rsync -a --exclude='.*' --exclude='/_site' --exclude='/publicar' --exclude='/README.md' ./ "_site/$CLAVE/"
+          # Si cambias lo que se excluye, cambia también `publicado` en publicar/comprobar.mjs.
+          rsync -a --exclude='.*' --exclude='/_site' --exclude='/publicar' --exclude='*.md' ./ "_site/$CLAVE/"
+          # Cada publicación estrena caché: sw.js borra la anterior al activarse.
+          VERSION="cuaderno-aereo-${GITHUB_SHA::12}"
+          sed -i "s/'cuaderno-aereo-dev'/'$VERSION'/" "_site/$CLAVE/sw.js"
+          if ! grep -q "const CACHE = '$VERSION';" "_site/$CLAVE/sw.js"; then
+            echo "::error file=sw.js::No encuentro const CACHE = 'cuaderno-aereo-dev'; en sw.js"
+            exit 1
+          fi
           cp publicar/portada.html _site/index.html
           cp publicar/portada.html _site/404.html
 
