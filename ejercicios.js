@@ -258,6 +258,28 @@ const EJERCICIOS = [
 
   /* ===== Calentamiento: activación ===== */
 
+  // Del manual de straps de la FEDEC: la goma en el calentamiento estabiliza el
+  // hombro, que es donde más se lesiona en los aparatos de colgarse.
+  { id: 'cal-rotacion-externa', nombre: 'Rotación externa con goma', alias: 'Band external rotation', italiano: 'Extrarotazioni con elastico',
+    tipo: 'calentar', grupo: 'fuerza', seg: 30, orden: 66,
+    material: 'una goma elástica',
+    indicacion: 'De pie, con los codos pegados al costado y doblados en ángulo recto, agarra la goma con las palmas hacia arriba y abre los antebrazos hacia fuera sin despegar los codos. Vuelve despacio.',
+    dibujo: { suelo: true, aparato: [['cuerda', 'manoI', 'manoD']], ritmo: 900, pausa: 300, fotogramas: [
+      // Antebrazos hacia delante (vienen hacia ti) y luego abiertos a los lados.
+      dePie({ brazoI: [-4, -100, 1, 0.3], brazoD: [4, 100, 1, 0.3] }),
+      dePie({ brazoI: [-4, -95, 1, 0.95], brazoD: [4, 95, 1, 0.95] })
+    ] } },
+
+  { id: 'cal-rotacion-90', nombre: 'Rotación externa a 90° con goma', alias: '90/90 band external rotation', italiano: 'Extrarotazioni a 90° con elastico',
+    tipo: 'calentar', grupo: 'fuerza', seg: 30, orden: 68, lados: true,
+    material: 'una goma elástica atada delante, a la altura del pecho',
+    indicacion: 'Sube el codo al lado, a la altura del hombro, y dóblalo en ángulo recto. Gira el antebrazo hacia arriba hasta la vertical y vuelve despacio, sin que baje el codo.',
+    dibujo: { suelo: true, ritmo: 900, pausa: 300, fotogramas: [
+      // El antebrazo, hacia delante (viene hacia ti) y luego hacia arriba.
+      dePie({ brazoI: [-90, 180, 1, 0.2] }),
+      dePie({ brazoI: [-90, 180] })
+    ] } },
+
   { id: 'cal-flexiones-escapulares', nombre: 'Flexiones escapulares', alias: 'Scapular push-ups', italiano: 'Push-up scapolari',
     tipo: 'calentar', grupo: 'fuerza', seg: 30, orden: 70, prioridad: true,
     indicacion: 'En plancha con los brazos estirados, junta los omóplatos dejando caer el pecho y luego sepáralos empujando el suelo.',
