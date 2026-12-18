@@ -884,7 +884,7 @@ function dibujoCombo(pasos) {
     indices.forEach((i, m) => {
       const { giro, giroPortor, centroGiro, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el
-      // aire. Las de suelo (`deSuelo`: acroyoga, portes y acrobacias) lo llevan siempre.
+      // aire. Las de suelo (`deSuelo`: acroyoga, portes, acrobacias y verticales) lo llevan siempre.
       const deSuelo = !!APARATOS[paso.t.aparato].deSuelo;
       const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!fig.suelo) };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;

@@ -398,6 +398,25 @@ function agrupado({ tronco = 180, izquierda, ...r }) {
   return postura({ brazoI: [espinilla('I'), g], brazoD: [espinilla('D'), g], ...base });
 }
 
+// ---------- Verticales ----------
+//
+// Todas llevan suelo. El pino visto de perfil (`pinoPerfil`) y de frente
+// (`pinoFrente`) tiene las manos en x = 100, así que las formas que salen del
+// pino (abierto, agrupado, a una mano, la subida en fuerza) empalman sin
+// moverse en el combo. El pino de siempre (`acb-pino`) acaba bajando a la
+// zancada, con el pino en otro sitio: su `posicion` es el fotograma del pino.
+// Las piernas abiertas de perfil (la subida en fuerza) van acortadas: en 3D
+// salen hacia los lados.
+
+// La pared, a la izquierda.
+const PARED = [['linea', [36, 20], [36, 237]]];
+// Pino de perfil: mirando a la derecha al subir, así que el pecho mira a la izquierda.
+const pinoPerfil = r => postura({ fijo: ['manoI', [100, 236]], tronco: 0, brazoI: [0, 0], brazoD: [2, 2],
+  piernaI: [180, 180], piernaD: [178, 178], ...r });
+// Pino de frente, con las manos a la anchura de los hombros.
+const pinoFrente = r => postura({ frente: true, en: [100, 131], tronco: 0, cabeza: 0, brazoI: [-3, -3], brazoD: [3, 3],
+  piernaI: [181, 181], piernaD: [179, 179], ...r });
+
 const DIBUJOS = {
 
   'tel-trepada-francesa': {
@@ -1793,6 +1812,7 @@ const DIBUJOS = {
 
   'acb-pino': {
     suelo: true,
+    posicion: 2,
     fotogramas: [
       // 1. Paso largo al frente con los brazos arriba.
       zancada(88),
@@ -1802,6 +1822,137 @@ const DIBUJOS = {
       postura({ giro: 70, fijo: ['manoI', [154, 236]], tronco: 0, brazoI: [0, 0], brazoD: [2, 2], piernaI: [180, 180], piernaD: [178, 178] }),
       // 4. Baja una pierna y luego la otra, por el mismo camino.
       zancada(88, { giro: -174 })
+    ]
+  },
+
+  'ver-pared': {
+    suelo: true,
+    aparato: PARED,
+    fotogramas: [
+      // 1. En plancha, con los pies junto a la pared.
+      postura({ fijo: ['pieI', [40, 236]], piernaI: [-63, -63], piernaD: [-63, -63], tronco: 116, cabeza: 110,
+        brazoI: [[146, 236], -90], brazoD: [[144, 236], -90] }),
+      // 2. Los pies suben por la pared: el cuerpo, en L, con la cadera encima de los hombros.
+      postura({ en: [111, 131], tronco: 0, cabeza: 0, piernaI: [-90, -90], piernaD: [-88, -88], brazoI: [0, 0], brazoD: [2, 2] }),
+      // 3. Las manos se acercan a la pared y los pies siguen subiendo.
+      postura({ en: [72, 131], tronco: 0, cabeza: 0, piernaI: [-153, -153], piernaD: [-151, -151], brazoI: [0, 0], brazoD: [2, 2] }),
+      // 4. El pecho, hacia la pared, y las manos a un palmo de ella: el cuerpo, recto.
+      postura({ en: [50, 131], tronco: 0, cabeza: 0, piernaI: [-177, -177], piernaD: [-176, -176], brazoI: [0, 0], brazoD: [2, 2] })
+    ]
+  },
+
+  'ver-cuervo': {
+    suelo: true,
+    fotogramas: [
+      // 1. En cuclillas, con las manos en el suelo delante de los pies.
+      postura({ en: [72, 205], tronco: 115, cabeza: 105, piernaI: [[82, 237], 90], piernaD: [[80, 237], 90],
+        brazoI: [[122, 236], -90], brazoD: [[120, 236], -90] }),
+      // 2. Los codos se doblan hacia atrás y las rodillas se apoyan en la parte de atrás de los brazos.
+      postura({ en: [96, 192], tronco: 70, cabeza: 85, piernaI: [65, -36], piernaD: [63, -38],
+        brazoI: [[124, 236], -90], brazoD: [[122, 236], -90] }),
+      // 3. El peso va hacia delante y los pies se despegan.
+      postura({ en: [100, 185], tronco: 65.5, cabeza: 82, piernaI: [62, -60], piernaD: [60, -62],
+        brazoI: [[126, 236], -90], brazoD: [[124, 236], -90] }),
+      // 4. Los pies, juntos y cerca de los glúteos.
+      postura({ en: [100, 185], tronco: 65.5, cabeza: 80, piernaI: [62, -95], piernaD: [60, -97],
+        brazoI: [[126, 236], -90], brazoD: [[124, 236], -90] })
+    ]
+  },
+
+  'ver-cabeza': {
+    suelo: true,
+    fotogramas: [
+      // 1. De rodillas, con las manos y la cabeza en el suelo, en triángulo.
+      postura({ en: [70, 197], tronco: 60, cabeza: 70, piernaI: [0, -90], piernaD: [2, -88],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
+      // 2. Las piernas, estiradas, y los pies caminan hacia la cara: la cadera sube encima de la cabeza.
+      postura({ en: [99, 169], tronco: 30, cabeza: 20, piernaI: [[76, 236], 90], piernaD: [[74, 236], 90],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
+      // 3. Las rodillas, al pecho, y los pies se despegan.
+      postura({ en: [124, 162], tronco: 2, cabeza: 0, piernaI: [-100, 175], piernaD: [-98, 173],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
+      // 4. Las piernas, estiradas hacia el techo; los codos, encima de las muñecas.
+      postura({ en: [125, 162], tronco: 0, cabeza: 0, piernaI: [180, 180], piernaD: [178, 178],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] })
+    ]
+  },
+
+  'ver-escuadra': {
+    suelo: true,
+    fotogramas: [
+      // 1. Sentada, con las piernas estiradas y las manos junto a la cadera.
+      postura({ en: [70, 230], tronco: 180, piernaI: [90, 90], piernaD: [88, 88], brazoI: [[76, 236], -90], brazoD: [[74, 236], -90] }),
+      // 2. Empuja el suelo y baja los hombros: la cadera se despega.
+      postura({ en: [70, 227], tronco: 172, cabeza: 176, piernaI: [83, 90], piernaD: [82, 89], brazoI: [[80, 236], -90], brazoD: [[78, 236], -90] }),
+      // 3. Las piernas, estiradas en horizontal.
+      postura({ en: [70, 225], tronco: 172, cabeza: 176, piernaI: [90, 90], piernaD: [89, 89], brazoI: [[80, 236], -90], brazoD: [[78, 236], -90] })
+    ]
+  },
+
+  'ver-abierto': {
+    suelo: true,
+    posicion: 1,
+    fotogramas: [
+      // 1. El pino, visto de frente.
+      pinoFrente({}),
+      // 2. Las piernas se abren a la vez hacia los lados.
+      pinoFrente({ piernaI: [-138, -138], piernaD: [138, 138], profundidad: { piernaI: -10, piernaD: -10 } }),
+      // 3. Se cierran por el mismo camino.
+      pinoFrente({})
+    ]
+  },
+
+  'ver-agrupado': {
+    suelo: true,
+    fotogramas: [
+      // 1. El pino, de perfil.
+      pinoPerfil({}),
+      // 2. Las rodillas se doblan y bajan hacia el pecho.
+      pinoPerfil({ tronco: -5, piernaI: [-100, 170], piernaD: [-98, 168] }),
+      // 3. Agrupado: la cadera, encima de las manos.
+      pinoPerfil({ tronco: -12, cabeza: -6, piernaI: [-55, 178], piernaD: [-53, 176] })
+    ]
+  },
+
+  'ver-antebrazos': {
+    suelo: true,
+    fotogramas: [
+      // 1. De rodillas, con los antebrazos en el suelo y paralelos.
+      postura({ en: [64, 197], tronco: 79, cabeza: 70, piernaI: [0, -90], piernaD: [2, -88], brazoI: [0, 90], brazoD: [2, 92] }),
+      // 2. Las piernas, estiradas, y los pies caminan hacia los codos: la cadera sube.
+      postura({ en: [87, 165], tronco: 30, cabeza: 30, piernaI: [[80, 236], 90], piernaD: [[78, 236], 90], brazoI: [0, 90], brazoD: [2, 92] }),
+      // 3. Una pierna sube y la otra la sigue.
+      postura({ en: [100, 160], tronco: 12, cabeza: 15, piernaI: [175, 175], piernaD: [[76, 236], 90], brazoI: [0, 90], brazoD: [2, 92] }),
+      // 4. Las piernas, juntas arriba; los hombros, encima de los codos.
+      postura({ en: [110, 159], tronco: 0, cabeza: 15, piernaI: [180, 180], piernaD: [178, 178], brazoI: [0, 90], brazoD: [2, 92] })
+    ]
+  },
+
+  'ver-subida-fuerza': {
+    suelo: true,
+    fotogramas: [
+      // 1. De pie con las piernas abiertas y las manos en el suelo, debajo de los hombros.
+      postura({ en: [53, 180], tronco: 86, cabeza: 50, piernaI: [-2, -2, 0.8], piernaD: [2, 2, 0.8], brazoI: [[100, 236], 0], brazoD: [[98, 236], 0] }),
+      // 2. Los hombros, por delante de las manos: los pies se despegan solos.
+      postura({ en: [68, 166], tronco: 68, cabeza: 45, piernaI: [-20, -20, 0.8], piernaD: [-16, -16, 0.8], brazoI: [[100, 236], 0], brazoD: [[98, 236], 0] }),
+      // 3. La cadera sube encima de los hombros, con las piernas abiertas.
+      postura({ en: [108, 137], tronco: 5, cabeza: 10, piernaI: [-95, -95, 0.45], piernaD: [-85, -85, 0.45], brazoI: [[100, 236], 0], brazoD: [[98, 236], 0] }),
+      // 4. Los hombros vuelven encima de las manos y las piernas se juntan arriba.
+      pinoPerfil({})
+    ]
+  },
+
+  'ver-una-mano': {
+    suelo: true,
+    fotogramas: [
+      // 1. Pino abierto, con las piernas bien abiertas.
+      pinoFrente({ piernaI: [-132, -132], piernaD: [132, 132], profundidad: { piernaI: -10, piernaD: -10 } }),
+      // 2. La cadera y los hombros van hacia la mano de apoyo.
+      postura({ frente: true, en: [91, 130], tronco: 9, cabeza: 6, brazoI: [[91, 236], 0], brazoD: [[109, 236], 0],
+        piernaI: [-128, -128], piernaD: [136, 136], profundidad: { piernaI: -10, piernaD: -10 } }),
+      // 3. La otra mano se despega y va al costado.
+      postura({ frente: true, en: [89, 130], tronco: 9, cabeza: 6, brazoI: [[91, 236], 0], brazoD: [78, 84],
+        piernaI: [-126, -126], piernaD: [138, 138], profundidad: { piernaI: -10, piernaD: -10, brazoD: 10 } })
     ]
   },
 

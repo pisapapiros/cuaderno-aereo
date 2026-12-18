@@ -1,10 +1,11 @@
 # Cuaderno Aéreo
 
 Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps), de
-acroyoga y portes (por parejas, en el suelo) y de acrobacias de suelo (volteretas, ruedas,
-flic flac, mortales…) pensada para consultar desde el móvil durante el entrenamiento.
+acroyoga y portes (por parejas, en el suelo), de acrobacias de suelo (volteretas, ruedas,
+flic flac, mortales…) y de verticales (pino, cuervo, escuadra, subida en fuerza…) pensada
+para consultar desde el móvil durante el entrenamiento.
 
-- 116 figuras (36 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 125 figuras (36 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
@@ -124,7 +125,7 @@ en la sección «Acroyoga y portes» del mismo archivo.
 
 ### Acrobacias
 
-Las acrobacias de suelo (volteretas, pino, puente, ruedas, rondada, inversiones, paloma,
+Las acrobacias de suelo (volteretas, puente, ruedas, rondada, inversiones, paloma,
 flic flac, mortales, aerial, webster y arabian) van con `aparato:'acrobacias'`. Como
 acroyoga y portes, llevan `deSuelo: true`: calientan sin colgarse y en el combo animado siempre se
 pinta el suelo. También llevan `consejoCombo`, que sustituye al consejo general del final
@@ -153,6 +154,30 @@ En los dibujos:
 - Los scripts comparten el ámbito global: un auxiliar nuevo de `dibujos.js` no puede
   llamarse como otro de `ejercicios.js`, `app.js` o `rutinas.js` (`dePie`, por ejemplo,
   ya existe), o la página no carga.
+
+### Verticales
+
+Los equilibrios sobre las manos, los antebrazos o la cabeza (pino a la pared, cuervo, pino
+de cabeza, escuadra, pino abierto y agrupado, pino de antebrazos, subida en fuerza, pino a
+una mano) van con `aparato:'verticales'`. Como las acrobacias, llevan `deSuelo: true` y
+`consejoCombo` (encadenar solo lo que se aguanta 10 segundos por separado y salir girando
+una mano, nunca en plátano).
+
+El pino estaba en Acrobacias: pasa a Verticales con su `id` de siempre (`acb-pino`) para no
+perder las marcadas, y las nuevas van con `ver-`. La voltereta adelante ya no sale del pino
+en los combos, porque `desde` solo encadena figuras del mismo aparato. Ahora se encadenan
+el pino con el abierto y el agrupado, el abierto con el pino a una mano y el cuervo con el
+pino de cabeza.
+
+En los dibujos:
+
+- El pino abierto y el pino a una mano van de frente (las piernas abiertas no se ven de
+  perfil); los demás, de perfil. Los auxiliares están en la sección «Verticales» de
+  `dibujos.js`: `pinoPerfil` y `pinoFrente`, con las manos siempre en el mismo punto para
+  que las formas que salen del pino empalmen en el combo, y `PARED`, la pared del pino a la
+  pared, que se dibuja como aparato.
+- El pino de siempre termina bajando a la zancada, así que lleva `posicion` en el
+  fotograma del pino: en un combo, la figura siguiente sale de ahí.
 
 ### Dibujos y vídeos
 
@@ -251,7 +276,7 @@ La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercici
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
 - **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar). Con
-  acroyoga, portes y acrobacias no salen los de colgarse: el calentamiento es como «Sin aparato».
+  acroyoga, portes, acrobacias y verticales no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos
   (`bucle`, `ritmo`, `pausa`, `lineal`, `portada`) están explicados al
