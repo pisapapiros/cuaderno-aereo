@@ -78,6 +78,15 @@
 //   portorDelante: true         el brazo y la pierna cercanos del portor se
 //                               pintan encima del ágil (sus brazos abrazando
 //                               los muslos del ágil, por ejemplo).
+//   portor2, profundidadPortor2  un segundo portor (banquina), que se anima
+//                               igual y se pinta detrás del primero.
+//   zPortor, zPortor2           solo para el 3D: cuánto se aparta cada portor
+//                               hacia quien mira (positivo, y entonces está de
+//                               espaldas) o hacia el fondo. Es la banquina de
+//                               lado, con un portor delante y otro detrás.
+// Los agarres se mantienen solos: una mano o un pie del ágil que está en el
+// mismo sitio que una mano, un pie o un hombro de un portor en los dos
+// fotogramas sigue ahí durante la transición.
 // `alto` (en la figura) es para las que no caben en 240 de alto (el ágil de
 // pie en los hombros del portor): el lienzo se amplía hasta esa altura, con
 // el suelo siempre abajo, y el dibujo se ve más pequeño. Vale para el 3D.
@@ -348,6 +357,94 @@ const portorMesa = r => postura({ fijo: ['rodillaI', [70, 233]], tronco: 107, ca
 // como si mirara a la derecha (ver `aLaIzquierda`, en Acrobacias).
 const portorDePieIzq = (x, r) => postura(aLaIzquierda({ fijo: ['pieI', [x, 237]], tronco: 179,
   piernaI: [1, 0], piernaD: [-1, 0], brazoI: [4, 10], brazoD: [-4, 6], ...r }));
+// Lo mismo en sentadilla y en cuclillas.
+const portorSentadillaIzq = (x, r) => postura(aLaIzquierda({ fijo: ['pieI', [x, 237]], tronco: 196, cabeza: 186,
+  piernaI: [78, -20], piernaD: [76, -22], brazoI: [60, 70], brazoD: [56, 66], ...r }));
+const portorCuclillasIzq = (x, r) => postura(aLaIzquierda({ fijo: ['pieI', [x, 237]], tronco: 162, cabeza: 172,
+  piernaI: [100, -15], piernaD: [98, -16], brazoI: [60, 70], brazoD: [56, 66], ...r }));
+// Tumbado con los codos en el suelo y los antebrazos en vertical: las manos,
+// encima del pecho, en (80, 200). Los brazos salen hacia los lados, así que el
+// brazo va acortado. Las rodillas, dobladas y con los pies en el suelo.
+const portorAntebrazos = r => portorTumbado({ piernaI: [[140, 236], 180], piernaD: [[142, 236], 180],
+  brazoI: [90, 180, .4, 1], brazoD: [92, 182, .4, 1], ...r });
+
+// ---------- Banquina ----------
+//
+// Los dos portores, de perfil y frente a frente, y el ágil de frente entre
+// ellos: así se ve cómo lo sujetan los dos. `portor` mira a la derecha, con los
+// pies en x = 78, y `portor2` es el mismo en espejo. Agarrados de las muñecas,
+// hacen la plataforma en x = 100: en (100, 168) de pie y en (100, 177) en plié.
+
+// Una pose reflejada en x = 100: el mismo portor, mirando al otro lado.
+const reflejar = p => Object.fromEntries(Object.entries(p).map(([k, v]) =>
+  [k, Array.isArray(v) && typeof v[0] === 'number' ? [Math.round((200 - v[0]) * 10) / 10, v[1]] : v]));
+// El portor de la izquierda. `plie` (0 a 1) dobla las rodillas, y las manos
+// van a la plataforma salvo que se den los brazos.
+function banquinero({ plie = 0, ...r } = {}) {
+  const plataforma = [100, 168 + 9 * plie];
+  return postura({ fijo: ['pieI', [78, 237]], tronco: 176 - 11 * plie, cabeza: 200,
+    piernaI: [40 * plie, -15 * plie], piernaD: [38 * plie, -17 * plie],
+    brazoI: [plataforma, -90], brazoD: [[98, plataforma[1] + 1], -90], ...r });
+}
+// Los dos portores: `a` es el de la izquierda y `b`, el de la derecha (si no se
+// da, el mismo que `a`), escrito como si también estuviera a la izquierda.
+const banquineros = (a = {}, b = a) => ({ portor: banquinero(a), portor2: reflejar(banquinero(b)) });
+
+// ---------- Banquina de lado ----------
+//
+// Los mortales, la cascada y la courbette van de lado, como en los dibujos del
+// manual, para que se vea el giro: el ágil, de perfil, y los portores, de
+// frente: uno delante, de espaldas (`portor`), y otro al fondo, de cara
+// (`portor2`), un poco apartados (x = 88 y 112) para que se vean los dos.
+// Agarrados de las muñecas, las manos se juntan en el centro (x = 100). Los
+// brazos van hacia el otro portor, así que en el dibujo se acortan: el 3D los
+// saca del plano, y `zPortor` y `zPortor2` apartan a los portores en
+// profundidad lo justo para que las manos se encuentren.
+
+// Un brazo estirado desde el hombro hasta la mano: si no llega en el plano,
+// es que sale de él. Devuelve el brazo y cuánto sale.
+function brazoHasta(hombro, mano) {
+  const largo = MEDIDAS.brazo + MEDIDAS.antebrazo;
+  const dx = mano[0] - hombro[0], dy = mano[1] - hombro[1], d = Math.min(largo, Math.hypot(dx, dy));
+  const a = Math.round(Math.atan2(dx, dy) * 1800 / Math.PI) / 10;
+  return { brazo: [a, a, d / largo], fuera: Math.sqrt(largo * largo - d * d) };
+}
+// Un portor de frente con los pies en x ± 10. `plie` (0 a 1) baja la cadera.
+function banquineroLado(x, { plie = 0, manoI, manoD, ...r }) {
+  const y = 167 + 13 * plie, cuello = y - MEDIDAS.tronco;
+  const bI = brazoHasta([x - MEDIDAS.hombro, cuello], manoI), bD = brazoHasta([x + MEDIDAS.hombro, cuello], manoD);
+  const p = postura({ frente: true, en: [x, y], piernaI: [[x - 10, 237], -90], piernaD: [[x + 10, 237], 90],
+    brazoI: bI.brazo, brazoD: bD.brazo, ...r });
+  return { p, fuera: (bI.fuera + bD.fuera) / 2 };
+}
+// Lo que se aparta cada portor del centro en 3D: lo que salen sus brazos, sin
+// pegarse al ágil ni irse lejos cuando lo recogen con los brazos doblados.
+const separacion = fuera => Math.round(Math.min(30, Math.max(18, fuera)));
+// Los dos portores, en un fotograma. `plataforma`: dónde están las manos
+// agarradas; por defecto, a la altura de la cadera, o por encima de la cabeza
+// con `arriba`. Con `sueltas`, han soltado y tienen las manos arriba, listos
+// para recoger. `a` y `b` cambian lo que haga falta al de delante y al del
+// fondo (p. ej. dónde van sus manos).
+function banquinerosLado({ plie = 0, arriba, sueltas, plataforma, a = {}, b = {} } = {}) {
+  const y = 167 + 13 * plie;
+  const p = plataforma || (arriba ? [100, y - 95] : [100, y - 6]);
+  const manos = x => sueltas ? { manoI: [x - 7, y - 100], manoD: [x + 7, y - 100] }
+    : { manoI: [p[0] - 1, p[1]], manoD: [p[0] + 1, p[1] + 1] };
+  const delante = banquineroLado(88, { plie, ...manos(88), ...a }), fondo = banquineroLado(112, { plie, ...manos(112), ...b });
+  return { portor: delante.p, portor2: fondo.p, zPortor: separacion(delante.fuera), zPortor2: -separacion(fondo.fuera) };
+}
+// El ágil de perfil, de pie en la plataforma (el pie, en y) o flexionando.
+const enPlataforma = (y, r) => postura({ fijo: ['pieI', [100, y]], piernaI: [0, 0], piernaD: [2, 2],
+  brazoI: [8, 4], brazoD: [-4, -6], ...r });
+const flexionPlataforma = (y, r) => postura({ apoyo: ['pieI', 'manoI'], fijo: ['pieI', [100, y]], tronco: 172, cabeza: 176,
+  piernaI: [28, -12], piernaD: [30, -10], brazoI: [-28, -22], brazoD: [-24, -18], ...r });
+// El ágil en el aire al despegar: el cuerpo recto y los brazos arriba.
+const despegue = r => postura({ en: [100, 0], brazoI: [176, 176], brazoD: [182, 182], piernaI: [0, 0], piernaD: [2, 2], ...r });
+// Arriba, agrupado, ya pasada la cabeza abajo: el mortal atrás gira casi
+// todo en lo alto, para terminar la vuelta antes de caer.
+const mortalArriba = r => agrupado({ giro: -240, en: [84, -42], tronco: 420, ...r });
+// De pie en la plataforma levantada por encima de la cabeza, al recogerlo.
+const enPlataformaArriba = r => postura({ fijo: ['pieI', [100, 84]], tronco: 176, piernaI: [16, -8], piernaD: [18, -6], ...r });
 
 // ---------- Acrobacias ----------
 //
@@ -1677,6 +1774,67 @@ const DIBUJOS = {
     ]
   },
 
+  'ayo-hombros-pies': {
+    suelo: true,
+    fotogramas: [
+      // 1. El portor, con las rodillas al pecho y los brazos hacia el techo; el ágil, de pie junto a su cabeza,
+      // cogidos de las manos.
+      postura({ fijo: ['pieI', [28, 237]], tronco: 158, cabeza: 148, piernaI: [1, 0], piernaD: [-1, 0],
+        brazoI: [[58, 174], -90], brazoD: [[59, 175], -90],
+        portor: portorTumbado({ piernaI: [205, 150], piernaD: [203, 148], brazoI: [[58, 174], 90], brazoD: [[59, 175], 90] }) }),
+      // 2. Los pies del portor, en la parte de delante de sus hombros; el ágil se inclina y deja el peso en ellos.
+      postura({ fijo: ['hombroI', [104, 166]], tronco: 100, cabeza: 70, piernaI: [[28, 237], 90], piernaD: [[27, 237], 90],
+        brazoI: [[80, 176], -90], brazoD: [[81, 177], -90],
+        portor: portorTumbado({ piernaI: [[104, 166], -90], piernaD: [[106, 167], -90], brazoI: [[80, 176], 90], brazoD: [[81, 177], 90] }) }),
+      // 3. La cadera sube agrupada encima de los hombros, empujando fuerte en las manos.
+      postura({ centroGiro: 'hombroI', fijo: ['hombroI', [104, 166]], tronco: 2, cabeza: -20, piernaI: [-100, 175], piernaD: [-98, 173],
+        brazoI: [[80, 176], -90], brazoD: [[81, 177], -90],
+        portor: portorTumbado({ piernaI: [[104, 166], -90], piernaD: [[106, 167], -90], brazoI: [[80, 176], 90], brazoD: [[81, 177], 90] }) }),
+      // 4. El portor estira las piernas y el ágil, las suyas hacia el techo.
+      postura({ apoyo: ['hombroI', 'pieI'], fijo: ['hombroI', [114, 156]], tronco: 0, cabeza: -15, piernaI: [180, 180], piernaD: [178, 178],
+        brazoI: [[82, 176], -90], brazoD: [[83, 177], -90],
+        portor: portorTumbado({ piernaI: [[114, 156], -90], piernaD: [[116, 157], -90], brazoI: [[82, 176], 90], brazoD: [[83, 177], 90] }) })
+    ]
+  },
+
+  'ayo-mano-mano': {
+    suelo: true,
+    fotogramas: [
+      // 1. El portor, con los codos en el suelo y las palmas hacia arriba; el ágil, de pie junto a su cabeza.
+      postura({ fijo: ['pieI', [34, 237]], piernaI: [1, 0], piernaD: [-1, 0], brazoI: [4, 10], brazoD: [-4, 6],
+        portor: portorAntebrazos({}) }),
+      // 2. El ágil se dobla y pone las manos en las suyas, con los hombros encima.
+      postura({ fijo: ['pieI', [34, 237]], tronco: 110, cabeza: 60, piernaI: [0, 0], piernaD: [-1, 0],
+        brazoI: [[80, 200], -90], brazoD: [[79, 200], -90], portor: portorAntebrazos({}) }),
+      // 3. Salta con las piernas abiertas y la cadera llega encima de las manos; el portor estira los brazos.
+      pinoPerfil({ fijo: ['manoI', [80, 174]], tronco: 5, cabeza: 10, piernaI: [-95, -95, .45], piernaD: [-85, -85, .45],
+        portor: portorAntebrazos({ brazoI: [[80, 174], 90], brazoD: [[79, 175], 90] }) }),
+      // 4. Las piernas, juntas arriba: el pino, en sus manos.
+      pinoPerfil({ fijo: ['manoI', [80, 174]], portor: portorAntebrazos({ brazoI: [[80, 174], 90], brazoD: [[79, 175], 90] }) })
+    ]
+  },
+
+  'ayo-de-pie-manos': {
+    suelo: true,
+    fotogramas: [
+      // 1. El portor, con los codos en el suelo y las piernas arriba; el ágil se agarra a sus pies y sube un pie a su mano.
+      postura({ en: [54, 170], tronco: 152, cabeza: 140, piernaI: [[80, 200], 90], piernaD: [[34, 237], 90],
+        brazoI: [[97, 158], -90], brazoD: [[99, 157], -90],
+        portor: portorAntebrazos({ piernaI: [195, 195], piernaD: [193, 193] }) }),
+      // 2. Sube el otro pie a la otra mano y empieza a estirarse, apoyado en sus pies.
+      postura({ en: [74, 154], tronco: 165, cabeza: 160, piernaI: [[80, 200], 90], piernaD: [[79, 200], 90],
+        brazoI: [[97, 158], -90], brazoD: [[99, 157], -90],
+        portor: portorAntebrazos({ piernaI: [195, 195], piernaD: [193, 193] }) }),
+      // 3. El portor estira los brazos y el ágil suelta sus pies, con el peso un poco atrás.
+      postura({ fijo: ['pieI', [80, 174]], tronco: 183, cabeza: 180, piernaI: [2, 0], piernaD: [0, -2], brazoI: [22, 12], brazoD: [18, 8],
+        portor: portorAntebrazos({ piernaI: [195, 195], piernaD: [193, 193], brazoI: [[80, 174], 90], brazoD: [[79, 175], 90] }) }),
+      // 4. El portor baja las piernas; el ágil, con el cuerpo recto, abre los brazos.
+      postura({ fijo: ['pieI', [80, 174]], tronco: 181, cabeza: 180, piernaI: [2, 0], piernaD: [0, -2],
+        brazoI: [98, 98], brazoD: [-98, -98], profundidad: { brazoI: 55, brazoD: -55 },
+        portor: portorAntebrazos({ brazoI: [[80, 174], 90], brazoD: [[79, 175], 90] }) })
+    ]
+  },
+
   'acr-muslos': {
     suelo: true,
     fotogramas: [
@@ -1780,6 +1938,301 @@ const DIBUJOS = {
     ]
   },
 
+  'por-contrapeso': {
+    suelo: true,
+    fotogramas: [
+      // 1. Frente a frente, con las puntas de los pies casi tocándose, agarrados de las muñecas.
+      postura({ fijo: ['pieI', [88, 237]], piernaI: [1, 0], piernaD: [-1, 0], brazoI: [[100, 158], 0], brazoD: [[101, 160], 0],
+        portor: portorDePieIzq(112, { brazoI: [[100, 158], 0], brazoD: [[99, 160], 0] }) }),
+      // 2. Los dos hacia atrás, con el cuerpo recto, hasta estirar los brazos.
+      postura({ fijo: ['pieI', [88, 237]], tronco: 198, cabeza: 192, piernaI: [18, 18], piernaD: [20, 16],
+        brazoI: [[100, 130], 0], brazoD: [[100, 132], 0],
+        portor: portorDePieIzq(112, { tronco: 198, cabeza: 192, piernaI: [18, 18], piernaD: [20, 16], brazoI: [[100, 130], 0], brazoD: [[100, 132], 0] }) }),
+      // 3. Bajan juntos a sentadilla, con la espalda recta.
+      postura({ fijo: ['pieI', [88, 237]], tronco: 192, cabeza: 186, piernaI: [80, -20], piernaD: [81, -19],
+        brazoI: [[100, 156], 0], brazoD: [[100, 158], 0],
+        portor: portorDePieIzq(112, { tronco: 192, cabeza: 186, piernaI: [80, -20], piernaD: [81, -19], brazoI: [[100, 156], 0], brazoD: [[100, 158], 0] }) }),
+      // 4. Suben a la vez, empujando con las piernas.
+      postura({ fijo: ['pieI', [88, 237]], tronco: 198, cabeza: 192, piernaI: [18, 18], piernaD: [20, 16],
+        brazoI: [[100, 130], 0], brazoD: [[100, 132], 0],
+        portor: portorDePieIzq(112, { tronco: 198, cabeza: 192, piernaI: [18, 18], piernaD: [20, 16], brazoI: [[100, 130], 0], brazoD: [[100, 132], 0] }) })
+    ]
+  },
+
+  'por-contrapeso-muslos': {
+    suelo: true,
+    fotogramas: [
+      // 1. El portor, en sentadilla; el ágil, de pie delante y de cara a él, agarrados de las muñecas.
+      postura({ fijo: ['pieI', [84, 237]], piernaI: [1, 0], piernaD: [-1, 0], brazoI: [[118, 160], 0], brazoD: [[119, 162], 0],
+        portor: portorSentadillaIzq(126, { brazoI: [[118, 160], 90], brazoD: [[119, 162], 90] }) }),
+      // 2. Sube un pie a su muslo, junto al pliegue de la cadera.
+      postura({ en: [110, 170], tronco: 178, cabeza: 172, piernaI: [[137, 197], 90], piernaD: [[98, 237], 90],
+        brazoI: [[132, 150], 0], brazoD: [[133, 152], 0],
+        portor: portorSentadillaIzq(126, { brazoI: [[132, 150], 0], brazoD: [[133, 152], 0] }) }),
+      // 3. Sube el otro pie y estira las piernas.
+      postura({ fijo: ['pieI', [137, 197]], piernaI: [0, 0], piernaD: [-2, 0], brazoI: [[150, 118], 0], brazoD: [[151, 120], 0],
+        portor: portorSentadillaIzq(126, { brazoI: [[150, 118], 0], brazoD: [[151, 120], 0] }) }),
+      // 4. Los dos hacia atrás, con los brazos estirados.
+      postura({ fijo: ['pieI', [137, 197]], tronco: 194, cabeza: 190, piernaI: [14, 14], piernaD: [12, 12],
+        brazoI: [[142, 120], 0], brazoD: [[143, 122], 0],
+        portor: portorSentadillaIzq(126, { tronco: 214, cabeza: 200, brazoI: [[142, 120], 0], brazoD: [[143, 122], 0] }) })
+    ]
+  },
+
+  'por-angel': {
+    suelo: true,
+    fotogramas: [
+      // 1. Frente a frente: el portor, con las rodillas dobladas y las manos en su cadera; el ágil le agarra las muñecas.
+      postura({ fijo: ['pieI', [88, 237]], piernaI: [1, 0], piernaD: [-1, 0], brazoI: [[93, 164], -90], brazoD: [[94, 166], -90],
+        portor: portorDePieIzq(114, { tronco: 175, piernaI: [30, -15], piernaD: [28, -17], brazoI: [[92, 164], 90], brazoD: [[93, 166], 90] }) }),
+      // 2. Salta empujando en sus muñecas; el portor estira las piernas y sube los brazos.
+      postura({ en: [110, 80], tronco: 150, cabeza: 140, piernaI: [-28, -28], piernaD: [-30, -30],
+        brazoI: [[112, 82], -90], brazoD: [[113, 84], -90],
+        portor: portorDePieIzq(114, { brazoI: [[112, 82], -90], brazoD: [[113, 84], -90] }) }),
+      // 3. Pasa por encima, tumbado boca abajo con la cadera en sus manos, aún agarrado a sus muñecas.
+      postura({ en: [113, 62], tronco: 90, cabeza: 96, piernaI: [-90, -90], piernaD: [-88, -88],
+        brazoI: [[114, 66], 90], brazoD: [[115, 67], 90],
+        portor: portorDePieIzq(114, { brazoI: [[114, 66], 90], brazoD: [[115, 67], 90] }) }),
+      // 4. Suelta las muñecas, abre los brazos y abre un poco el pecho.
+      postura({ apoyo: ['cadera', 'manoI'], en: [113, 62], tronco: 98, cabeza: 112, piernaI: [-98, -98], piernaD: [-96, -96],
+        brazoI: [30, 35], brazoD: [-20, -25], profundidad: { brazoI: 45, brazoD: -45 },
+        portor: portorDePieIzq(114, { brazoI: [[114, 66], 90], brazoD: [[115, 67], 90] }) })
+    ]
+  },
+
+  'por-angel-espalda': {
+    suelo: true,
+    fotogramas: [
+      // 1. El ágil, de pie y de espaldas al portor; el portor, con las rodillas dobladas y las manos en sus lumbares.
+      postura({ fijo: ['pieI', [112, 237]], piernaI: [1, 0], piernaD: [-1, 0], brazoI: [4, 10], brazoD: [-4, 6],
+        portor: portorDePie({ fijo: ['pieI', [82, 237]], tronco: 175, piernaI: [30, -15], piernaD: [28, -17],
+          brazoI: [[107, 158], -90], brazoD: [[108, 160], -90] }) }),
+      // 2. Salta hacia arriba con el cuerpo recto; el portor estira las piernas y sube los brazos.
+      postura({ apoyo: ['cadera', 'manoI'], en: [106, 96], piernaI: [0, 0], piernaD: [-2, 0], brazoI: [4, 10], brazoD: [-4, 6],
+        portor: portorDePie({ fijo: ['pieI', [82, 237]], brazoI: [[101, 88], -90], brazoD: [[102, 90], -90] }) }),
+      // 3. Brazos del portor estirados: el ágil, tumbado de espaldas en sus manos.
+      postura({ apoyo: ['cadera', 'manoI'], en: [96, 61], tronco: -90, cabeza: -90, piernaI: [90, 90], piernaD: [92, 92], brazoI: [88, 88], brazoD: [92, 92],
+        portor: portorDePie({ fijo: ['pieI', [82, 237]], brazoI: [[88, 66], -90], brazoD: [[89, 67], -90] }) }),
+      // 4. Abre los brazos y el pecho y alarga el cuerpo.
+      postura({ apoyo: ['cadera', 'manoI'], en: [96, 61], tronco: -82, cabeza: -62, piernaI: [86, 86], piernaD: [84, 84],
+        brazoI: [-30, -40], brazoD: [22, 28], profundidad: { brazoI: 45, brazoD: -45 },
+        portor: portorDePie({ fijo: ['pieI', [82, 237]], brazoI: [[88, 66], -90], brazoD: [[89, 67], -90] }) })
+    ]
+  },
+
+  'por-pino-hombros': {
+    suelo: true,
+    alto: 310,
+    fotogramas: [
+      // 1. El portor, en sentadilla con las manos en estribo; el ágil mete un pie y apoya las manos en sus hombros.
+      postura({ en: [112, 172], tronco: 160, cabeza: 178, piernaI: [[141, 182], 90], piernaD: [[94, 237], 90],
+        brazoI: [[153, 133], 0], brazoD: [[154, 135], 0],
+        portor: postura(aLaIzquierda({ fijo: ['pieI', [138, 237]], tronco: 175, cabeza: 180, piernaI: [55, -15], piernaD: [53, -17],
+          brazoI: [[141, 184], 0], brazoD: [[140, 185], 0] })) }),
+      // 2. El portor se levanta y sube las manos; el ágil empuja y sube la cadera por encima de su cabeza.
+      pinoPerfil({ fijo: ['manoI', [138, 116]], tronco: 5, cabeza: -35, brazoD: [1, 1], piernaI: [-95, -95, .45], piernaD: [-85, -85, .45],
+        portor: portorDePieIzq(138, { brazoI: [[128, 100], 0], brazoD: [[129, 102], 0] }) }),
+      // 3. Las piernas, juntas arriba; el portor le agarra los brazos por encima de los codos.
+      pinoPerfil({ fijo: ['manoI', [138, 116]], cabeza: -35, brazoD: [1, 1],
+        portor: portorDePieIzq(138, { brazoI: [[136, 86], -90], brazoD: [[137, 88], -90] }) }),
+      // 4. El portor le suelta los brazos y equilibra con las piernas.
+      pinoPerfil({ fijo: ['manoI', [138, 116]], cabeza: -35, brazoD: [1, 1], profundidadPortor: { brazoI: 40, brazoD: -40 },
+        portor: portorDePieIzq(138, { brazoI: [40, 30], brazoD: [-30, -40] }) })
+    ]
+  },
+
+  'por-mano-a-mano': {
+    suelo: true,
+    alto: 360,
+    fotogramas: [
+      // 1. De pie en sus hombros: el portor sube los brazos y el ágil se dobla y pone las manos en las suyas.
+      enHombros(portorDePie({ brazoI: [[108, 66], 90], brazoD: [[109, 67], 90] }),
+        { tronco: 40, cabeza: 20, brazoI: [[108, 66], 180], brazoD: [[109, 67], 180] }),
+      // 2. Salta de sus hombros hasta el pino en sus manos.
+      pinoPerfil({ fijo: ['manoI', [108, 66]], portor: portorDePie({ brazoI: [[108, 66], 90], brazoD: [[109, 67], 90] }) }),
+      // 3. El portor baja las manos a la altura de los hombros: codos delante y antebrazos en vertical.
+      pinoPerfil({ fijo: ['manoI', [119.7, 93]], portor: portorDePie({ brazoI: [90, 180, .55, 1], brazoD: [92, 182, .55, 1] }) }),
+      // 4. Empuja hasta estirar los brazos: una línea recta de pies a pies.
+      pinoPerfil({ fijo: ['manoI', [105, 66]], portor: portorDePie({ brazoI: [[105, 66], 90], brazoD: [[106, 67], 90] }) })
+    ]
+  },
+
+  'por-mano-pie': {
+    suelo: true,
+    alto: 340,
+    fotogramas: [
+      // 1. De pie en sus hombros: el portor sube un brazo y el ágil pone un pie en su mano y pasa el peso.
+      postura({ en: [106, 42], tronco: 176, cabeza: 180, piernaI: [[110, 66], 90], piernaD: [[105, 112], 90],
+        brazoI: [100, 100], brazoD: [-100, -100], profundidad: { brazoI: 50, brazoD: -50 },
+        portor: portorDePie({ brazoI: [[110, 66], 90], brazoD: [-4, 6] }) }),
+      // 2. Empuja con el otro pie y lo pone en la otra mano.
+      postura({ fijo: ['pieI', [109, 66]], piernaI: [1, 0], piernaD: [-1, 0],
+        brazoI: [100, 100], brazoD: [-100, -100], profundidad: { brazoI: 50, brazoD: -50 },
+        portor: portorDePie({ brazoI: [[109, 66], 90], brazoD: [[108, 67], 90] }) }),
+      // 3. El portor baja las manos a la altura de los hombros; el ágil, con el cuerpo recto.
+      postura({ fijo: ['pieI', [119.7, 93]], piernaI: [1, 0], piernaD: [-1, 0], brazoI: [20, 15], brazoD: [16, 11],
+        portor: portorDePie({ brazoI: [90, 180, .55, 1], brazoD: [92, 182, .55, 1] }) }),
+      // 4. El ágil abre los brazos.
+      postura({ fijo: ['pieI', [119.7, 93]], piernaI: [1, 0], piernaD: [-1, 0],
+        brazoI: [98, 98], brazoD: [-98, -98], profundidad: { brazoI: 55, brazoD: -55 },
+        portor: portorDePie({ brazoI: [90, 180, .55, 1], brazoD: [92, 182, .55, 1] }) })
+    ]
+  },
+
+  'ban-plataforma': {
+    suelo: true,
+    alto: 250,
+    fotogramas: [
+      // 1. Los portores, frente a frente y agarrados de las muñecas: la plataforma. El ágil, de pie entre ellos.
+      postura({ frente: true, en: [100, 166], piernaI: [-3, 0], piernaD: [3, 0], brazoI: [-3, -1], brazoD: [3, 1],
+        ...banquineros() }),
+      // 2. Plié de los portores; el ágil, con las manos en sus hombros, salta a la plataforma en cuclillas.
+      postura({ frente: true, en: [100, 136], piernaI: [[97, 177], -90], piernaD: [[103, 177], 90],
+        brazoI: [[76.5, 130], -90], brazoD: [[123.5, 130], 90], profundidad: { piernaI: 25, piernaD: 25 },
+        ...banquineros({ plie: 1 }) }),
+      // 3. Estiran las piernas a la vez: el ágil, de pie en la plataforma.
+      postura({ apoyo: ['pieI', 'manoI'], frente: true, en: [100, 97], piernaI: [[97, 168], -90], piernaD: [[103, 168], 90], brazoI: [-3, -1], brazoD: [3, 1],
+        ...banquineros() }),
+      // 4. Brazos arriba y mirada al frente.
+      postura({ frente: true, en: [100, 97], piernaI: [[97, 168], -90], piernaD: [[103, 168], 90], brazoI: [205, 205], brazoD: [155, 155],
+        profundidad: { brazoI: 8, brazoD: 8 }, ...banquineros() })
+    ]
+  },
+
+  'ban-salto': {
+    suelo: true,
+    alto: 330,
+    fotogramas: [
+      // 1. En la plataforma, de pie y con los brazos abajo.
+      postura({ frente: true, en: [100, 97], piernaI: [[97, 168], -90], piernaD: [[103, 168], 90], brazoI: [-3, -1], brazoD: [3, 1],
+        ...banquineros() }),
+      // 2. Plié de los portores, y el ágil flexiona un poco con ellos.
+      postura({ apoyo: ['pieI', 'manoI'], frente: true, en: [100, 112], piernaI: [[97, 177], -90], piernaD: [[103, 177], 90], brazoI: [-20, -14], brazoD: [20, 14],
+        profundidad: { piernaI: 15, piernaD: 15 }, ...banquineros({ plie: 1 }) }),
+      // 3. Lanzan: el ágil sale recto hacia arriba, con los brazos arriba.
+      postura({ frente: true, en: [100, 20], piernaI: [-2, -2], piernaD: [2, 2], brazoI: [196, 196], brazoD: [164, 164],
+        ...banquineros({ brazoI: [182, 182], brazoD: [186, 186] }) }),
+      // 4. Cae de pie, con las rodillas dobladas, y lo recogen por los brazos.
+      postura({ frente: true, en: [100, 182], piernaI: [[96, 237], -90], piernaD: [[104, 237], 90], brazoI: [-14, -6], brazoD: [14, 6],
+        profundidad: { piernaI: 20, piernaD: 20 },
+        ...banquineros({ plie: 1, brazoI: [[84.5, 156], -90], brazoD: [[82, 182], -90] }) })
+    ]
+  },
+
+  'ban-cuna': {
+    suelo: true,
+    alto: 330,
+    fotogramas: [
+      // 1. En la plataforma, de pie.
+      postura({ frente: true, en: [100, 97], piernaI: [[97, 168], -90], piernaD: [[103, 168], 90], brazoI: [-3, -1], brazoD: [3, 1],
+        ...banquineros() }),
+      // 2. Plié más profundo, y el ágil flexiona con ellos.
+      postura({ apoyo: ['pieI', 'manoI'], frente: true, en: [100, 117], piernaI: [[97, 177], -90], piernaD: [[103, 177], 90], brazoI: [-20, -14], brazoD: [20, 14],
+        profundidad: { piernaI: 20, piernaD: 20 }, ...banquineros({ plie: 1 }) }),
+      // 3. Arriba, se sienta en el aire con las piernas estiradas al frente.
+      postura({ frente: true, en: [100, 40], piernaI: [-24, -24, .55], piernaD: [24, 24, .55], brazoI: [-60, -60, .7], brazoD: [60, 60, .7],
+        profundidad: { piernaI: 70, piernaD: 70, brazoI: 30, brazoD: 30 },
+        ...banquineros({ brazoI: [182, 182], brazoD: [186, 186] }) }),
+      // 4. Lo recogen en cuna, una mano bajo los muslos y otra en la cintura, y amortiguan doblando las piernas.
+      postura({ frente: true, en: [100, 136], piernaI: [-24, -24, .55], piernaD: [24, 24, .55], brazoI: [-60, -60, .7], brazoD: [60, 60, .7],
+        profundidad: { piernaI: 70, piernaD: 70, brazoI: 30, brazoD: 30 },
+        ...banquineros({ plie: 1, brazoI: [[92, 150], -90], brazoD: [[95, 118], -90] }) })
+    ]
+  },
+
+  'ban-mortal-suelo': {
+    suelo: true,
+    alto: 350,
+    fotogramas: [
+      // 1. En la plataforma, de pie y con los brazos abajo.
+      enPlataforma(160, banquinerosLado()),
+      // 2. Plié de los portores, y el ágil flexiona un poco con ellos.
+      flexionPlataforma(173, banquinerosLado({ plie: 1 })),
+      // 3. Lanzan y sueltan, con los brazos arriba; el ágil sale recto hacia arriba.
+      despegue(banquinerosLado({ sueltas: true })),
+      // 4. Arriba, agrupa y gira hacia atrás.
+      mortalArriba(banquinerosLado({ sueltas: true })),
+      // 5. Cae de pie, con las rodillas dobladas, y lo recogen por el brazo y la muñeca.
+      postura({ giro: -110, fijo: ['pieI', [110, 237]], tronco: 170, piernaI: [42, -12], piernaD: [40, -14], brazoI: [30, 100], brazoD: [28, 98],
+        ...banquinerosLado({ plie: .6, a: { manoI: [108, 145], manoD: [138, 148] }, b: { manoI: [138, 148], manoD: [108, 145] } }) })
+    ]
+  },
+
+  'ban-mortal-cuna': {
+    suelo: true,
+    alto: 350,
+    fotogramas: [
+      // 1. En la plataforma, de pie.
+      enPlataforma(160, banquinerosLado()),
+      // 2. Plié de los portores, y el ágil flexiona con ellos.
+      flexionPlataforma(173, banquinerosLado({ plie: 1 })),
+      // 3. Lanzan y sueltan; el ágil sale recto hacia arriba.
+      despegue(banquinerosLado({ sueltas: true })),
+      // 4. Arriba, agrupa y gira hacia atrás.
+      mortalArriba(banquinerosLado({ sueltas: true })),
+      // 5. Abre sentado, con las piernas al frente, y lo recogen en cuna: una mano
+      // en la cintura y otra bajo los muslos.
+      postura({ giro: -145, en: [104, 142], tronco: 205, cabeza: 195, piernaI: [95, 95], piernaD: [93, 93], brazoI: [120, 120], brazoD: [116, 116],
+        ...banquinerosLado({ plie: .8, a: { manoI: [97, 128], manoD: [132, 140] }, b: { manoI: [132, 140], manoD: [97, 128] } }) })
+    ]
+  },
+
+  'ban-mortal-plataforma': {
+    suelo: true,
+    alto: 350,
+    fotogramas: [
+      // 1. En la plataforma, de pie y con los brazos abajo.
+      enPlataforma(160, banquinerosLado()),
+      // 2. Plié de los portores, y el ágil flexiona con ellos.
+      flexionPlataforma(173, banquinerosLado({ plie: 1 })),
+      // 3. Lanzan sin soltarse y suben la plataforma por encima de la cabeza.
+      despegue(banquinerosLado({ arriba: true })),
+      // 4. Arriba, agrupa y gira hacia atrás.
+      mortalArriba(banquinerosLado({ arriba: true })),
+      // 5. Cae de pie en la plataforma, arriba, y los portores amortiguan.
+      enPlataformaArriba({ giro: -116, brazoI: [140, 140], brazoD: [136, 136], ...banquinerosLado({ plie: 1, arriba: true }) }),
+      // 6. Bajan la plataforma a su sitio: de pie, listo para el siguiente.
+      enPlataforma(160, { apoyo: ['pieI', 'manoI'], ...banquinerosLado() })
+    ]
+  },
+
+  'ban-cascada': {
+    suelo: true,
+    alto: 350,
+    fotogramas: [
+      // 1. En la plataforma, de pie y con los brazos arriba.
+      enPlataforma(160, { brazoI: [176, 176], brazoD: [182, 182], ...banquinerosLado() }),
+      // 2. Plié de los portores, y el ágil flexiona con ellos.
+      flexionPlataforma(173, { brazoI: [168, 168], brazoD: [172, 172], ...banquinerosLado({ plie: 1 }) }),
+      // 3. Lanzan y suben la plataforma; el ágil dobla la cadera y va con las
+      // manos hacia ella, gira hacia delante.
+      postura({ giro: 152, en: [92, -30], tronco: 20, cabeza: 10, piernaI: [-70, -70], piernaD: [-72, -72], brazoI: [-4, -4], brazoD: [-2, -2],
+        ...banquinerosLado({ arriba: true }) }),
+      // 4. Pino en la plataforma, y los portores amortiguan.
+      pinoPerfil({ giro: 20, fijo: ['manoI', [100, 84]], ...banquinerosLado({ plie: 1, arriba: true }) }),
+      // 5. Estiran las piernas con la plataforma arriba: el pino, quieto.
+      pinoPerfil({ apoyo: ['manoI', 'manoI'], fijo: ['manoI', [100, 71]], ...banquinerosLado({ arriba: true }) })
+    ]
+  },
+
+  'ban-courbette': {
+    suelo: true,
+    alto: 350,
+    fotogramas: [
+      // 1. Pino en la plataforma, por encima de la cabeza de los portores.
+      pinoPerfil({ fijo: ['manoI', [100, 71]], ...banquinerosLado({ arriba: true }) }),
+      // 2. Plié de los portores, con el pino tenso.
+      pinoPerfil({ apoyo: ['manoI', 'manoI'], fijo: ['manoI', [100, 84]], ...banquinerosLado({ plie: 1, arriba: true }) }),
+      // 3. Lanzan; el ágil empuja con los hombros y baja las piernas, doblando la cadera.
+      postura({ giro: -30, fijo: ['manoI', [100, 60]], tronco: 30, cabeza: 20, piernaI: [-60, -60], piernaD: [-62, -62], brazoI: [0, 0], brazoD: [2, 2],
+        ...banquinerosLado({ plataforma: [100, 64] }) }),
+      // 4. Cae de pie en la plataforma, arriba, y los portores amortiguan.
+      enPlataformaArriba({ giro: -146, brazoI: [170, 170], brazoD: [174, 174], ...banquinerosLado({ plie: 1, arriba: true }) }),
+      // 5. Bajan la plataforma a su sitio: de pie, listo para el siguiente.
+      enPlataforma(160, { apoyo: ['pieI', 'manoI'], ...banquinerosLado() })
+    ]
+  },
+
   'acb-voltereta-adelante': {
     suelo: true,
     fotogramas: [
@@ -1833,11 +2286,12 @@ const DIBUJOS = {
       postura({ fijo: ['pieI', [40, 236]], piernaI: [-63, -63], piernaD: [-63, -63], tronco: 116, cabeza: 110,
         brazoI: [[146, 236], -90], brazoD: [[144, 236], -90] }),
       // 2. Los pies suben por la pared: el cuerpo, en L, con la cadera encima de los hombros.
-      postura({ en: [111, 131], tronco: 0, cabeza: 0, piernaI: [-90, -90], piernaD: [-88, -88], brazoI: [0, 0], brazoD: [2, 2] }),
+      postura({ en: [111, 136], tronco: 0, cabeza: 0, piernaI: [-90, -90], piernaD: [-88, -88], brazoI: [0, 0], brazoD: [2, 2] }),
       // 3. Las manos se acercan a la pared y los pies siguen subiendo.
-      postura({ en: [72, 131], tronco: 0, cabeza: 0, piernaI: [-153, -153], piernaD: [-151, -151], brazoI: [0, 0], brazoD: [2, 2] }),
-      // 4. El pecho, hacia la pared, y las manos a un palmo de ella: el cuerpo, recto.
-      postura({ en: [50, 131], tronco: 0, cabeza: 0, piernaI: [-177, -177], piernaD: [-176, -176], brazoI: [0, 0], brazoD: [2, 2] })
+      postura({ en: [72, 136], tronco: 0, cabeza: 0, piernaI: [-153, -153], piernaD: [-151, -151], brazoI: [0, 0], brazoD: [2, 2] }),
+      // 4. El pecho, hacia la pared, y las manos a un palmo de ella: el cuerpo, recto, con la frente
+      // casi rozándola y las puntas de los pies tocándola.
+      pinoPerfil({ fijo: ['manoI', [54, 236]], tronco: 4, cabeza: -6, brazoI: [4, 4], brazoD: [6, 6], piernaI: [184, 184], piernaD: [183, 183] })
     ]
   },
 
@@ -1863,16 +2317,16 @@ const DIBUJOS = {
     suelo: true,
     fotogramas: [
       // 1. De rodillas, con las manos y la cabeza en el suelo, en triángulo.
-      postura({ en: [70, 197], tronco: 60, cabeza: 70, piernaI: [0, -90], piernaD: [2, -88],
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 60, cabeza: 70, piernaI: [0, -90], piernaD: [2, -88],
         brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
       // 2. Las piernas, estiradas, y los pies caminan hacia la cara: la cadera sube encima de la cabeza.
-      postura({ en: [99, 169], tronco: 30, cabeza: 20, piernaI: [[76, 236], 90], piernaD: [[74, 236], 90],
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 30, cabeza: 20, piernaI: [[74, 236], 90], piernaD: [[72, 236], 90],
         brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
       // 3. Las rodillas, al pecho, y los pies se despegan.
-      postura({ en: [124, 162], tronco: 2, cabeza: 0, piernaI: [-100, 175], piernaD: [-98, 173],
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 2, cabeza: 0, piernaI: [-100, 175], piernaD: [-98, 173],
         brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
       // 4. Las piernas, estiradas hacia el techo; los codos, encima de las muñecas.
-      postura({ en: [125, 162], tronco: 0, cabeza: 0, piernaI: [180, 180], piernaD: [178, 178],
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 0, cabeza: 0, piernaI: [180, 180], piernaD: [178, 178],
         brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] })
     ]
   },
@@ -1881,11 +2335,11 @@ const DIBUJOS = {
     suelo: true,
     fotogramas: [
       // 1. Sentada, con las piernas estiradas y las manos junto a la cadera.
-      postura({ en: [70, 230], tronco: 180, piernaI: [90, 90], piernaD: [88, 88], brazoI: [[76, 236], -90], brazoD: [[74, 236], -90] }),
+      postura({ en: [70, 230], tronco: 172, cabeza: 176, piernaI: [90, 90], piernaD: [88, 88], brazoI: [[82, 236], -90], brazoD: [[80, 236], -90] }),
       // 2. Empuja el suelo y baja los hombros: la cadera se despega.
-      postura({ en: [70, 227], tronco: 172, cabeza: 176, piernaI: [83, 90], piernaD: [82, 89], brazoI: [[80, 236], -90], brazoD: [[78, 236], -90] }),
+      postura({ en: [70, 228], tronco: 165, cabeza: 172, piernaI: [83, 90], piernaD: [82, 89], brazoI: [[82, 236], -90], brazoD: [[80, 236], -90] }),
       // 3. Las piernas, estiradas en horizontal.
-      postura({ en: [70, 225], tronco: 172, cabeza: 176, piernaI: [90, 90], piernaD: [89, 89], brazoI: [[80, 236], -90], brazoD: [[78, 236], -90] })
+      postura({ en: [70, 228], tronco: 165, cabeza: 172, piernaI: [90, 90], piernaD: [89, 89], brazoI: [[82, 236], -90], brazoD: [[80, 236], -90] })
     ]
   },
 
@@ -1953,6 +2407,101 @@ const DIBUJOS = {
       // 3. La otra mano se despega y va al costado.
       postura({ frente: true, en: [89, 130], tronco: 9, cabeza: 6, brazoI: [[91, 236], 0], brazoD: [78, 84],
         piernaI: [-126, -126], piernaD: [138, 138], profundidad: { piernaI: -10, piernaD: -10, brazoD: 10 } })
+    ]
+  },
+
+  'ver-cabeza-carpa': {
+    suelo: true,
+    fotogramas: [
+      // 1. De pie con las piernas estiradas, las manos y la cabeza en el suelo, en triángulo.
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 45, cabeza: 30, piernaI: [[50, 237], 90], piernaD: [[48, 237], 90],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
+      // 2. Los pies caminan hacia la cara hasta que la cadera queda encima de la cabeza.
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 26, cabeza: 16, piernaI: [[80, 237], 90], piernaD: [[78, 237], 90],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
+      // 3. Las piernas, juntas y estiradas, se despegan y suben despacio.
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 3, cabeza: 0, piernaI: [-100, -100], piernaD: [-98, -98],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] }),
+      // 4. Las piernas, en vertical.
+      postura({ fijo: ['cabeza', [125, 228]], tronco: 0, cabeza: 0, piernaI: [180, 180], piernaD: [178, 178],
+        brazoI: [[98, 236], 180], brazoD: [[96, 236], 180] })
+    ]
+  },
+
+  'ver-subida-agrupada': {
+    suelo: true,
+    fotogramas: [
+      // 1. En cuclillas, con las manos en el suelo delante de los pies.
+      postura({ en: [50, 205], tronco: 115, cabeza: 105, piernaI: [[60, 237], 90], piernaD: [[58, 237], 90],
+        brazoI: [[100, 236], -90], brazoD: [[98, 236], -90] }),
+      // 2. Los hombros, por delante de las manos y con los brazos estirados: los pies se despegan.
+      postura({ fijo: ['manoI', [100, 236]], tronco: 60, cabeza: 55, brazoI: [-20, -20], brazoD: [-18, -18],
+        piernaI: [20, -130], piernaD: [16, -134] }),
+      // 3. La cadera sube encima de los hombros, con las rodillas pegadas al pecho.
+      postura({ fijo: ['manoI', [100, 236]], tronco: 8, cabeza: 0, brazoI: [-8, -8], brazoD: [-6, -6],
+        piernaI: [-38, 168], piernaD: [-36, 166] }),
+      // 4. Los hombros vuelven encima de las manos y las piernas se estiran hacia el techo.
+      pinoPerfil({})
+    ]
+  },
+
+  'ver-subida-carpa': {
+    suelo: true,
+    fotogramas: [
+      // 1. Doblado hacia delante con las piernas estiradas, las manos en el suelo.
+      postura({ fijo: ['manoI', [100, 236]], tronco: 68, cabeza: 40, brazoI: [0, 0], brazoD: [2, 2], piernaI: [0, 0], piernaD: [-2, -2] }),
+      // 2. Los hombros, por delante de las manos: los pies se despegan, con las piernas juntas.
+      postura({ fijo: ['manoI', [100, 236]], tronco: 40, cabeza: 30, brazoI: [-20, -20], brazoD: [-18, -18], piernaI: [-28, -28], piernaD: [-30, -30] }),
+      // 3. La cadera, encima de los hombros, con el cuerpo muy cerrado y los pies cerca de las manos.
+      postura({ fijo: ['manoI', [100, 236]], tronco: 8, cabeza: 0, brazoI: [-10, -10], brazoD: [-8, -8], piernaI: [-22, -22], piernaD: [-24, -24] }),
+      // 4. Los hombros, encima de las manos, y las piernas suben juntas hasta el pino.
+      pinoPerfil({})
+    ]
+  },
+
+  'ver-cocodrilo': {
+    suelo: true,
+    fotogramas: [
+      // 1. En plancha con los pies en el suelo y los codos doblados, clavados a los lados del ombligo.
+      postura({ fijo: ['manoI', [110, 236]], tronco: 98, cabeza: 104, brazoI: [-76, 0], brazoD: [-74, 2],
+        piernaI: [[22, 237], 90], piernaD: [[20, 237], 90] }),
+      // 2. Hacia delante sobre los codos hasta que los pies se despegan: el cuerpo, recto y en horizontal.
+      postura({ fijo: ['manoI', [110, 236]], tronco: 90, cabeza: 100, brazoI: [-80, 0], brazoD: [-78, 2],
+        piernaI: [-90, -90], piernaD: [-88, -88] }),
+      // 3. El peso, a un brazo: la cadera se apoya en ese codo.
+      postura({ fijo: ['manoI', [110, 236]], tronco: 90, cabeza: 100, brazoI: [-80, 0], brazoD: [-78, 2],
+        piernaI: [-90, -90], piernaD: [-88, -88], profundidad: { tronco: 15 } }),
+      // 4. Despega la otra mano del suelo.
+      postura({ fijo: ['manoI', [110, 236]], tronco: 90, cabeza: 100, brazoI: [-80, 0], brazoD: [-80, 40],
+        piernaI: [-90, -90], piernaD: [-88, -88], profundidad: { tronco: 15, brazoD: -25 } })
+    ]
+  },
+
+  'ver-mexicano': {
+    suelo: true,
+    fotogramas: [
+      // 1. El pino, de perfil.
+      pinoPerfil({}),
+      // 2. Los hombros, por delante de las manos; la espalda se arquea y los pies bajan por detrás.
+      pinoPerfil({ tronco: -28, cabeza: -50, brazoI: [12, 12], brazoD: [14, 14], piernaI: [130, 130], piernaD: [128, 128] }),
+      // 3. Aguanta, con la mirada al frente.
+      pinoPerfil({ tronco: -45, cabeza: -70, brazoI: [18, 18], brazoD: [20, 20], piernaI: [78, 78], piernaD: [76, 76] }),
+      // 4. Vuelve al pino por el mismo camino.
+      pinoPerfil({})
+    ]
+  },
+
+  'ver-saltos': {
+    suelo: true,
+    fotogramas: [
+      // 1. El pino, un poco hacia el lado de la espalda.
+      pinoPerfil({ tronco: -6, brazoI: [-6, -6], brazoD: [-4, -4], piernaI: [174, 174], piernaD: [172, 172] }),
+      // 2. Hunde los hombros y dobla un poco las piernas.
+      pinoPerfil({ tronco: -6, brazoI: [-6, -6], brazoD: [-4, -4], piernaI: [190, 150], piernaD: [188, 148] }),
+      // 3. Empuja de golpe: las manos se despegan del suelo.
+      pinoPerfil({ fijo: ['manoI', [108, 226]], tronco: -4, brazoI: [-4, -4], brazoD: [-2, -2], piernaI: [176, 176], piernaD: [174, 174] }),
+      // 4. Cae un poco más allá, ya en el pino.
+      pinoPerfil({ fijo: ['manoI', [116, 236]] })
     ]
   },
 

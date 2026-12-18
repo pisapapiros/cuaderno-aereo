@@ -260,6 +260,9 @@ const HUESOS = [['cuello', 'cabeza'],
 // Articulaciones que, si no se mueven entre dos fotogramas, hacen de eje: el
 // cuerpo gira alrededor del agarre (manos en las correas, corvas en la barra…).
 const AGARRES = ['manoI', 'manoD', 'rodillaI', 'rodillaD', 'pieI', 'pieD', 'cadera'];
+// Brazos y piernas: de dónde salen, dónde se doblan y dónde acaban.
+const EXTREMIDADES = [['hombroI', 'codoI', 'manoI'], ['hombroD', 'codoD', 'manoD'],
+  ['cadera', 'rodillaI', 'pieI'], ['cadera', 'rodillaD', 'pieD']];
 const conHombros = f => ({ ...f, hombroI: f.hombroI || f.cuello, hombroD: f.hombroD || f.cuello });
 const anguloEntre = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
 const distancia = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -268,6 +271,23 @@ const polar = (p, grados, largo) => {
   const r = grados * Math.PI / 180;
   return [p[0] + Math.cos(r) * largo, p[1] + Math.sin(r) * largo];
 };
+
+// Lleva la punta de una extremidad (`fin`: una mano o un pie) a `objetivo`,
+// doblando el codo o la rodilla (`medio`) hacia el lado al que ya estaba
+// doblado y sin cambiar el largo de los huesos. Si no llega, se queda
+// estirada hacia él. Cambia `pose`.
+function alcanzar(pose, raiz, medio, fin, objetivo) {
+  const r = pose[raiz], m = pose[medio], f = pose[fin];
+  if (!r || !m || !f) return;
+  const l1 = distancia(r, m), l2 = distancia(m, f);
+  if (l1 < 1 || l2 < 1 || distancia(f, objetivo) < .2) return;
+  const d = Math.min(Math.max(distancia(r, objetivo), Math.abs(l1 - l2) + .01), l1 + l2 - .01);
+  const lado = Math.sign((f[0] - r[0]) * (m[1] - r[1]) - (f[1] - r[1]) * (m[0] - r[0])) || 1;
+  const abre = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) * 180 / Math.PI;
+  const hacia = anguloEntre(r, objetivo);
+  pose[medio] = polar(r, hacia + lado * abre, l1);
+  pose[fin] = polar(r, hacia, d);
+}
 
 // La pose a una fracción k del camino entre los fotogramas a y b. No se mueve
 // cada articulación en línea recta: se interpola el ángulo de cada hueso
@@ -300,6 +320,13 @@ function poseIntermedia(a, b, k, giro = 0, pivote = null, espejoForzado = null) 
   const destino = eje ? lerpPunto(a[eje], b[pareja(eje)], k) : lerpPunto(centroPose(a), centroPose(b), k);
   const origen = eje ? pose[eje] : centroPose(pose);
   for (const j in pose) pose[j] = [pose[j][0] + destino[0] - origen[0], pose[j][1] + destino[1] - origen[1]];
+  // Los demás apoyos que no se mueven (las dos manos y los pies en el suelo
+  // del puente, la otra mano en la correa…) también se quedan clavados a
+  // mitad de camino: el brazo o la pierna se doblan lo justo para seguir ahí.
+  for (const [raiz, medio, fin] of EXTREMIDADES) {
+    const fa = a[fin], fb = b[pareja(fin)];
+    if (fin !== eje && fa && fb && distancia(fa, fb) < 1.5) alcanzar(pose, raiz, medio, fin, lerpPunto(fa, fb, k));
+  }
   // Con espejo, a mitad de camino cada extremidad toma el nombre (y el tono) de
   // la que va a ser al llegar, para que el último fotograma no dé un salto.
   if (espejo && k >= .5) return Object.fromEntries(Object.entries(pose).map(([j, p]) => [pareja(j), p]));
@@ -341,7 +368,7 @@ function estadoDibujo(fig, i, j, k) {
   // Acroyoga y portes: el portor es otro monigote, que se anima igual. Con `apoyo`
   // (una articulación del ágil y una del portor), el ágil va pegado a esa
   // parte del portor mientras se mueve, en vez de ir cada uno por su lado.
-  let portor = null;
+  let portor = null, portor2 = null;
   if (A.portor && B.portor) {
     portor = poseIntermedia(A.portor, B.portor, k, giroEntre(fig, i, j, 'giroPortor'));
     const ap = conGiro.apoyo;
@@ -351,6 +378,12 @@ function estadoDibujo(fig, i, j, k) {
       const mover = [q[0] + d[0] - pose[ap[0]][0], q[1] + d[1] - pose[ap[0]][1]];
       for (const a in pose) pose[a] = [pose[a][0] + mover[0], pose[a][1] + mover[1]];
     }
+  }
+  // Banquina: el segundo portor, que no lleva ni giro ni apoyo.
+  if (A.portor2 && B.portor2) portor2 = poseIntermedia(A.portor2, B.portor2, k);
+  if (portor && !conGiro.espejo) {
+    agarres(pose, A, B, k, portor, 'portor');
+    if (portor2) agarres(pose, A, B, k, portor2, 'portor2');
   }
   const mismaForma = piezasA.length === piezasB.length
     && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length);
@@ -376,9 +409,48 @@ function estadoDibujo(fig, i, j, k) {
   if (portor) {
     estado.portor = portor;
     estado.profundidadPortor = profundidadEntre(A.profundidadPortor, B.profundidadPortor, k);
+    estado.zPortor = lerp(A.zPortor || 0, B.zPortor || 0, k);
     estado.portorDelante = !!(k < .5 ? A : B).portorDelante;
   }
+  if (portor2) {
+    estado.portor2 = portor2;
+    estado.profundidadPortor2 = profundidadEntre(A.profundidadPortor2, B.profundidadPortor2, k);
+    estado.zPortor2 = lerp(A.zPortor2 || 0, B.zPortor2 || 0, k);
+  }
   return estado;
+}
+
+// Los agarres entre el ágil y un portor (`campo`: 'portor' o 'portor2') que
+// están en los dos fotogramas (las manos cogidas, los pies del ágil en sus
+// manos, las manos del portor en sus tobillos…) no se sueltan a mitad de
+// camino. Si agarra una mano o un pie del portor, es su brazo o su pierna el
+// que se estira hasta el ágil; si no, el del ágil hasta el portor (las manos
+// del ágil en sus hombros). Cambia `pose` y `portor`.
+function agarres(pose, A, B, k, portor, campo) {
+  const cerca = 4;
+  const ajuste = (P, Q, fP, fQ, extremos) => {
+    for (const [raiz, medio, fin] of extremos) {
+      if (!fP(A)[fin] || !fP(B)[fin]) continue;
+      let mejor = null, dMejor = cerca;
+      for (const j of ARTICULACIONES) {
+        const qa = fQ(A)[j], qb = fQ(B)[j];
+        if (!qa || !qb) continue;
+        const da = distancia(fP(A)[fin], qa);
+        if (da < dMejor && distancia(fP(B)[fin], qb) < cerca) { mejor = j; dMejor = da; }
+      }
+      if (!mejor) continue;
+      // El hueco que había entre los dos en cada fotograma, interpolado.
+      const hueco = f => [fP(f)[fin][0] - fQ(f)[mejor][0], fP(f)[fin][1] - fQ(f)[mejor][1]];
+      const h = lerpPunto(hueco(A), hueco(B), k);
+      alcanzar(P, raiz, medio, fin, [Q[mejor][0] + h[0], Q[mejor][1] + h[1]]);
+    }
+  };
+  const delPortor = f => conHombros(f[campo]), delAgil = f => conHombros(f);
+  ajuste(portor, pose, delPortor, delAgil, EXTREMIDADES);
+  // Del ágil, solo lo que no agarra ya una mano o un pie del portor.
+  const libres = EXTREMIDADES.filter(([, , fin]) => !['manoI', 'manoD', 'pieI', 'pieD'].some(j =>
+    A[fin] && B[fin] && distancia(A[fin], delPortor(A)[j]) < cerca && distancia(B[fin], delPortor(B)[j]) < cerca));
+  ajuste(pose, portor, delAgil, delPortor, libres);
 }
 
 // El brazo y la pierna derechos (D) se pintan detrás del tronco y en un tono
@@ -392,7 +464,7 @@ function estadoDibujo(fig, i, j, k) {
 // la cabeza del portor y la otra por detrás. Con `portorDelante`, el brazo y
 // la pierna cercanos del portor van encima de todo (p. ej. sus brazos
 // abrazando los muslos del ágil).
-function svgDibujo(suelo, { pose, aparato, portor, portorDelante, alto = 240 }, etiqueta) {
+function svgDibujo(suelo, { pose, aparato, portor, portor2, portorDelante, alto = 240 }, etiqueta) {
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
   for (const [tipo, a, b] of aparato) {
@@ -431,9 +503,11 @@ function svgDibujo(suelo, { pose, aparato, portor, portorDelante, alto = 240 }, 
   let cuerpos = agil.lejos + agil.tronco + agil.cerca;
   if (portor) {
     const p = monigote(portor, ' portor');
+    // Banquina: el segundo portor, entero, detrás del primero.
+    const p2 = portor2 ? Object.values(monigote(portor2, ' portor')).join('') : '';
     cuerpos = portorDelante
-      ? agil.lejos + p.lejos + p.tronco + agil.tronco + agil.cerca + p.cerca
-      : agil.lejos + p.lejos + p.tronco + p.cerca + agil.tronco + agil.cerca;
+      ? agil.lejos + p2 + p.lejos + p.tronco + agil.tronco + agil.cerca + p.cerca
+      : agil.lejos + p2 + p.lejos + p.tronco + p.cerca + agil.tronco + agil.cerca;
   }
   // `alto` (en dibujos.js) amplía el lienzo para las figuras que no caben en
   // 240 de alto, con el suelo siempre abajo.
@@ -482,7 +556,8 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   if (fig.fotogramas.some(f => f.portor)) {
     const leyenda = document.createElement('p');
     leyenda.className = 'dib-leyenda';
-    leyenda.innerHTML = '<span class="punto"></span>Ágil <span class="punto portor"></span>Portor';
+    const portores = fig.fotogramas.some(f => f.portor2) ? 'Portores' : 'Portor';
+    leyenda.innerHTML = `<span class="punto"></span>Ágil <span class="punto portor"></span>${portores}`;
     wrap.append(leyenda);
   }
 
@@ -884,7 +959,7 @@ function dibujoCombo(pasos) {
     indices.forEach((i, m) => {
       const { giro, giroPortor, centroGiro, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el
-      // aire. Las de suelo (`deSuelo`: acroyoga, portes, acrobacias y verticales) lo llevan siempre.
+      // aire. Las de suelo (`deSuelo`: acroyoga, portes, banquina, acrobacias y verticales) lo llevan siempre.
       const deSuelo = !!APARATOS[paso.t.aparato].deSuelo;
       const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!fig.suelo) };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;

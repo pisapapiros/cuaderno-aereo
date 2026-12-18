@@ -1,11 +1,12 @@
 # Cuaderno Aéreo
 
 Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps), de
-acroyoga y portes (por parejas, en el suelo), de acrobacias de suelo (volteretas, ruedas,
-flic flac, mortales…) y de verticales (pino, cuervo, escuadra, subida en fuerza…) pensada
-para consultar desde el móvil durante el entrenamiento.
+acroyoga y portes (por parejas, en el suelo), de banquina (un ágil y dos portores), de
+acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales (pino,
+cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
+entrenamiento.
 
-- 125 figuras (36 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 149 figuras (44 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
@@ -99,6 +100,11 @@ Parte del repertorio de trapecio fijo (subida por corvas, de pie en la barra, cr
 detrás, estrella, planchas, bajadas…) sigue la progresión de la
 *Méthodologie trapézoïdale* de Yvette Challande. Los textos y los dibujos son propios.
 
+Las figuras por parejas y en grupo, las verticales nuevas (pino de cabeza en carpa,
+subidas agrupada y en carpa, cocodrilo, mexicano, saltitos) y muchos consejos, errores y
+progresiones de las que ya estaban vienen del capítulo 6 del mismo manual de la FEDEC,
+*Manual for Acrobatics: Handstand, hand to hand, banquine*.
+
 ### Acroyoga y portes
 
 Las figuras por parejas van en dos secciones: `aparato:'acroyoga'`, con el portor tumbado
@@ -120,8 +126,42 @@ igual, con `portor` en cada fotograma y, si hace falta, `apoyo` (para que el ág
 pegado a los pies o los hombros del portor mientras se mueve), `portorDelante` y `alto`
 (para las figuras de pie en los hombros, que no caben en el lienzo). Está explicado al
 principio de `dibujos.js`. Las posturas del portor que se repiten (`portorTumbado`,
-`portorSentadilla`, `portorCuclillas`, `portorDePie`, `portorMesa` y `portorDePieIzq`) están
-en la sección «Acroyoga y portes» del mismo archivo.
+`portorSentadilla`, `portorCuclillas`, `portorDePie`, `portorMesa`, `portorDePieIzq`,
+`portorSentadillaIzq`, `portorCuclillasIzq` y `portorAntebrazos`) están en la sección
+«Acroyoga y portes» del mismo archivo.
+
+Al animar, los agarres no se sueltan: si una mano o un pie del ágil está en el mismo
+sitio que una mano, un pie o un hombro del portor en los dos fotogramas, en la
+transición el brazo o la pierna se dobla para seguir ahí (con la misma cinemática
+inversa que mantiene quietos los apoyos en el suelo), en vez de separarse a mitad de
+camino.
+
+### Banquina
+
+La banquina (`aparato:'banquina'`, con `ban-`) es acrobacia en grupo: dos portores
+agarrados de las muñecas hacen una plataforma con las manos y lanzan al ágil hacia
+arriba. Lleva `deSuelo` y un `consejoCombo` propio (encadenar con colchonetas, alguien
+de seguridad y las señales del ritmo acordadas). Están la subida a la plataforma, los
+lanzamientos a suelo y a cuna, los mortales atrás (a suelo, a cuna y de vuelta a la
+plataforma), el lanzamiento a pino (*cascade*) y la courbette, del pino a de pie. El
+mortal a plataforma y la courbette terminan con el ágil de pie en la plataforma, así
+que en los combos se sigue con otro lanzamiento.
+
+Los dibujos tienen tres monigotes; el segundo portor va en `portor2` (se anima igual que
+`portor` y se pinta detrás). Hay dos vistas:
+
+- **De frente** (plataforma y lanzamientos a suelo y a cuna): el ágil, de frente entre
+  los dos portores, que van de perfil, frente a frente. En `dibujos.js`,
+  `banquineros({ plie })` da los dos portores, con la plataforma en (100, 168) de pie y en
+  (100, 177) con las rodillas dobladas, y `reflejar` pasa una pose al otro lado.
+- **De lado** (mortales, cascada y courbette), como en los dibujos del manual, para que
+  se vea el giro: el ágil, de perfil, y los portores, de frente, uno delante y otro al
+  fondo, un poco apartados para que se vean los dos. `banquinerosLado({ plie, arriba,
+  sueltas, plataforma })` los coloca: con la plataforma a la altura de la cadera, por
+  encima de la cabeza (`arriba`) o con las manos sueltas, listos para recoger. Sus brazos
+  van hacia el otro portor, así que se acortan en el dibujo, y el fotograma lleva
+  `zPortor` y `zPortor2`: en el 3D apartan a cada portor en profundidad (el de delante,
+  de espaldas) para que las manos se encuentren bajo el ágil.
 
 ### Acrobacias
 
@@ -159,7 +199,7 @@ En los dibujos:
 
 Los equilibrios sobre las manos, los antebrazos o la cabeza (pino a la pared, cuervo, pino
 de cabeza, escuadra, pino abierto y agrupado, pino de antebrazos, subida en fuerza, pino a
-una mano) van con `aparato:'verticales'`. Como las acrobacias, llevan `deSuelo: true` y
+una mano, cocodrilo, mexicano, saltitos…) van con `aparato:'verticales'`. Como las acrobacias, llevan `deSuelo: true` y
 `consejoCombo` (encadenar solo lo que se aguanta 10 segundos por separado y salir girando
 una mano, nunca en plátano).
 
@@ -276,7 +316,7 @@ La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercici
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
 - **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar). Con
-  acroyoga, portes, acrobacias y verticales no salen los de colgarse: el calentamiento es como «Sin aparato».
+  acroyoga, portes, banquina, acrobacias y verticales no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos
   (`bucle`, `ritmo`, `pausa`, `lineal`, `portada`) están explicados al
