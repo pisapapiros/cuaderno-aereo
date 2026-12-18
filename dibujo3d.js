@@ -255,15 +255,20 @@ const Dibujo3D = (() => {
   }
 
   // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
-  function escena({ pose, aparato, mira, profundidad, portor, profundidadPortor }) {
+  function escena({ pose, aparato, mira, profundidad, portor, profundidadPortor, zPortor, portor2, profundidadPortor2, zPortor2 }) {
     const P = levantar(pose, profundidad);
     const cuerpo = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color: 'cuerpo', borde: true }));
     // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
     cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));
     // Acroyoga y portes: el portor, otro muñeco igual, en el color del aparato y sin
     // pelo (así se distinguen también al girar). Se levanta igual que el ágil.
-    if (portor) {
-      const Q = levantar(portor, profundidadPortor);
+    // En banquina hay dos portores. Vistos de lado, `zPortor` los aparta en
+    // profundidad, uno hacia quien mira y otro hacia el fondo, frente a frente:
+    // el de delante (z > 0) está de espaldas, así que su profundidad se invierte.
+    for (const [q, prof, z] of [[portor, profundidadPortor, zPortor], [portor2, profundidadPortor2, zPortor2]]) {
+      if (!q) continue;
+      const Q = levantar(q, prof);
+      if (z) for (const j in Q) Q[j] = [Q[j][0], Q[j][1], (z > 0 ? -Q[j][2] : Q[j][2]) + z];
       cuerpo.push(...CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: Q[a], b: Q[b], ra, rb, sesgo, color: 'ap', borde: true })),
         { c: Q.cabeza, r: CABEZA, color: 'ap', borde: true });
     }
