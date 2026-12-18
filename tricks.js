@@ -1,23 +1,25 @@
+// `grupo`: dónde sale en la pantalla de elegir aparato. `muestra`: la figura
+// cuyo dibujo lo representa allí.
 const APARATOS = {
-  telas:  { nombre: 'Telas',       corto: 'TEL' },
-  cuerda: { nombre: 'Cuerda lisa', corto: 'CUE', breve: 'Cuerda' },
-  trapecio:{ nombre: 'Trapecio',   corto: 'TRA' },
-  straps: { nombre: 'Straps',      corto: 'STR',
+  telas:  { nombre: 'Telas',       corto: 'TEL', grupo: 'aereo', muestra: 'tel-bandera' },
+  cuerda: { nombre: 'Cuerda lisa', corto: 'CUE', breve: 'Cuerda', grupo: 'aereo', muestra: 'cue-sirena' },
+  trapecio:{ nombre: 'Trapecio',   corto: 'TRA', grupo: 'aereo', muestra: 'tra-media-luna' },
+  straps: { nombre: 'Straps',      corto: 'STR', grupo: 'aereo', muestra: 'str-straddle',
     consejoCombo: 'Alterna figuras colgada y en apoyo, y a uno y a dos brazos, para repartir la carga de los hombros, y trabaja los dos lados. Encadena solo lo que ya aguantas quieta; el balanceo y el giro, después.' },
   // En el suelo y por parejas: `deSuelo` quita del calentamiento lo de colgarse.
   // En acroyoga el portor está tumbado; en portes, de pie, de rodillas o a cuatro patas.
-  acroyoga: { nombre: 'Acroyoga',   corto: 'AYO', deSuelo: true },
-  portes:   { nombre: 'Portes',     corto: 'POR', deSuelo: true },
+  acroyoga: { nombre: 'Acroyoga',   corto: 'AYO', deSuelo: true, grupo: 'pareja', muestra: 'acr-avion' },
+  portes:   { nombre: 'Portes',     corto: 'POR', deSuelo: true, grupo: 'pareja', muestra: 'acr-sentada-hombros' },
   // Banquina: dos portores hacen una plataforma con las manos y lanzan al ágil.
-  banquina: { nombre: 'Banquina',   corto: 'BAN', deSuelo: true,
+  banquina: { nombre: 'Banquina',   corto: 'BAN', deSuelo: true, grupo: 'pareja', muestra: 'ban-plataforma',
     consejoCombo: 'Encadenad solo lo que os sale limpio por separado, con colchonetas, alguien de seguridad y las señales del ritmo acordadas. El ágil no se equilibra: lo hacen los portores.' },
   // En el suelo y sin aparato: volteretas, ruedas, mortales… `consejoCombo`
   // sustituye el consejo general (subir poco a poco) al final del combo.
-  acrobacias: { nombre: 'Acrobacias', corto: 'ACB', breve: 'Acrob.', deSuelo: true,
+  acrobacias: { nombre: 'Acrobacias', corto: 'ACB', breve: 'Acrob.', deSuelo: true, grupo: 'suelo', muestra: 'acb-rueda-lateral',
     consejoCombo: 'Trabaja cada figura por separado hasta que caigas siempre de pie y con control, y prueba la serie entera en colchoneta y con tu profe.' },
   // Equilibrios sobre las manos (y sobre la cabeza o los antebrazos). Como las
   // acrobacias: en el suelo y con su propio consejo de combo.
-  verticales: { nombre: 'Verticales', corto: 'VER', deSuelo: true,
+  verticales: { nombre: 'Verticales', corto: 'VER', deSuelo: true, grupo: 'suelo', muestra: 'acb-pino',
     consejoCombo: 'Encadena las formas sin bajar solo cuando aguantes cada una 10 segundos por separado. Si pierdes el equilibrio, sal girando una mano o en voltereta, nunca dejándote caer en plátano.' }
 };
 
