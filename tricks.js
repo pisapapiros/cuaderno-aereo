@@ -10,7 +10,11 @@ const APARATOS = {
   // En el suelo y sin aparato: volteretas, ruedas, mortales… `consejoCombo`
   // sustituye el consejo general (subir poco a poco) al final del combo.
   acrobacias: { nombre: 'Acrobacias', corto: 'ACB', breve: 'Acrob.', deSuelo: true,
-    consejoCombo: 'Trabaja cada figura por separado hasta que caigas siempre de pie y con control, y prueba la serie entera en colchoneta y con tu profe.' }
+    consejoCombo: 'Trabaja cada figura por separado hasta que caigas siempre de pie y con control, y prueba la serie entera en colchoneta y con tu profe.' },
+  // Equilibrios sobre las manos (y sobre la cabeza o los antebrazos). Como las
+  // acrobacias: en el suelo y con su propio consejo de combo.
+  verticales: { nombre: 'Verticales', corto: 'VER', deSuelo: true,
+    consejoCombo: 'Encadena las formas sin bajar solo cuando aguantes cada una 10 segundos por separado. Si pierdes el equilibrio, sal girando una mano o en voltereta, nunca dejándote caer en plátano.' }
 };
 
 // Progresiones que comparten varias figuras (campo `progresion`): los pasos
@@ -625,7 +629,7 @@ const TRUCOS = [
   // entra a las figuras hacia atrás (flic flac, mortal atrás, arabian) y la
   // paloma, al mortal adelante. Los mortales cierran la serie.
 
-  { id:'acb-voltereta-adelante', nombre:'Voltereta adelante', alias:'Forward roll', italiano:'Capovolta avanti', otros:['Voltereta hacia delante','Rol adelante','Front roll'], aparato:'acrobacias', nivel:1, inicio:true, desde:['acb-pino'],
+  { id:'acb-voltereta-adelante', nombre:'Voltereta adelante', alias:'Forward roll', italiano:'Capovolta avanti', otros:['Voltereta hacia delante','Rol adelante','Front roll'], aparato:'acrobacias', nivel:1,
     pasos:['De pie, con los brazos estirados al frente, agáchate en cuclillas.','Apoya las manos en el suelo a la anchura de los hombros, un poco por delante de los pies.','Mete la barbilla en el pecho, empuja con las piernas y rueda apoyando la nuca y la espalda, nunca la cabeza.','Agárrate las espinillas al rodar, para seguir hecho una bola, y levántate sin apoyar las manos.'],
     requisitos:['Ponerte en cuclillas y levantarte sin manos.','Cuello sin molestias.'],
     errores:['Apoyar la coronilla en vez de la nuca: el peso va al cuello.','Soltar las rodillas a mitad: te quedas tumbado.','Apoyar las manos para levantarte.'],
@@ -636,12 +640,6 @@ const TRUCOS = [
     requisitos:['Voltereta adelante.','Rodar adelante y atrás tumbado y hecho una bola (la mecedora).'],
     errores:['No empujar con las manos: todo el peso va al cuello.','Abrir la bola a mitad y quedarte atascado sobre la espalda.','Pasar la cabeza de lado.'],
     seguridad:'Empieza en un plano inclinado (una cuña), para que ruedes solo. Si notas el peso en el cuello, para y trabaja el empuje de brazos.' },
-
-  { id:'acb-pino', nombre:'Pino', alias:'Handstand', italiano:'Verticale', otros:['Vertical','Parada de manos'], aparato:'acrobacias', nivel:1,
-    pasos:['De pie, con los brazos arriba pegados a las orejas, da un paso largo al frente.','Baja las manos al suelo a la anchura de los hombros y lanza la pierna de atrás hacia arriba.','Junta las piernas arriba: cuerpo recto, hombros empujando el suelo, abdomen y glúteo apretados, mirada entre las manos.','Para bajar, baja una pierna y luego la otra, por el mismo camino.'],
-    requisitos:['Plancha con los brazos estirados, 30 segundos.','Pino contra la pared (de espaldas a ella, subiendo los pies por la pared), 30 segundos.'],
-    errores:['Doblar los brazos o hundir los hombros.','Arquear la espalda en forma de plátano en vez de apretar el abdomen.','Manos demasiado cerca o demasiado lejos del pie de delante.'],
-    seguridad:'Aprende a salir si te pasas: gira una mano y baja de lado, como en una rueda, o, en colchoneta, mete la barbilla y rueda.' },
 
   { id:'acb-puente', nombre:'Puente', alias:'Bridge', italiano:'Ponte', otros:['Backbend'], aparato:'acrobacias', nivel:1,
     pasos:['Túmbate boca arriba con las rodillas dobladas y los pies apoyados cerca del glúteo, a la anchura de la cadera.','Apoya las manos junto a las orejas, con los dedos hacia los hombros y los codos hacia el techo.','Empuja con las piernas y los brazos a la vez y sube la cadera hasta estirar los brazos.','Lleva los hombros por encima de las manos y mira al suelo. Para bajar, mete la barbilla y apoya la espalda despacio.'],
@@ -712,5 +710,74 @@ const TRUCOS = [
     pasos:['De pie, baja los brazos y dobla las rodillas, como para un mortal atrás.','Salta hacia arriba y hacia atrás y, nada más despegar, gira media vuelta: quedas de cara a donde vas.','Agrupa, metiendo la barbilla y subiendo las rodillas al pecho: terminas el giro como en un mortal adelante.','Abre y cae con los pies juntos y las rodillas dobladas, de cara a donde has saltado.'],
     requisitos:['Mortal atrás y mortal adelante seguros.','Saltos con media vuelta en el trampolín.'],
     errores:['Girar antes de despegar: sale torcido.','Saltar demasiado hacia atrás y quedarte sin altura para el mortal.','Abrir tarde.'],
-    seguridad:'Solo cuando tengas los dos mortales seguros. Apréndelo en el trampolín o en el foso, y con tu profe.' }
+    seguridad:'Solo cuando tengas los dos mortales seguros. Apréndelo en el trampolín o en el foso, y con tu profe.' },
+
+  // Verticales: equilibrios sobre las manos. El pino, que ya estaba en
+  // acrobacias, conserva su `id` con `acb-`. Las formas (abierto, agrupado, a
+  // una mano) se encadenan sin bajar del pino.
+
+  { id:'ver-pared', nombre:'Pino de cara a la pared', alias:'Chest-to-wall handstand', italiano:'Verticale al muro', otros:['Pino en la pared','Wall handstand','Verticale al muro frontale'], aparato:'verticales', nivel:1,
+    pasos:['En plancha, con los pies junto a la pared y las manos a la anchura de los hombros.','Sube los pies por la pared hasta que la cadera quede encima de los hombros, con el cuerpo en L.','Acerca las manos a la pared, una y otra, mientras subes los pies.','Quédate con el pecho hacia la pared y las manos a un palmo de ella: cuerpo recto, hombros empujando el suelo y mirada entre las manos. Para bajar, aleja las manos y baja los pies por la pared.'],
+    requisitos:['Plancha con los brazos estirados, 30 segundos.','Muñecas calientes y sin dolor al cargar peso.'],
+    errores:['Manos lejos de la pared: el cuerpo se queda en plátano.','Hombros hundidos o codos doblados.','Sacar la cabeza para mirar la pared: se arquea la espalda.'],
+    seguridad:'Antes de subir del todo, practica la salida: gira una mano y baja los pies de lado, como en una rueda.' },
+
+  { id:'acb-pino', nombre:'Pino', alias:'Handstand', italiano:'Verticale', otros:['Vertical','Parada de manos'], aparato:'verticales', nivel:1,
+    pasos:['De pie, con los brazos arriba pegados a las orejas, da un paso largo al frente.','Baja las manos al suelo a la anchura de los hombros y lanza la pierna de atrás hacia arriba.','Junta las piernas arriba: cuerpo recto, hombros empujando el suelo, abdomen y glúteo apretados, mirada entre las manos.','Para bajar, baja una pierna y luego la otra, por el mismo camino.'],
+    requisitos:['Plancha con los brazos estirados, 30 segundos.','Pino de cara a la pared, 30 segundos.'],
+    progresion:['Pino de espaldas a la pared: entra con la patada y apoya los talones.','Pino de cara a la pared, con las manos cada vez más cerca de ella.','Con la pared detrás, despega los talones y busca el equilibrio sin tocarla.','Pino agarrado, con alguien que te coloque las piernas (en Portes).','Libre: 5, 10 y 30 segundos.'],
+    errores:['Doblar los brazos o hundir los hombros.','Arquear la espalda en forma de plátano en vez de apretar el abdomen.','Manos demasiado cerca o demasiado lejos del pie de delante.'],
+    seguridad:'Aprende a salir si te pasas: gira una mano y baja de lado, como en una rueda, o, en colchoneta, mete la barbilla y rueda.' },
+
+  { id:'ver-cuervo', nombre:'Cuervo', alias:'Crow pose', italiano:'Corvo', otros:['Grulla','Kakasana','Bakasana','Crow'], aparato:'verticales', nivel:1,
+    pasos:['En cuclillas, apoya las manos en el suelo delante de los pies, a la anchura de los hombros y con los dedos abiertos.','Dobla los codos hacia atrás y apoya las rodillas en la parte de atrás de los brazos, cerca de las axilas.','Lleva el peso hacia delante, mirando al suelo por delante de las manos, hasta que los pies se despeguen solos.','Junta los pies y acércalos a los glúteos, con el abdomen activo, y aguanta.'],
+    requisitos:['Plancha con los brazos estirados, 30 segundos.','Cuclillas con los talones en el suelo o casi.'],
+    errores:['Mirarte los pies: el peso se va atrás y no despegas.','Abrir los codos hacia fuera: las rodillas resbalan.','Saltar para despegar en vez de llevar el peso adelante.'],
+    seguridad:'Pon un cojín o una colchoneta delante de las manos: si te vas hacia delante, apoyas ahí la frente.' },
+
+  { id:'ver-cabeza', nombre:'Pino de cabeza', alias:'Tripod headstand', italiano:'Verticale sulla testa', otros:['Trípode','Headstand','Sirsasana'], aparato:'verticales', nivel:1, inicio:true, desde:['ver-cuervo'],
+    pasos:['De rodillas, apoya las manos en el suelo a la anchura de los hombros y la parte alta de la cabeza por delante de ellas: cabeza y manos forman un triángulo, con los codos encima de las muñecas.','Estira las piernas y camina con los pies hacia la cara hasta que la cadera quede encima de la cabeza.','Recoge las rodillas al pecho y despega los pies del suelo, sin saltar.','Estira las piernas hacia el techo, juntas. Reparte el peso entre la cabeza y las manos.'],
+    requisitos:['Cuello sin molestias.','Abdomen para recoger las rodillas sin dar impulso.'],
+    errores:['Cabeza y manos en línea en vez de en triángulo: te caes de lado.','Todo el peso en la cabeza: empuja también con las manos.','Subir de un salto.'],
+    seguridad:'Si te pasas, mete la barbilla y rueda en voltereta. Si tienes molestias de cuello o de cervicales, no la hagas.',
+    progresion:['Con la cadera encima de la cabeza y los pies en el suelo, aguantando.','Con las rodillas apoyadas en los codos.','Con las piernas recogidas arriba.','Con las piernas estiradas.'] },
+
+  { id:'ver-escuadra', nombre:'Escuadra', alias:'L-sit', italiano:'Squadra', otros:['L-sit','Escuadra en el suelo'], aparato:'verticales', nivel:2,
+    pasos:['Sentada con las piernas estiradas y juntas, apoya las manos en el suelo junto a la cadera, con los dedos hacia delante.','Empuja el suelo con los brazos estirados y baja los hombros, lejos de las orejas: la cadera se despega.','Aprieta el abdomen y los muslos y levanta las piernas estiradas hasta la horizontal.'],
+    requisitos:['Sentada con las piernas estiradas, llegar a los pies con la espalda recta.','Despegar la cadera del suelo con las piernas dobladas, 15 segundos.'],
+    errores:['Hombros encogidos hacia las orejas.','Rodillas dobladas o piernas por debajo de la horizontal.','Codos doblados.'],
+    seguridad:'Carga mucho las muñecas: caliéntalas bien. Si los talones rozan el suelo, apoya las manos en dos bloques.',
+    progresion:['Con las rodillas dobladas, recogidas al pecho.','Una pierna estirada y la otra doblada, alternando.','En dos bloques o en paralelas bajas, que dejan sitio a los talones.','Las dos piernas estiradas.'] },
+
+  { id:'ver-abierto', nombre:'Pino abierto', alias:'Straddle handstand', italiano:'Verticale divaricata', otros:['Pino en straddle','Straddle'], aparato:'verticales', nivel:2, desde:['acb-pino','ver-agrupado','ver-subida-fuerza'],
+    pasos:['Desde el pino, con el cuerpo recto y los hombros empujando el suelo.','Abre las dos piernas hacia los lados a la vez, despacio y estiradas.','Aguanta con la cadera encima de los hombros y la espalda recta, corrigiendo con los dedos. Para cerrar, junta las piernas por el mismo camino.'],
+    requisitos:['Pino estable, 15 segundos.','Piernas abiertas a los lados a 90° o más.'],
+    errores:['Arquear la espalda al abrir.','Abrir una pierna antes que la otra.','Doblar las rodillas.'],
+    seguridad:'Si te pasas, sal girando una mano, como en una rueda.' },
+
+  { id:'ver-agrupado', nombre:'Pino agrupado', alias:'Tuck handstand', italiano:'Verticale raccolta', otros:['Tuck'], aparato:'verticales', nivel:2, desde:['acb-pino','ver-abierto'],
+    pasos:['Desde el pino, con el cuerpo recto.','Dobla las rodillas y bájalas despacio hacia el pecho, con los talones hacia los glúteos.','Aguanta con la cadera encima de las manos, empujando el suelo y corrigiendo con los dedos. Para salir, vuelve a estirar las piernas hacia el techo.'],
+    requisitos:['Pino estable, 15 segundos.'],
+    errores:['Dejar caer la cadera: el cuerpo se va hacia atrás.','Abrir las rodillas.','Hundir los hombros.'],
+    seguridad:'Si te pasas, sal girando una mano o mete la barbilla y rueda en colchoneta.' },
+
+  { id:'ver-antebrazos', nombre:'Pino de antebrazos', alias:'Forearm stand', italiano:'Verticale sugli avambracci', otros:['Pino de codos','Pincha mayurasana','Forearm handstand'], aparato:'verticales', nivel:2,
+    pasos:['De rodillas, apoya los antebrazos en el suelo, paralelos y a la anchura de los hombros, con las palmas hacia abajo.','Estira las piernas y camina con los pies hacia los codos hasta que la cadera quede alta, encima de los hombros.','Lanza una pierna hacia arriba y síguela con la otra, sin impulso de más.','Junta las piernas arriba: cuerpo recto, hombros encima de los codos y mirada al suelo entre las manos.'],
+    requisitos:['Plancha de antebrazos, 30 segundos.','Brazos estirados por encima de la cabeza, pegados a las orejas, sin arquear la espalda.'],
+    errores:['Codos que se abren hacia fuera.','Hombros que se hunden: empuja el suelo con los antebrazos.','Espalda arqueada en plátano.'],
+    seguridad:'Las primeras veces, con la pared detrás para no pasarte. Sin pared, si te pasas, gira y baja de lado.' },
+
+  { id:'ver-subida-fuerza', nombre:'Subida en fuerza', alias:'Straddle press', italiano:'Verticale di forza', otros:['Press','Press to handstand','Pino en fuerza'], aparato:'verticales', nivel:3,
+    pasos:['De pie con las piernas abiertas, dóblate hacia delante y apoya las manos en el suelo entre los pies, a la anchura de los hombros.','Lleva los hombros por delante de las manos y carga el peso en ellas hasta que los pies se despeguen solos.','Sube la cadera hasta encima de los hombros, con las piernas abiertas y estiradas, sin impulso.','Con la cadera arriba, vuelve a llevar los hombros encima de las manos y junta las piernas.'],
+    requisitos:['Pino estable, 30 segundos.','Sentada con las piernas abiertas, levantarlas del suelo.','Tronco al suelo con las piernas abiertas, o casi.'],
+    errores:['Saltar en vez de dejar que los pies se despeguen solos.','Doblar los brazos.','Dejar los hombros encima de las manos: la cadera no sube.'],
+    seguridad:'Practícala con la pared detrás o con alguien que te ayude por la cadera. Si te pasas, sal girando una mano.',
+    progresion:['Sentada con las piernas abiertas, levantarlas del suelo con las manos por delante (compresión).','Con los pies en un escalón o un plinto, más altos que las manos.','Bajada en fuerza desde el pino, despacio: la subida al revés.','Con la pared detrás, para no pasarte.'] },
+
+  { id:'ver-una-mano', nombre:'Pino a una mano', alias:'One arm handstand', italiano:'Verticale a un braccio', otros:['Pino a un brazo','OAHS'], aparato:'verticales', nivel:3, desde:['ver-abierto'],
+    pasos:['Desde el pino abierto, con las piernas bien abiertas.','Lleva el peso a una mano desplazando la cadera y los hombros hacia ese lado, sin girar el cuerpo.','Cuando casi no cargues la otra mano, despégala poco a poco, dejando antes solo las yemas, y llévala al costado. Para volver, apóyala y vuelve al centro.'],
+    requisitos:['Pino, 60 segundos.','Pino abierto, 60 segundos.'],
+    errores:['Girar la cadera hacia el lado de la mano libre.','Hundir el hombro de la mano de apoyo.','Cerrar las piernas antes de estar estable.'],
+    seguridad:'Carga mucho la muñeca y el hombro: tiempos cortos y alterna lados. Si pierdes el equilibrio, apoya la otra mano o gira y baja de lado.',
+    progresion:['En pino abierto, lleva el peso de una mano a otra sin despegar ninguna.','Deja solo las yemas de los dedos de la mano libre.','Con la mano libre en un bloque o tocando la pierna.','Libre, con las piernas abiertas.'] }
 ];
