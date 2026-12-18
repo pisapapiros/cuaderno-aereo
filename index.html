@@ -18,7 +18,7 @@
 </head>
 <body>
 <header>
-  <h1>Cuaderno Aéreo <span>· telas, cuerda, trapecio, straps, acroyoga, portes, banquina, acrobacias, verticales</span></h1>
+  <h1 class="titulo"><button class="titulo-aparato" type="button" id="aparato-actual" aria-haspopup="dialog" aria-controls="elegir"><span class="punto" aria-hidden="true"></span><span id="aparato-nombre">Cuaderno Aéreo</span></button></h1>
   <div class="tabs" role="tablist" aria-label="Sección">
     <button class="tab" type="button" role="tab" id="tab-figuras" aria-controls="view-figuras" aria-selected="true">Figuras</button>
     <button class="tab" type="button" role="tab" id="tab-combos" aria-controls="view-combos" aria-selected="false">Combos</button>
@@ -30,7 +30,6 @@
       <button class="icon-btn" type="button" id="f-favs" aria-pressed="false" aria-label="Solo las que estoy entrenando"></button>
       <button class="icon-btn" type="button" id="f-mas" aria-expanded="false" aria-controls="f-panel" aria-label="Más filtros"><span class="badge" id="f-badge" aria-hidden="true" hidden></span></button>
     </div>
-    <div class="segmentos" id="f-aparato" role="group" aria-label="Aparato"></div>
     <div class="panel-filtros" id="f-panel" hidden>
       <div class="ctl"><span class="ctl-label" id="lbl-f-nivel">Nivel</span><div class="chips" id="f-nivel" role="group" aria-labelledby="lbl-f-nivel"></div></div>
       <div class="ctl"><span class="ctl-label" id="lbl-f-solo">Mostrar solo</span><div class="chips" id="f-solo" role="group" aria-labelledby="lbl-f-solo"></div></div>
@@ -47,7 +46,7 @@
 <main>
   <section id="view-figuras" role="tabpanel" aria-labelledby="tab-figuras">
     <p class="count" id="count"></p>
-    <ul id="list"></ul>
+    <div id="list"></div>
   </section>
   <section id="view-combos" role="tabpanel" aria-labelledby="tab-combos" hidden>
     <div id="c-vista-generar">
@@ -86,6 +85,17 @@
   Guía de repaso, no un sustituto de tu profe.<br>Las caídas, siempre con colchoneta y supervisión.
 </footer>
 <div class="aviso" id="aviso" role="status"></div>
+<dialog id="elegir" aria-labelledby="elegir-titulo">
+  <div class="elegir">
+    <div class="elegir-top">
+      <p>Cuaderno Aéreo</p>
+      <button class="rep-icono" type="button" id="elegir-cerrar" aria-label="Cerrar"></button>
+    </div>
+    <h2 id="elegir-titulo" tabindex="-1">¿Qué entrenas hoy?</h2>
+    <div id="elegir-grupos"></div>
+    <button class="enlace elegir-todos" type="button" id="elegir-todos"></button>
+  </div>
+</dialog>
 <dialog id="sheet"><div class="sheet" id="sheet-body"></div></dialog>
 <dialog id="hoja-combo" aria-labelledby="hoja-combo-titulo"><div class="sheet" id="hoja-combo-body"></div></dialog>
 <dialog id="reproductor" aria-labelledby="rep-nombre"><div class="rep" id="rep"></div></dialog>

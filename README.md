@@ -8,7 +8,8 @@ entrenamiento.
 
 - 172 figuras (54 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
-- Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
+- Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
+- Búsqueda que ignora tildes y mira en todos los aparatos (primero las del tuyo), y filtros por nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
 - Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, en bucle, a tres alturas, con otra calidad de movimiento, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
@@ -79,12 +80,29 @@ estilos, imágenes y vídeos del propio sitio, y nada de código inline. Por eso
 
     python3 -m http.server 8777
 
+## Elegir aparato
+
+La app pregunta «¿Qué entrenas hoy?» la primera vez y se queda con la respuesta
+(`cuaderno-aereo:aparato`: la clave del aparato o `todos`). Se cambia tocando el
+título, que es el aparato elegido. Figuras, Combos y Rutinas salen de él:
+
+- **Figuras**: las del aparato por nivel; si buscas, las suyas y luego las de los
+  demás. Con «todas juntas», por aparato.
+- **Combos**: del aparato elegido, sin elegirlo en los ajustes. Con «todas juntas»
+  vuelve a salir allí.
+- **Rutinas**: solo deja elegir entre el aparato y «Sin aparato» (y nada en los de
+  suelo, que ya calientan sin colgarse).
+
+En `APARATOS` (al principio de `tricks.js`), `grupo` dice dónde sale en esa pantalla
+(`aereo`, `pareja` o `suelo`) y `muestra` qué figura lo representa (con dibujo). Las
+miniaturas de las listas son el último paso del dibujo, la figura ya hecha.
+
 ## Contenido
 
 Las figuras están en `tricks.js`. Añadir una es meter un objeto más en `TRUCOS`
 con `id`, `nombre`, `alias` (nombre en inglés), `italiano` (como se dice en las
 escuelas italianas, que a veces es el inglés tal cual), `aparato` (uno de `APARATOS`, al
-principio del archivo), `nivel` (1-3),
+principio del archivo; uno nuevo lleva también `grupo` y `muestra`, ver «Elegir aparato»), `nivel` (1-3),
 `pasos`, `requisitos`, y opcionalmente `otros` (nombres alternativos en español,
 inglés o italiano; salen en la ficha y cuentan para la búsqueda), `errores`, `seguridad`, `dinamico: true` (caídas, giros,
 batidos y demás figuras con impulso; salen en el filtro «Dinámicos») y `progresion`: los

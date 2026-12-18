@@ -77,6 +77,9 @@ try {
     if (MINUTOS.includes(g.minEstirar)) rut.minEstirar = g.minEstirar;
   }
 } catch (e) {}
+// El aparato de la app manda. «Sin aparato» se respeta si lo habías elegido,
+// salvo en los de suelo, que ya calientan así y no dejan elegirlo.
+if (state.aparato && (rut.aparato !== SIN_APARATO || APARATOS[state.aparato].deSuelo)) rut.aparato = state.aparato;
 const guardarAjustesRutina = () => {
   try {
     localStorage.setItem(RUTINAS_KEY, JSON.stringify({ aparato: rut.aparato, minCalentar: rut.minCalentar, zona: rut.zona, minEstirar: rut.minEstirar }));
@@ -195,20 +198,10 @@ function animacionEjercicio({ visible, etiqueta = () => '', cadaFrame = () => {}
   };
 }
 
-// Miniatura para la lista: la pose de portada, recortada a su tamaño.
+// Miniatura para la lista: la pose de portada (miniDibujo está en app.js).
 function miniatura(ex, aparato) {
-  const d = dibujoDe(ex, aparato), f = d.portada;
-  const estado = estadoDibujo(d, f, f, 1);
-  const span = document.createElement('span');
-  span.className = 'dibujo mini';
-  span.setAttribute('aria-hidden', 'true');
-  span.innerHTML = svgDibujo(false, estado, '');
-  const pts = ARTICULACIONES.map(j => estado.pose[j]).filter(Boolean);
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const lado = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 30;
-  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-  span.firstChild.setAttribute('viewBox', `${(cx - lado / 2).toFixed(1)} ${(cy - lado / 2).toFixed(1)} ${lado.toFixed(1)} ${lado.toFixed(1)}`);
-  return span;
+  const d = dibujoDe(ex, aparato);
+  return miniDibujo(d, d.portada);
 }
 
 /* ---------- Montar la rutina ---------- */
@@ -346,10 +339,11 @@ function buildRutinas() {
     chip('Calentar', () => rut.modo === 'calentar', () => setModoRutina('calentar', true), { cls: 'segmento' }),
     chip('Estirar', () => rut.modo === 'estirar', () => setModoRutina('estirar', true), { cls: 'segmento' })
   );
+  const conAparato = (b, k) => { b.dataset.ap = k; return b; };
   rEls.aparato.append(
-    ...Object.entries(APARATOS).map(([k, ap]) => chip(ap.breve || ap.nombre, () => rut.aparato === k, cambia(() => { rut.aparato = k; }),
-      { nombre: ap.breve ? ap.nombre : null })),
-    chip('Sin aparato', () => rut.aparato === SIN_APARATO, cambia(() => { rut.aparato = SIN_APARATO; }))
+    ...Object.entries(APARATOS).map(([k, ap]) => conAparato(chip(ap.breve || ap.nombre, () => rut.aparato === k, cambia(() => { rut.aparato = k; }),
+      { nombre: ap.breve ? ap.nombre : null }), k)),
+    conAparato(chip('Sin aparato', () => rut.aparato === SIN_APARATO, cambia(() => { rut.aparato = SIN_APARATO; })), SIN_APARATO)
   );
   rEls.zona.append(...Object.entries(ZONAS).map(([k, nombre]) =>
     chip(nombre, () => rut.zona === k, cambia(() => { rut.zona = k; }))));
@@ -360,6 +354,17 @@ function buildRutinas() {
   rEls.otra.addEventListener('click', () => { nuevaRutina(); pintarRutina(); });
   rEls.empezar.addEventListener('click', () => empezarRutina(rut.modo));
   pintarSemana();
+}
+
+// Al elegir aparato arriba, en el título (app.js). Con TODOS se queda el que
+// había, pero se vuelven a ver todos para elegir.
+function alCambiarAparato(ap) {
+  if (ap) {
+    rut.aparato = ap;
+    guardarAjustesRutina();
+    rutinas.calentar = null;
+  }
+  if (!rEls.vista.hidden) { pintarChips(); pintarRutina(); }
 }
 
 function setModoRutina(modo, elegido) {
@@ -384,7 +389,11 @@ function pintarRutina() {
   const modo = rut.modo, r = rutinaActual();
   r.consejo ||= azarDe(CONSEJOS[modo]);
   rEls.vista.style.setProperty('--ap', colorRutina(modo));
-  rEls.ctlAparato.hidden = modo !== 'calentar';
+  // Con un aparato elegido en la app solo queda elegir entre él y «Sin aparato».
+  // Los de suelo ya calientan sin colgarse: no hay nada que elegir.
+  const ap = state.aparato;
+  rEls.ctlAparato.hidden = modo !== 'calentar' || (!!ap && !!APARATOS[ap].deSuelo);
+  for (const b of rEls.aparato.children) b.hidden = !!ap && b.dataset.ap !== ap && b.dataset.ap !== SIN_APARATO;
   rEls.ctlZona.hidden = modo !== 'estirar';
   const minutos = Math.max(1, Math.round(duracionDe(r) / 60));
   rEls.titulo.textContent = modo === 'calentar'
@@ -430,7 +439,7 @@ function filaEjercicio(modo, it, i) {
   const li = document.createElement('li');
   li.dataset.id = it.ex.id;
   const fila = document.createElement('div');
-  fila.className = 'fila';
+  fila.className = 'fila con-mini';
   const btn = document.createElement('button');
   btn.className = 'card';
   btn.type = 'button';

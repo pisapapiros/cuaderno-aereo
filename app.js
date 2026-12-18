@@ -5,8 +5,22 @@ let favs = new Set();
 try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch (e) {}
 const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} };
 
+const tiene = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+
+// El aparato que has elegido, que se guarda en el navegador. Figuras, Combos y
+// Rutinas salen de él. TODOS es «Ver las figuras juntas»; si no hay nada
+// guardado, la app empieza preguntando.
+const APARATO_KEY = 'cuaderno-aereo:aparato';
+const TODOS = 'todos';
+let aparatoGuardado = null;
+try {
+  const a = localStorage.getItem(APARATO_KEY);
+  if (a === TODOS || tiene(APARATOS, a)) aparatoGuardado = a;
+} catch (e) {}
+
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const state = { q: '', aparato: null, nivel: null, soloFavs: false, soloDinamicos: false, soloAnimadas: false };
+// `aparato`: null con TODOS.
+const state = { q: '', aparato: aparatoGuardado === TODOS ? null : aparatoGuardado, nivel: null, soloFavs: false, soloDinamicos: false, soloAnimadas: false };
 const tieneAnimacion = t => typeof DIBUJOS !== 'undefined' && !!DIBUJOS[t.id];
 
 const els = {
@@ -14,7 +28,6 @@ const els = {
   favs: document.getElementById('f-favs'),
   mas: document.getElementById('f-mas'),
   badge: document.getElementById('f-badge'),
-  aparato: document.getElementById('f-aparato'),
   panel: document.getElementById('f-panel'),
   nivel: document.getElementById('f-nivel'),
   solo: document.getElementById('f-solo'),
@@ -22,7 +35,13 @@ const els = {
   list: document.getElementById('list'),
   count: document.getElementById('count'),
   sheet: document.getElementById('sheet'),
-  sheetBody: document.getElementById('sheet-body')
+  sheetBody: document.getElementById('sheet-body'),
+  titulo: document.getElementById('aparato-actual'),
+  tituloNombre: document.getElementById('aparato-nombre'),
+  elegir: document.getElementById('elegir'),
+  elegirGrupos: document.getElementById('elegir-grupos'),
+  elegirTodos: document.getElementById('elegir-todos'),
+  elegirCerrar: document.getElementById('elegir-cerrar')
 };
 
 /* ---------- Iconos ---------- */
@@ -35,6 +54,7 @@ const ICONOS = {
   pausa: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>',
   anterior: '<path d="M15 5l-7 7 7 7"/>',
   siguiente: '<path d="M9 5l7 7-7 7"/>',
+  abajo: '<path d="M6 9l6 6 6-6"/>',
   vuelta: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>',
   marcador: '<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',
@@ -91,18 +111,6 @@ function pintarFiltros() {
 
 function buildFilters() {
   const cambia = fn => () => { fn(); pintarFiltros(); render(); };
-  // La barra de aparatos se desliza de lado en un móvil estrecho: el que se
-  // pulsa se termina de mostrar entero.
-  const aparato = fn => e => {
-    cambia(fn)();
-    e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: movimientoReducido() ? 'auto' : 'smooth' });
-  };
-  els.aparato.append(
-    chip('Todos', () => state.aparato === null, aparato(() => { state.aparato = null; }), { cls: 'segmento' }),
-    ...Object.entries(APARATOS).map(([k, ap]) =>
-      chip(ap.breve || ap.nombre, () => state.aparato === k, aparato(() => { state.aparato = k; }),
-        { cls: 'segmento', nombre: ap.breve ? ap.nombre : null }))
-  );
   els.nivel.append(...[1, 2, 3].map(n =>
     chip(NIVELES[n], () => state.nivel === n, cambia(() => { state.nivel = state.nivel === n ? null : n; }))));
   els.solo.append(
@@ -123,8 +131,9 @@ function buildFilters() {
   });
 }
 
+// El aparato no filtra aquí: render() pone primero las del tuyo y, si buscas,
+// también enseña las de los demás.
 function matches(t) {
-  if (state.aparato && t.aparato !== state.aparato) return false;
   if (state.nivel && t.nivel !== state.nivel) return false;
   if (state.soloFavs && !favs.has(t.id)) return false;
   if (state.soloDinamicos && !t.dinamico) return false;
@@ -145,10 +154,12 @@ function iconoAnimacion(titulo) {
   return anim;
 }
 
-function card(t) {
+// Fila de una figura: su dibujo, el nombre y debajo lo que no diga ya el título
+// del grupo en que sale (el nivel, el aparato), con su nombre en inglés.
+function card(t, { conNivel = true, conAparato = false } = {}) {
   const li = document.createElement('li');
   const fila = document.createElement('div');
-  fila.className = 'fila';
+  fila.className = 'fila con-mini';
   fila.style.setProperty('--ap', `var(--${t.aparato})`);
   const btn = document.createElement('button');
   btn.className = 'card';
@@ -168,16 +179,9 @@ function card(t) {
   }
   const meta = document.createElement('div');
   meta.className = 'card-meta';
-  meta.textContent = `${APARATOS[t.aparato].nombre} · ${t.alias}`;
+  meta.textContent = [conAparato && APARATOS[t.aparato].nombre, conNivel && NIVELES[t.nivel], t.alias].filter(Boolean).join(' · ');
   main.append(name, meta);
-
-  const lvl = document.createElement('span');
-  lvl.className = 'level';
-  lvl.textContent = '●'.repeat(t.nivel) + '○'.repeat(3 - t.nivel);
-  lvl.setAttribute('aria-label', NIVELES[t.nivel]);
-
-  if (tieneAnimacion(t)) btn.append(main, iconoAnimacion('Con animación paso a paso'), lvl);
-  else btn.append(main, lvl);
+  btn.append(miniFigura(t), main);
 
   const star = document.createElement('button');
   star.className = 'star';
@@ -209,18 +213,69 @@ function toggleFav(id) {
   }
 }
 
+const figurasTxt = n => `${n} ${n === 1 ? 'figura' : 'figuras'}`;
+
+// Un grupo de la lista con su título: un nivel, un aparato u «En otros aparatos».
+function grupoFiguras(titulo, figuras, opciones, punto) {
+  const sec = document.createElement('section');
+  sec.className = 'grupo';
+  const h = document.createElement('h2');
+  h.className = 'grupo-titulo';
+  if (punto) {
+    const p = document.createElement('span');
+    p.className = 'punto';
+    p.style.setProperty('--ap', `var(--${punto})`);
+    h.append(p);
+  }
+  const n = document.createElement('span');
+  n.className = 'grupo-n';
+  n.textContent = String(figuras.length);
+  h.append(titulo, n);
+  const ul = document.createElement('ul');
+  ul.append(...figuras.map(t => card(t, opciones)));
+  sec.append(h, ul);
+  return sec;
+}
+
+// Con un aparato, sus figuras por nivel, de fácil a difícil. Si buscas, las de
+// tu aparato y después las de los demás. Con TODOS, por aparato.
 function render() {
+  const ap = state.aparato, buscando = !!state.q.trim();
   const found = TRUCOS.filter(matches);
-  els.list.replaceChildren(...found.map(card));
-  const figuras = n => `${n} ${n === 1 ? 'figura' : 'figuras'}`;
-  els.count.textContent = !found.length ? ''
-    : found.length < TRUCOS.length ? `${found.length} de ${figuras(TRUCOS.length)}`
-    : figuras(found.length);
-  if (!found.length) {
+  const aqui = ap ? found.filter(t => t.aparato === ap) : found;
+  const fuera = ap && buscando ? found.filter(t => t.aparato !== ap) : [];
+  const grupos = [];
+  if (!ap) {
+    for (const k of Object.keys(APARATOS)) {
+      const f = aqui.filter(t => t.aparato === k);
+      if (f.length) grupos.push(grupoFiguras(APARATOS[k].nombre, f, {}, k));
+    }
+  } else if (buscando) {
+    if (aqui.length) grupos.push(grupoFiguras(`En ${APARATOS[ap].nombre.toLowerCase()}`, aqui, {}));
+    if (fuera.length) grupos.push(grupoFiguras('En otros aparatos', fuera, { conAparato: true }));
+  } else {
+    for (const n of [1, 2, 3]) {
+      const f = aqui.filter(t => t.nivel === n);
+      if (f.length) grupos.push(grupoFiguras(NIVELES[n], f, { conNivel: false }));
+    }
+  }
+  els.list.replaceChildren(...grupos);
+
+  const total = ap ? TRUCOS.filter(t => t.aparato === ap).length : TRUCOS.length;
+  const marcadas = TRUCOS.filter(t => favs.has(t.id) && (!ap || t.aparato === ap)).length;
+  if (ap && buscando) {
+    els.count.textContent = [aqui.length && `${aqui.length} en ${APARATOS[ap].nombre.toLowerCase()}`,
+      fuera.length && `${fuera.length} en otros aparatos`].filter(Boolean).join(' · ');
+  } else {
+    els.count.textContent = !aqui.length ? ''
+      : (aqui.length < total ? `${aqui.length} de ${figurasTxt(total)}` : figurasTxt(total))
+        + (marcadas && !state.soloFavs ? ` · entrenas ${marcadas}` : '');
+  }
+  if (!grupos.length) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = state.soloFavs && !favs.size
-      ? 'Aún no has marcado ninguna figura. Toca la estrella de las que estés trabajando.'
+    p.textContent = state.soloFavs && !marcadas
+      ? `Aún no has marcado ninguna figura${ap ? ` de ${APARATOS[ap].nombre.toLowerCase()}` : ''}. Toca la estrella de las que estés trabajando.`
       : 'Nada por aquí. Prueba con otra búsqueda.';
     els.list.replaceChildren(p);
   }
@@ -518,6 +573,41 @@ function svgDibujo(suelo, { pose, aparato, portor, portor2, portorDelante, alto 
     + detras.join('')
     + cuerpos
     + delante.join('') + '</svg>';
+}
+
+// Miniatura para las listas: una pose del dibujo, recortada a su tamaño (con
+// los portores, si los hay). La usan las figuras y los ejercicios de Rutinas.
+function miniDibujo(fig, f) {
+  const estado = estadoDibujo(fig, f, f, 1);
+  const span = document.createElement('span');
+  span.className = 'dibujo mini';
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = svgDibujo(false, estado, '');
+  const pts = [estado.pose, estado.portor, estado.portor2].filter(Boolean)
+    .flatMap(p => ARTICULACIONES.map(j => p[j])).filter(Boolean);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const lado = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 30;
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  span.firstChild.setAttribute('viewBox', `${(cx - lado / 2).toFixed(1)} ${(cy - lado / 2).toFixed(1)} ${lado.toFixed(1)} ${lado.toFixed(1)}`);
+  return span;
+}
+
+// La de una figura es su último paso, la figura ya hecha (como abre la ficha).
+// Se hace una vez y se copia: la lista se vuelve a pintar con cada letra que buscas.
+const minis = new Map();
+function miniFigura(t) {
+  if (!minis.has(t.id)) {
+    const fig = typeof DIBUJOS !== 'undefined' && DIBUJOS[t.id];
+    let mini;
+    if (fig) mini = miniDibujo(fig, fig.fotogramas.length - 1);
+    else {
+      mini = document.createElement('span');
+      mini.className = 'dibujo mini';
+      mini.setAttribute('aria-hidden', 'true');
+    }
+    minis.set(t.id, mini);
+  }
+  return minis.get(t.id).cloneNode(true);
 }
 
 const movimientoReducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1045,10 +1135,12 @@ function buildComboControls() {
   });
 }
 
-// «Telas · hasta Intermedio · 4 figuras · Mezcla»
+// «Hasta Intermedio · 4 figuras · Mezcla». El aparato ya sale arriba, en el
+// título; con TODOS se elige en los ajustes y va al principio.
 function pintarResumen() {
   const b = txt => { const e = document.createElement('b'); e.textContent = txt; return e; };
-  const partes = [b(APARATOS[combo.aparato].nombre), ' · hasta ', b(NIVELES[combo.nivelMax]),
+  cEls.aparato.parentElement.hidden = !!state.aparato;
+  const partes = [...(state.aparato ? ['Hasta '] : [b(APARATOS[combo.aparato].nombre), ' · hasta ']), b(NIVELES[combo.nivelMax]),
     ' · ', b(String(combo.largo)), ' figuras · ', b(TIPOS[combo.tipo])];
   if (combo.animadas) partes.push(' · ', b('con animación'));
   cEls.resumen.replaceChildren(...partes);
@@ -1349,7 +1441,6 @@ document.getElementById('c-generar').addEventListener('click', mostrarCombo);
 // pasos o el dibujo de una figura, los combos guardados lo cogen solos.
 // { id, aparato, pasos: firma, creado: ms, nombre?: solo si se ha cambiado }
 const COMBOS_KEY = 'cuaderno-aereo:combos';
-const tiene = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
 const esGuardado = g => !!g && typeof g === 'object' && typeof g.id === 'string'
   && typeof g.pasos === 'string' && g.pasos !== '' && typeof g.aparato === 'string' && tiene(APARATOS, g.aparato)
   && typeof g.creado === 'number' && (g.nombre === undefined || typeof g.nombre === 'string');
@@ -1621,6 +1712,97 @@ function buildGuardados() {
   pintarGuardados();
 }
 
+/* ---------- El aparato: el título y la pantalla de elegir ---------- */
+
+const GRUPOS_APARATO = { aereo: 'Aéreos', pareja: 'En pareja o en grupo', suelo: 'En el suelo' };
+
+function pintarTitulo() {
+  const ap = state.aparato;
+  const nombre = ap ? APARATOS[ap].nombre : 'Todos los aparatos';
+  els.tituloNombre.textContent = nombre;
+  els.titulo.style.setProperty('--ap', ap ? `var(--${ap})` : 'var(--muted)');
+  els.titulo.setAttribute('aria-label', `${nombre}. Cambiar de aparato`);
+}
+
+function elegirAparato(a) {
+  aparatoGuardado = a;
+  try { localStorage.setItem(APARATO_KEY, a); } catch (e) {}
+  const ap = a === TODOS ? null : a;
+  if (ap === state.aparato) return;
+  state.aparato = ap;
+  // Combos y Rutinas pasan al aparato nuevo. Con TODOS se quedan como estaban.
+  if (ap && combo.aparato !== ap) {
+    combo.aparato = ap;
+    combo.ultimo = null;
+    pararPalmadas();
+    cEls.result.replaceChildren();
+  }
+  if (typeof alCambiarAparato === 'function') alCambiarAparato(ap);
+  pintarTitulo();
+  pintarResumen();
+  render();
+  if (!document.getElementById('view-combos').hidden && sub.vista === 'generar' && !cEls.result.childElementCount) mostrarCombo();
+  window.scrollTo(0, 0);
+}
+
+function abrirElegir() {
+  for (const b of els.elegirGrupos.querySelectorAll('.ap-tile')) {
+    const actual = b.dataset.ap === state.aparato;
+    b.querySelector('.ap-marca').hidden = !actual;
+    if (actual) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  }
+  // La primera vez no se puede cerrar sin elegir: no hay adónde volver.
+  els.elegirCerrar.hidden = !aparatoGuardado;
+  els.elegir.showModal();
+  els.elegir.scrollTop = 0;
+  // El foco, en la pregunta y no en la X: el lector de pantalla la lee primero.
+  document.getElementById('elegir-titulo').focus();
+}
+
+function buildElegir() {
+  const grupos = {};
+  for (const [k, ap] of Object.entries(APARATOS)) (grupos[tiene(GRUPOS_APARATO, ap.grupo) ? ap.grupo : 'otros'] ||= []).push(k);
+  for (const g of [...Object.keys(GRUPOS_APARATO), 'otros']) {
+    if (!grupos[g]) continue;
+    const h = document.createElement('h3');
+    h.textContent = GRUPOS_APARATO[g] || 'Otros';
+    const rejilla = document.createElement('div');
+    rejilla.className = 'elegir-rejilla';
+    rejilla.append(...grupos[g].map(k => {
+      const ap = APARATOS[k];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ap-tile';
+      b.dataset.ap = k;
+      b.style.setProperty('--ap', `var(--${k})`);
+      const nombre = document.createElement('span');
+      nombre.className = 'ap-nombre';
+      nombre.textContent = ap.nombre;
+      const cuenta = document.createElement('span');
+      cuenta.className = 'ap-cuenta';
+      cuenta.textContent = figurasTxt(TRUCOS.filter(t => t.aparato === k).length);
+      const marca = document.createElement('span');
+      marca.className = 'ap-marca';
+      marca.textContent = 'Ahora';
+      b.append(nombre, cuenta, marca);
+      const muestra = porId[ap.muestra] || TRUCOS.find(t => t.aparato === k && tieneAnimacion(t));
+      if (muestra) b.append(miniFigura(muestra));
+      b.addEventListener('click', () => { elegirAparato(k); els.elegir.close(); });
+      return b;
+    }));
+    els.elegirGrupos.append(h, rejilla);
+  }
+  els.elegirTodos.append(`Ver las ${TRUCOS.length} figuras juntas`, icono('siguiente'));
+  els.elegirTodos.addEventListener('click', () => { elegirAparato(TODOS); els.elegir.close(); });
+  els.elegirCerrar.append(icono('cerrar'));
+  els.elegirCerrar.addEventListener('click', () => els.elegir.close());
+  els.elegir.addEventListener('cancel', e => { if (!aparatoGuardado) e.preventDefault(); });
+  els.elegir.addEventListener('close', () => els.titulo.focus({ preventScroll: true }));
+  els.titulo.append(icono('abajo'));
+  els.titulo.addEventListener('click', abrirElegir);
+}
+
 /* ---------- Pestañas ---------- */
 
 // «Rutinas» (calentamiento y estiramiento) está en rutinas.js, que se carga después.
@@ -1644,12 +1826,16 @@ els.sheet.addEventListener('click', e => {
 });
 els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
+if (state.aparato) combo.aparato = state.aparato;
 buildFilters();
 buildComboControls();
 buildGuardados();
+buildElegir();
+pintarTitulo();
 pintarFiltros();
 pintarResumen();
 render();
+if (!aparatoGuardado) abrirElegir();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
