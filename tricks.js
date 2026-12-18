@@ -237,19 +237,19 @@ const TRUCOS = [
     errores:['Agrupar tarde y quedarse sin rotación.','Recibir con el hombro pasivo.'],
     seguridad:'La figura con más riesgo de la cuerda. Nunca sin supervisión directa, colchoneta gruesa y progresiones previas en suelo.' },
 
-  { id:'cue-trepada-pinza', nombre:'Trepada sin piernas', alias:'Straddle climb', otros:['Pike climb','Trepada en pinza','Rope climb without legs'], aparato:'cuerda', nivel:3,
+  { id:'cue-trepada-pinza', nombre:'Trepada sin piernas', alias:'Straddle climb', italiano:'Salita in squadra', otros:['Pike climb','Trepada en pinza','Rope climb without legs'], aparato:'cuerda', nivel:3,
     pasos:['Colgada de la cuerda, sube las piernas estiradas hasta la horizontal, en straddle o en carpa.','Sube una mano por encima de la otra sin bajar las piernas.','Sigue mano a mano, con los hombros activos y las piernas quietas.'],
     requisitos:['L colgada 10 segundos.','Dominadas.'],
     progresion:['Apréndela primero bajando: mano a mano hacia abajo, con las piernas arriba.','Subiendo, con las rodillas dobladas (agrupada).','Subiendo, con las piernas estiradas en straddle o en carpa.'],
     errores:['Dejar caer las piernas al cambiar de mano.','Balancearse para subir.'] },
 
-  { id:'cue-bandera', nombre:'Bandera en cuerda', alias:'Flag', otros:['Rope flag'], aparato:'cuerda', nivel:3,
+  { id:'cue-bandera', nombre:'Bandera en cuerda', alias:'Flag', italiano:'Bandiera', otros:['Rope flag'], aparato:'cuerda', nivel:3,
     pasos:['Agarra la cuerda con las dos manos, una arriba y otra más abajo, con los brazos estirados.','Empuja la mano de abajo hacia abajo y hacia fuera, con el brazo a 90° del cuerpo o algo más, nunca menos.','Separa el cuerpo de la cuerda, de lado y en línea, con los dos brazos estirados y tensos.'],
     requisitos:['Colgada activa sólida.','Plancha lateral en el suelo 30 segundos.'],
     errores:['Doblar los brazos.','Cerrar el brazo de abajo por debajo de 90°.','Cadera caída que rompe la línea.'],
     seguridad:'Mucha carga en los hombros: empieza con el cuerpo casi vertical y ábrelo poco a poco.' },
 
-  { id:'cue-colgada-corvas', nombre:'Colgada de corvas en cuerda', alias:'Hocks hang', otros:['Knee hang','Colgada de rodillas'], aparato:'cuerda', nivel:2, desde:['cue-trepada'],
+  { id:'cue-colgada-corvas', nombre:'Colgada de corvas en cuerda', alias:'Hocks hang', italiano:'Doppia poplitea', otros:['Knee hang','Colgada de rodillas'], aparato:'cuerda', nivel:2, desde:['cue-trepada'],
     pasos:['Desde la trepada en una pierna, engancha la cuerda con la corva de la otra.','Con la mano de abajo, pasa por debajo de las rodillas y empuja la cuerda hacia arriba mientras las rodillas la aprietan.','Baja la cadera con las puntas estiradas, apretando la cuerda detrás de las rodillas.','Suelta una mano y luego, despacio, la otra: cuelga cabeza abajo.'],
     requisitos:['Trepada en cuerda.','Invertida en cuerda.'],
     progresion:['Desde la trepada, a poca altura.','Desde un lazo de cuerda: pasa las piernas estiradas y algo separadas por el lazo, con las rodillas mirando arriba antes de doblarlas.'],
@@ -263,7 +263,7 @@ const TRUCOS = [
     errores:['Cuerpo blando al rodar.','No abrir los brazos al final: el crucifijo es lo que te frena.'],
     seguridad:'Colchoneta y supervisión. Empieza con media vuelta de envoltura y a poca altura.' },
 
-  { id:'cue-catcher', nombre:'Catcher', alias:'Catcher’s', otros:['Catchers','Catcher’s hang','Medio catcher'], aparato:'cuerda', nivel:2, desde:['cue-invertida'],
+  { id:'cue-catcher', nombre:'Catcher', alias:'Catcher’s', italiano:'Catcher', otros:['Catchers','Catch','Catcher’s hang','Medio catcher'], aparato:'cuerda', nivel:2, desde:['cue-invertida'],
     pasos:['Invierte y engancha la cuerda con la corva de una pierna: la cadera sube por encima de las manos.','Sujeta la cuerda en la ingle con la mano de abajo y busca la cola por encima de la cabeza, no por detrás de la espalda.','En cuanto agarres la cola, suelta la mano de la ingle.','Cuelga cabeza abajo con la cadera nivelada y relajada, y el cuerpo recto hacia el suelo.'],
     requisitos:['Invertida en cuerda sin impulso.','Llave de cadera en cuerda.'],
     progresion:['Medio catcher: solo hasta agarrar la cola, y deshaz.','Catcher completo, con las rodillas juntas.','Variantes: rodillas separadas o las dos piernas estiradas.'],
@@ -437,7 +437,7 @@ const TRUCOS = [
     errores:['Aflojar la rodilla que sujeta: el talón va siempre hacia el glúteo.','Soltar la pierna de golpe en vez de deslizarla.'],
     seguridad:'Practícala a poca altura y con colchoneta. Si notas que la corva resbala, vuelve a enganchar la otra pierna antes de hacer nada más.' },
 
-  { id:'tra-de-pie', nombre:'De pie en la barra', alias:'Standing', otros:['Equilibrio de pie','Stand'], aparato:'trapecio', nivel:1, desde:['tra-sentada','tra-subida-corvas','tra-skinners','tra-voltereta-adelante'],
+  { id:'tra-de-pie', nombre:'De pie en la barra', alias:'Standing', italiano:'In piedi sulla barra', otros:['Equilibrio de pie','Stand'], aparato:'trapecio', nivel:1, desde:['tra-sentada','tra-subida-corvas','tra-skinners','tra-voltereta-adelante'],
     pasos:['Desde sentada, sube las manos por las cuerdas por encima de la cabeza.','Sin mover las manos, tira de las cuerdas, sube la cadera y apoya los pies en la barra, junto a las cuerdas: quedas en cuclillas.','Estira las piernas hasta quedar de pie, con las manos a la altura de los hombros.','Para el equilibrio, suelta una mano y abre ese brazo.'],
     requisitos:['Sentada estable.'],
     errores:['Pisar la barra con la punta del pie: apoya el arco.','Dejar la cadera atrás, lejos de las cuerdas.'],
