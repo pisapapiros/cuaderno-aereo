@@ -23,9 +23,9 @@ const ZONAS = { completo: 'Completo', piernas: 'Piernas', espalda: 'Espalda', ho
 const REPARTO_ZONAS = [['piernas', .42], ['espalda', .28], ['hombros', .3]];
 const MINUTOS = [5, 10, 15];
 const SIN_APARATO = 'suelo';
-// Si el calentamiento lleva el grupo «En el aparato» (colgarse). Los
-// acroportes y las acrobacias (`deSuelo` en tricks.js) no tienen de dónde
-// colgarse: calientan como sin aparato.
+// Si el calentamiento lleva el grupo «En el aparato» (colgarse). Acroyoga,
+// portes y acrobacias (`deSuelo` en tricks.js) no tienen de dónde colgarse:
+// calientan como sin aparato.
 const calientaColgada = ap => ap !== SIN_APARATO && !APARATOS[ap].deSuelo;
 // En los estiramientos, cuanto más larga la rutina, más tiempo en cada postura.
 const ALARGA = { 5: 1, 10: 1.25, 15: 1.5 };
@@ -70,6 +70,7 @@ const rut = { modo: 'calentar', aparato: combo.aparato, minCalentar: 10, zona: '
 try {
   const g = JSON.parse(localStorage.getItem(RUTINAS_KEY) || '{}');
   if (g && typeof g === 'object') {
+    if (g.aparato === 'acroportes') g.aparato = 'acroyoga';   // antes de separarse en acroyoga y portes
     if (g.aparato === SIN_APARATO || tiene(APARATOS, g.aparato)) rut.aparato = g.aparato;
     if (MINUTOS.includes(g.minCalentar)) rut.minCalentar = g.minCalentar;
     if (tiene(ZONAS, g.zona)) rut.zona = g.zona;

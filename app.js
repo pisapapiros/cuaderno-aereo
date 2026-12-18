@@ -307,7 +307,7 @@ function poseIntermedia(a, b, k, giro = 0, pivote = null, espejoForzado = null) 
 }
 
 // Giro acumulado entre dos fotogramas (negativo si se va hacia atrás). Con
-// campo 'giroPortor', el del portor en los acroportes.
+// campo 'giroPortor', el del portor en las figuras por parejas.
 function giroEntre(fig, i, j, campo = 'giro') {
   let g = 0;
   for (let n = Math.min(i, j) + 1; n <= Math.max(i, j); n++) g += fig.fotogramas[n][campo] || 0;
@@ -338,7 +338,7 @@ function estadoDibujo(fig, i, j, k) {
   const piezasB = B.aparato || fig.aparato || [];
   const conGiro = j > i ? B : A;                       // el fotograma que tiene el giro
   const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), conGiro.centroGiro || null, conGiro.espejo ?? null);
-  // Acroportes: el portor es otro monigote, que se anima igual. Con `apoyo`
+  // Acroyoga y portes: el portor es otro monigote, que se anima igual. Con `apoyo`
   // (una articulación del ágil y una del portor), el ágil va pegado a esa
   // parte del portor mientras se mueve, en vez de ir cada uno por su lado.
   let portor = null;
@@ -385,7 +385,7 @@ function estadoDibujo(fig, i, j, k) {
 // más apagado: en los dibujos de perfil son los del lado lejano, y en los de
 // frente sirven para saber qué pierna pasa por delante.
 //
-// En los acroportes hay dos monigotes: el ágil (como en el resto de figuras)
+// En acroyoga y en portes hay dos monigotes: el ágil (como en el resto de figuras)
 // y el portor, en el color del aparato, porque es lo que hace de aparato.
 // Se pintan por capas: lo lejano del ágil, el portor y lo cercano del ágil,
 // así que en una sentada en hombros una pierna del ágil pasa por delante de
@@ -478,7 +478,7 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   etiqueta.setAttribute('aria-live', 'polite');
   ctrl.append(prev, etiqueta, next, play);
   wrap.append(lienzo, ctrl);
-  // En los acroportes, quién es quién: el portor va en el color del aparato.
+  // En las figuras por parejas, quién es quién: el portor va en el color del aparato.
   if (fig.fotogramas.some(f => f.portor)) {
     const leyenda = document.createElement('p');
     leyenda.className = 'dib-leyenda';
@@ -884,7 +884,7 @@ function dibujoCombo(pasos) {
     indices.forEach((i, m) => {
       const { giro, giroPortor, centroGiro, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el
-      // aire. Las de suelo (`deSuelo`: acroportes y acrobacias) lo llevan siempre.
+      // aire. Las de suelo (`deSuelo`: acroyoga, portes y acrobacias) lo llevan siempre.
       const deSuelo = !!APARATOS[paso.t.aparato].deSuelo;
       const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!fig.suelo) };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;
@@ -1269,10 +1269,17 @@ const tiene = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
 const esGuardado = g => !!g && typeof g === 'object' && typeof g.id === 'string'
   && typeof g.pasos === 'string' && g.pasos !== '' && typeof g.aparato === 'string' && tiene(APARATOS, g.aparato)
   && typeof g.creado === 'number' && (g.nombre === undefined || typeof g.nombre === 'string');
+// Acroportes se separó en acroyoga y portes: un combo guardado antes pasa al
+// aparato de su primera figura (y, si ya no queda ninguna, a acroyoga).
+const migrarGuardado = g => {
+  if (!g || typeof g !== 'object' || g.aparato !== 'acroportes' || typeof g.pasos !== 'string') return g;
+  const id = g.pasos.split('|').map(s => s.slice(1)).find(i => tiene(porId, i));
+  return { ...g, aparato: id ? porId[id].aparato : 'acroyoga' };
+};
 let guardados = [];
 try {
   const leidos = JSON.parse(localStorage.getItem(COMBOS_KEY) || '[]');
-  if (Array.isArray(leidos)) guardados = leidos.filter(esGuardado);
+  if (Array.isArray(leidos)) guardados = leidos.map(migrarGuardado).filter(esGuardado);
 } catch (e) {}
 const saveGuardados = () => { try { localStorage.setItem(COMBOS_KEY, JSON.stringify(guardados)); } catch (e) {} };
 
