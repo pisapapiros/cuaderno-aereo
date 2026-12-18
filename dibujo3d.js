@@ -260,7 +260,7 @@ const Dibujo3D = (() => {
     const cuerpo = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color: 'cuerpo', borde: true }));
     // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
     cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));
-    // Acroportes: el portor, otro muñeco igual, en el color del aparato y sin
+    // Acroyoga y portes: el portor, otro muñeco igual, en el color del aparato y sin
     // pelo (así se distinguen también al girar). Se levanta igual que el ágil.
     if (portor) {
       const Q = levantar(portor, profundidadPortor);
