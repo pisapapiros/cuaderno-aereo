@@ -6,11 +6,11 @@ acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 149 figuras (44 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 172 figuras (54 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Búsqueda que ignora tildes, filtros por aparato, nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
-- Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, relevo…), y la app puede dar las palmadas.
+- Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, en bucle, a tres alturas, con otra calidad de movimiento, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
@@ -104,6 +104,11 @@ Las figuras por parejas y en grupo, las verticales nuevas (pino de cabeza en car
 subidas agrupada y en carpa, cocodrilo, mexicano, saltitos) y muchos consejos, errores y
 progresiones de las que ya estaban vienen del capítulo 6 del mismo manual de la FEDEC,
 *Manual for Acrobatics: Handstand, hand to hand, banquine*.
+
+Casi todo el repertorio de straps (planchas, meat hook, bandera y cambios, apoyo y
+equilibrios, vueltas, caídas, pino, enrolladas…), sus correcciones y progresiones, los
+retos de bucle, alturas, calidades y contacto, y las rotaciones con goma del
+calentamiento vienen del capítulo 3 del mismo manual, *Aerial Straps*.
 
 ### Acroyoga y portes
 
@@ -252,6 +257,15 @@ En los dibujos:
   según hacia dónde mira la figura; si una figura de perfil mira al revés del
   convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
   El color del pelo es `--pelo` en `styles.css`.
+- **Straps**: las correas no cambian de largo, así que en cada figura la mano
+  que agarra se queda en el mismo punto y el cuerpo se mueve a su alrededor
+  (sube al apoyo, rueda, cae del pino). Colgando quieta, el centro del cuerpo
+  queda bajo la mano, y en las planchas la mano queda encima de él, con los
+  brazos en diagonal. Las figuras que suben por encima de las manos llevan
+  `alto`, y las del pino, las manos más abajo. Las poses de base (`colgadaS`,
+  `invertidaS`, `apoyoS`, `meathookS`, `banderaF`, `pinoS`…) y las correas
+  (`correas`, `correaSoloD`, `correasEnrolladas`, `correasPie`…) están en
+  `dibujos.js`, antes de las figuras.
 - **Vídeos**: campo opcional `video` en la figura. Puede ser un archivo del
   sitio (`video:'videos/tel-invertida.mp4'`), que se reproduce en la ficha al
   pulsar «Ver vídeo», o un enlace (`video:'https://…'`), que se abre fuera. Solo se admiten enlaces
@@ -315,7 +329,7 @@ aparato») o un estiramiento (completo o de una zona) de 5, 10 o 15 minutos.
 La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercicio
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
-- **Ejercicios**: están en `ejercicios.js` (29 de calentar y 24 de estirar). Con
+- **Ejercicios**: están en `ejercicios.js` (31 de calentar y 24 de estirar). Con
   acroyoga, portes, banquina, acrobacias y verticales no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos

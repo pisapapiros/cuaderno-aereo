@@ -297,25 +297,93 @@ const TRAPECIO_CRUZADO = y => [['anclaje', [60, 10]], ['anclaje', [140, 10]], ['
 
 // Straps: las dos correas cuelgan de un anclaje alto, fuera del dibujo, y
 // acaban en un lazo en cada muñeca. De perfil se ven como una sola correa.
+//
+// Las correas no cambian de largo: en una misma figura, la mano que agarra se
+// queda en el mismo punto y el cuerpo se mueve a su alrededor (sube al apoyo,
+// rueda, cae…). Casi todas llevan las manos en (100, 64), como la colgada; las
+// que suben por encima de las manos (el apoyo, los equilibrios, las vueltas)
+// llevan `alto` para que quepa la cabeza, y las del pino, las manos más abajo,
+// en (100, 150). Las figuras a un brazo (meat hook, bandera, cambios) cuelgan
+// de la mano derecha en (88, 64): la bandera, de frente, es muy larga.
+// Colgando quieta, el centro del cuerpo (más o menos, la cadera) queda bajo la
+// mano; en las planchas, la mano queda encima de él, con los brazos en
+// diagonal, no en vertical sobre los hombros.
 const correas = (x = 100) => [['linea', [x, -40], 'manoD'], ['lazo', 'manoD'], ['linea', [x, -40], 'manoI'], ['lazo', 'manoI']];
 // Con la correa de la mano derecha suelta, colgando en `p`.
 const correaSuelta = (p, x = 100) => [['linea', [x, -40], p], ['lazo', p], ['linea', [x, -40], 'manoI'], ['lazo', 'manoI']];
+// Con solo la mano derecha en su correa (la izquierda, suelta, colgando en `p`).
+const correaSoloD = (p, x = 88) => [['linea', [x, -40], p], ['lazo', p], ['linea', [x, -40], 'manoD'], ['lazo', 'manoD']];
+// Las dos correas en la misma muñeca, la derecha (balanceo a un brazo).
+const correasMano = (x = 100) => [['linea', [x - 2, -40], 'manoD'], ['linea', [x + 2, -40], 'manoD'], ['lazo', 'manoD']];
+// Enrolladas en los brazos: la correa baja hasta el codo, da la vuelta y sigue
+// por el antebrazo hasta el lazo.
+const correasEnrolladas = (x = 100) => [['linea', [x, -40], 'codoD'], ['envoltura', 'codoD'], ['linea', 'codoD', 'manoD'], ['lazo', 'manoD'],
+  ['linea', [x, -40], 'codoI'], ['envoltura', 'codoI'], ['linea', 'codoI', 'manoI'], ['lazo', 'manoI']];
+// Las dos correas enganchadas con el pie izquierdo, en el pino.
+const correasPie = (x = 100) => [['linea', [x, -40], 'pieI'], ['envoltura', 'pieI'], ['linea', 'pieI', 'manoD'], ['lazo', 'manoD'],
+  ['linea', 'pieI', 'manoI'], ['lazo', 'manoI']];
 
 // De perfil, con la mano izquierda en (x, y).
-const colgadaS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 180, brazoI: [168, 168], brazoD: [168, 168],
-  piernaI: [10, -4], piernaD: [8, -4], ...resto });
+const colgadaS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 180, brazoI: [172, 172], brazoD: [172, 172],
+  piernaI: [8, -2], piernaD: [5, -3], ...resto });
 // Invertida: cadera a la altura de las manos, brazos estirados y pegados al cuerpo.
-const invertidaS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 0, brazoI: [196, 196], brazoD: [196, 196],
-  piernaI: [182, 182], piernaD: [178, 178], ...resto });
-// Colgada alemana: brazos estirados por detrás, hombros en extensión.
-const alemanaS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 160, cabeza: 148, brazoI: [206, 206], brazoD: [206, 206],
-  piernaI: [14, 14], piernaD: [12, 12], ...resto });
+const invertidaS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 0, brazoI: [192, 192], brazoD: [192, 192],
+  piernaI: [183, 183], piernaD: [179, 179], ...resto });
+// Colgada alemana: brazos estirados por detrás, hombros en extensión. Los
+// hombros quedan por delante de las manos y los pies por detrás, en un arco
+// suave, para que el cuerpo cuelgue bajo el agarre.
+const alemanaS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], tronco: 155, cabeza: 145, brazoI: [210, 210], brazoD: [210, 210],
+  piernaI: [-28, -28], piernaD: [-31, -31], ...resto });
 // De frente, colgada con las manos a la altura y.
 const colgadaF = (y, resto) => postura({ frente: true, en: [100, y + 105], brazoI: [[86, y], -90], brazoD: [[114, y], 90],
   piernaI: [-3, 0], piernaD: [3, 0], ...resto });
 // De frente, invertida.
 const invertidaF = resto => postura({ frente: true, en: [100, 72], tronco: 0, brazoI: [[88, 71], -90], brazoD: [[112, 71], 90],
   piernaI: [182, 182], piernaD: [178, 178], ...resto });
+// Plancha frontal: horizontal, boca arriba y con la cabeza a la izquierda.
+const PLANCHA_FRONTAL = { tronco: 270, brazoI: [131, 131], brazoD: [131, 131], piernaI: [90, 90], piernaD: [89, 89] };
+
+// Gira los ángulos de una postura `g` grados, en el mismo sentido que `giro`
+// (positivo, en el de las agujas del reloj). Para las vueltas y las caídas
+// alrededor de las manos, en las que el cuerpo gira entero.
+const girarPose = (g, { tronco = 180, cabeza, brazoI = [0, 0], brazoD = [0, 0], piernaI = [0, 0], piernaD = [0, 0], ...resto }) => {
+  const m = v => Array.isArray(v[0]) ? v : [v[0] - g, v[1] - g, ...v.slice(2)];
+  return { ...resto, tronco: tronco - g, ...(cabeza === undefined ? {} : { cabeza: cabeza - g }),
+    brazoI: m(brazoI), brazoD: m(brazoD), piernaI: m(piernaI), piernaD: m(piernaD) };
+};
+// En apoyo, de perfil: el cuerpo por encima de las manos, con los brazos
+// estirados y las manos junto a la cadera.
+const APOYO = { tronco: 180, brazoI: [-4, -4], brazoD: [-4, -4], piernaI: [3, 0], piernaD: [-2, 0] };
+// En apoyo con el cuerpo en hueco, para las caídas.
+const APOYO_HUECO = { ...APOYO, cabeza: 172, piernaI: [8, 8], piernaD: [6, 6] };
+// En apoyo, agrupada: rodillas al pecho.
+const APOYO_AGRUPADO = { ...APOYO, brazoI: [-10, 0], brazoD: [-10, 0], piernaI: [125, -15], piernaD: [121, -19] };
+const apoyoS = (x, y, resto) => postura({ fijo: ['manoI', [x, y]], ...APOYO, ...resto });
+// Equilibrio frontal: horizontal, boca abajo, sobre las manos, que quedan bajo
+// la pelvis con los codos doblados.
+const equilibrioFrontal = resto => postura({ en: [92, 56], tronco: 92, cabeza: 105, brazoI: [[100, 64], 0], brazoD: [[100, 64], 0],
+  piernaI: [-95, -95], piernaD: [-93, -93], ...resto });
+// Pino en straps: las manos en (100, 150) y los hombros encima.
+const pinoS = resto => postura({ fijo: ['manoI', [100, 150]], tronco: 0, brazoI: [0, 0], brazoD: [0, 0],
+  piernaI: [186, 186], piernaD: [174, 174], ...resto });
+// Meat hook a un brazo, de perfil: la cadera pegada a la muñeca, el tronco
+// colgando hacia un lado y las piernas hacia el otro, como una Λ. Se llega
+// como a la invertida (la cabeza se va hacia atrás) y un poco más allá, así
+// que el tronco cuelga hacia la derecha y las piernas, por delante del pecho,
+// hacia la izquierda: es una carpa, no un arco. El brazo colgado va por el
+// tronco hasta la cadera, y el libre, junto a la oreja. Las piernas pesan
+// menos que el resto: quedan más lejos de la mano para equilibrar.
+const meathookS = resto => postura({ en: [86, 73], tronco: 30, cabeza: 32, brazoD: [[88, 64], 90], brazoI: [32, 32],
+  piernaI: [-40, -40], piernaD: [-37, -37], profundidad: { piernaI: 12, piernaD: 12 }, aparato: correaSoloD([84, 74]), ...resto });
+// Invertida a un brazo: el cuerpo en vertical, la mano colgada en la cadera
+// y el brazo libre hacia el suelo.
+const invertidaUnBrazoS = resto => postura({ fijo: ['manoD', [88, 64]], tronco: 0, brazoD: [192, 192], brazoI: [2, 2],
+  piernaI: [182, 182], piernaD: [178, 178], aparato: correaSoloD([84, 74]), ...resto });
+// Bandera de frente: horizontal y un poco cabeza abajo, colgada de la mano
+// derecha, que va detrás, junto a la cadera; el brazo libre sigue la línea del
+// tronco más allá de la cabeza.
+const banderaF = resto => postura({ frente: true, en: [88, 71], tronco: 76, cabeza: 80, brazoD: [[88, 64], 90], brazoI: [74, 74],
+  piernaI: [-101, -101], piernaD: [-97, -97], profundidad: { piernaI: 6, piernaD: -6 }, aparato: correaSoloD([84, 74]), ...resto });
 
 // ---------- Acroyoga y portes ----------
 //
@@ -840,7 +908,7 @@ const DIBUJOS = {
       // 3. Suelta: la cuerda se desenrolla y el cuerpo, estirado y tenso, rueda hacia abajo.
       postura({ giro: -135, tronco: -45, en: [104, 140], brazoI: [-40, -45], brazoD: [-55, -60], piernaI: [135, 135], piernaD: [131, 131] }),
       // 4. Frena abajo con la cadera y el abdomen activos.
-      postura({ giro: -63, tronco: 18, en: [104, 150], brazoI: [-25, -35], brazoD: [55, 50], piernaI: [-78, -12], piernaD: [145, 145] })
+      postura({ giro: -63, tronco: 18, en: [104, 146], brazoI: [-25, -35], brazoD: [55, 50], piernaI: [-78, -12], piernaD: [145, 145] })
     ]
   },
 
@@ -1501,23 +1569,70 @@ const DIBUJOS = {
     ]
   },
 
+  'str-batidos': {
+    aparato: correas(),
+    fotogramas: [
+      // 1. Detrás, un poco en arco: pecho y hombros abiertos, piernas atrás y la mirada al frente.
+      postura({ fijo: ['manoI', [100, 62]], tronco: 164, cabeza: 172, brazoI: [154, 154], brazoD: [154, 154], piernaI: [-28, -30], piernaD: [-30, -32] }),
+      // 2. Pasa por la vertical, con el cuerpo largo.
+      postura({ fijo: ['manoI', [100, 62]], tronco: 180, brazoI: [180, 180], brazoD: [180, 180], piernaI: [1, 0], piernaD: [-1, 0] }),
+      // 3. Delante, en hueco: los pies suben, los brazos empujan hacia atrás y la mirada va a los pies.
+      postura({ fijo: ['manoI', [100, 62]], tronco: 200, cabeza: 190, brazoI: [188, 188], brazoD: [188, 188], piernaI: [44, 44], piernaD: [42, 42] }),
+      // 4. Vuelve en hueco por la vertical, guiando con los talones; cada vez más pequeño, hasta quedarse quieta.
+      postura({ fijo: ['manoI', [100, 62]], tronco: 186, cabeza: 182, brazoI: [182, 182], brazoD: [182, 182], piernaI: [8, 6], piernaD: [6, 4] })
+    ]
+  },
+
+  'str-gran-balanceo': {
+    suelo: true,
+    aparato: correas(),
+    fotogramas: [
+      // 1. De pie bajo los straps, con las manos en los lazos y los brazos estirados.
+      postura({ en: [100, 166], brazoI: [180, 180], brazoD: [180, 180], piernaI: [2, 0], piernaD: [-2, 0] }),
+      // 2. Delante, en hueco: todo el cuerpo y las correas giran desde el anclaje.
+      postura({ fijo: ['manoI', [127, 61]], tronco: 195, cabeza: 200, brazoI: [192, 192], brazoD: [192, 192], piernaI: [35, 35], piernaD: [33, 33] }),
+      // 3. Detrás, un poco en arco, con los talones lejos del suelo.
+      postura({ fijo: ['manoI', [73, 61]], tronco: 165, cabeza: 160, brazoI: [168, 168], brazoD: [168, 168], piernaI: [-25, -25], piernaD: [-27, -27] }),
+      // 4. En el último balanceo atrás, una pequeña dominada antes de poner los pies.
+      postura({ fijo: ['manoI', [82, 62]], tronco: 176, brazoI: [215, 150], brazoD: [215, 150], piernaI: [4, 0], piernaD: [1, -2] })
+    ]
+  },
+
   'str-invertida': {
     aparato: correas(),
+    alto: 248,
     posicion: 2,
     fotogramas: [
       // 1. Colgada, rodillas al pecho.
-      colgadaS(100, 64, { piernaI: [140, 10], piernaD: [136, 6] }),
-      // 2. La cadera rueda hacia arriba con los brazos estirados y pegados al cuerpo.
-      postura({ giro: -120, fijo: ['manoI', [100, 64]], tronco: 300, brazoI: [140, 140], brazoD: [140, 140], piernaI: [260, 130], piernaD: [256, 126] }),
+      colgadaS(100, 64, { brazoI: [168, 168], brazoD: [168, 168], piernaI: [128, -22], piernaD: [124, -26] }),
+      // 2. La cadera rueda hacia arriba y atrás, agrupada, con los brazos estirados
+      // y bajando hacia el cuerpo: los hombros quedan detrás de las manos.
+      postura({ giro: -90, fijo: ['manoI', [100, 64]], tronco: 270, cabeza: 276, brazoI: [150, 150], brazoD: [150, 150], piernaI: [228, 68], piernaD: [224, 64] }),
       // 3. Piernas estiradas hacia el techo: cabeza abajo.
-      invertidaS(100, 64, { giro: -60 }),
+      invertidaS(100, 64, { giro: -90 }),
       // 4. Baja por el mismo camino hasta la colgada.
       colgadaS(100, 64, { giro: 180 })
     ]
   },
 
+  'str-invertida-batido': {
+    aparato: correas(),
+    alto: 248,
+    fotogramas: [
+      // 1. Batidos: en el hueco, las piernas por delante.
+      postura({ fijo: ['manoI', [100, 64]], tronco: 200, cabeza: 190, brazoI: [188, 188], brazoD: [188, 188], piernaI: [44, 44], piernaD: [42, 42] }),
+      // 2. Con el impulso hacia delante, la cadera sube y las piernas apuntan al techo.
+      postura({ giro: -65, fijo: ['manoI', [100, 64]], tronco: 265, brazoI: [155, 155], brazoD: [155, 155], piernaI: [175, 175], piernaD: [172, 172] }),
+      // 3. Invertida, brazos estirados y pegados al cuerpo.
+      invertidaS(100, 64, { giro: -95 }),
+      // 4. Frena el balanceo en la invertida.
+      invertidaS(100, 64)
+    ]
+  },
+
   'str-straddle': {
     aparato: correas(),
+    alto: 248,
     fotogramas: [
       // 1. De frente, invertida: abre las piernas por fuera de las correas.
       invertidaF({ piernaI: [215, 215], piernaD: [145, 145], profundidad: { piernaI: 16, piernaD: 16 } }),
@@ -1530,75 +1645,152 @@ const DIBUJOS = {
 
   'str-cascanueces': {
     aparato: correas(),
+    alto: 248,
     posicion: 2,
     fotogramas: [
-      // 1. De frente, invertida, abre las piernas.
-      invertidaF({ piernaI: [215, 215], piernaD: [145, 145], profundidad: { piernaI: 16, piernaD: 16 } }),
-      // 2. La pierna derecha pasa entre las dos correas: la correa izquierda queda entre las piernas.
-      invertidaF({ piernaI: [222, 222], piernaD: [180, 180], profundidad: { piernaI: 12 } }),
-      // 3. Junta las piernas con la correa en medio.
-      invertidaF({ piernaI: [190, 190], piernaD: [180, 180], profundidad: { piernaI: 12, piernaD: -10 } }),
-      // 4. Vuelve a la invertida por el mismo camino.
+      // 1. De frente, invertida, abre las piernas en straddle.
+      invertidaF({ piernaI: [215, 215], piernaD: [145, 145], profundidad: { piernaI: 12, piernaD: 12 } }),
+      // 2. Las piernas bajan abiertas a los lados, por delante de las correas; la cadera, en las muñecas.
+      invertidaF({ piernaI: [250, 250], piernaD: [110, 110], profundidad: { piernaI: 22, piernaD: 22 } }),
+      // 3. Piernas hacia fuera, un poco por debajo de la horizontal; la cadera
+      // empuja hacia las muñecas y la espalda se alarga.
+      invertidaF({ en: [100, 70], piernaI: [278, 278], piernaD: [82, 82], profundidad: { piernaI: 28, piernaD: 28 } }),
+      // 4. Cierra las piernas por el mismo camino: invertida.
       invertidaF()
     ]
   },
 
   'str-meathook': {
-    aparato: correas(),
-    posicion: 2,
+    aparato: correas(88),
     fotogramas: [
-      // 1. De frente, invertida, brazos pegados al cuerpo.
-      invertidaF(),
-      // 2. Las piernas, juntas y estiradas, se van hacia un lado, fuera del eje de las correas.
-      invertidaF({ en: [106, 76], tronco: -12, piernaI: [128, 128], piernaD: [124, 124], profundidad: { piernaI: 10, piernaD: 10 } }),
-      // 3. Línea larga, sin que la cadera caiga.
-      invertidaF({ en: [110, 80], tronco: -18, piernaI: [116, 116], piernaD: [112, 112], profundidad: { piernaI: 12, piernaD: 12 } }),
-      // 4. Vuelve a la invertida.
-      invertidaF()
+      // 1. Colgada, las piernas suben juntas y estiradas por delante.
+      colgadaS(88, 64, { brazoI: [164, 164], brazoD: [164, 164], piernaI: [92, 92], piernaD: [89, 89] }),
+      // 2. La cadera sube hasta las muñecas, girando hacia atrás como en la
+      // invertida, y los pies se van a un lado de las correas: el cuerpo se
+      // cierra en una Λ.
+      meathookS({ giro: -210, brazoI: [[86, 64], 90], aparato: correas(88) }),
+      // 3. Pega a la cadera el brazo del lado de las piernas y suelta la otra mano.
+      meathookS({ brazoI: [6, 10] }),
+      // 4. Brazo libre junto a la oreja, en la línea del tronco.
+      meathookS()
+    ]
+  },
+
+  'str-invertida-un-brazo': {
+    alto: 248,
+    fotogramas: [
+      // 1. Meat hook a un brazo.
+      meathookS(),
+      // 2. Abre la cadera: las piernas suben al techo, en la línea del tronco.
+      invertidaUnBrazoS({ brazoI: [-24, -24] }),
+      // 3. El brazo libre, estirado hacia el suelo; la mirada en los pies.
+      invertidaUnBrazoS(),
+      // 4. Cierra la cadera y vuelve al meat hook.
+      meathookS()
+    ]
+  },
+
+  'str-bandera': {
+    alto: 248,
+    fotogramas: [
+      // 1. De frente, invertida, con las dos manos detrás, junto a la cadera.
+      postura({ frente: true, en: [81, 65], tronco: 0, brazoI: [[74, 64], -90], brazoD: [[88, 64], 90], piernaI: [182, 182], piernaD: [178, 178],
+        profundidad: { brazoI: -12, brazoD: -12 }, aparato: correas(88) }),
+      // 2. Baja de lado, por delante de las correas, hasta la horizontal, con las dos manos todavía.
+      banderaF({ brazoI: [[86, 74], -90], aparato: correas(88) }),
+      // 3. Suelta una mano y la lleva junto a la cabeza; el brazo colgado, pegado a la espalda.
+      banderaF(),
+      // 4. Cabeza recta y mirada en la mano libre.
+      banderaF({ cabeza: 74, piernaI: [-104, -104], piernaD: [-96, -96] })
+    ]
+  },
+
+  'str-cambio-lento': {
+    alto: 248,
+    fotogramas: [
+      // 1. Meat hook a un brazo.
+      meathookS(),
+      // 2. Abre la cadera hasta la invertida a un brazo, con el brazo libre hacia el suelo.
+      invertidaUnBrazoS(),
+      // 3. Gira la muñeca y el hombro y baja de lado hasta la bandera.
+      banderaF(),
+      // 4. Vuelve girando antes la muñeca, sube a la invertida y cierra en el meat hook.
+      meathookS()
+    ]
+  },
+
+  'str-cambio-rapido': {
+    alto: 248,
+    fotogramas: [
+      // 1. En el meat hook, marca un tiempo con las piernas: arriba.
+      meathookS({ piernaI: [-28, -28], piernaD: [-25, -25] }),
+      // 2. Se estira hasta la vertical, con las piernas juntas cerca de la correa.
+      invertidaUnBrazoS({ brazoI: [-20, -20] }),
+      // 3. La muñeca gira y arrastra al cuerpo, que cae de lado a la bandera mirando al suelo.
+      banderaF({ cabeza: 60 }),
+      // 4. Se estira otra vez y, con medio giro, cierra en el meat hook.
+      meathookS()
     ]
   },
 
   'str-alemana': {
     aparato: correas(),
+    alto: 248,
     posicion: 2,
     fotogramas: [
-      // 1. Desde la invertida, las piernas siguen bajando por detrás.
-      postura({ giro: -20, fijo: ['manoI', [100, 64]], tronco: 20, brazoI: [170, 170], brazoD: [170, 170], piernaI: [250, 250], piernaD: [246, 246] }),
-      // 2. Los hombros van a extensión, con los brazos estirados.
-      postura({ giro: -90, fijo: ['manoI', [100, 64]], tronco: 110, brazoI: [190, 190], brazoD: [190, 190], piernaI: [-40, -40], piernaD: [-44, -44] }),
+      // 1. Desde invertida, las piernas siguen bajando por el otro lado, con los brazos estirados.
+      postura({ giro: -25, fijo: ['manoI', [100, 64]], tronco: 25, brazoI: [205, 205], brazoD: [205, 205], piernaI: [205, 205], piernaD: [203, 203] }),
+      // 2. Los hombros van a extensión, girando las muñecas.
+      postura({ giro: -95, fijo: ['manoI', [100, 64]], tronco: 120, cabeza: 112, brazoI: [215, 215], brazoD: [215, 215], piernaI: [-45, -45], piernaD: [-47, -47] }),
       // 3. Colgada alemana: brazos por detrás, aguanta un par de segundos.
-      alemanaS(100, 64, { giro: -50 }),
+      alemanaS(100, 64, { giro: -35 }),
       // 4. Vuelve por el mismo camino hasta la invertida.
-      invertidaS(100, 64, { giro: 160 })
+      invertidaS(100, 64, { giro: 155 })
     ]
   },
 
   'str-front-lever': {
-    aparato: correas(70),
+    aparato: correas(),
     fotogramas: [
-      // 1. Desde la invertida, empieza a bajar hacia delante, boca arriba, con el cuerpo recto.
-      postura({ giro: 45, fijo: ['manoI', [70, 64]], tronco: 315, brazoI: [185, 185], brazoD: [185, 185], piernaI: [135, 135], piernaD: [133, 133] }),
+      // 1. Desde la invertida, el cuerpo entero baja, boca arriba y sin doblar la cadera.
+      // La mano queda encima del centro del cuerpo: los brazos se van en diagonal.
+      postura({ giro: 45, fijo: ['manoI', [100, 64]], tronco: 315, brazoI: [150, 150], brazoD: [150, 150], piernaI: [135, 135], piernaD: [133, 133] }),
       // 2. Empuja las correas hacia la cadera con los brazos estirados.
-      postura({ giro: 25, fijo: ['manoI', [70, 64]], tronco: 290, brazoI: [180, 180], brazoD: [180, 180], piernaI: [110, 110], piernaD: [108, 108] }),
+      postura({ giro: 25, fijo: ['manoI', [100, 64]], tronco: 290, brazoI: [138, 138], brazoD: [138, 138], piernaI: [110, 110], piernaD: [108, 108] }),
       // 3. Cuerpo horizontal, boca arriba.
-      postura({ giro: 20, fijo: ['manoI', [70, 64]], tronco: 270, brazoI: [180, 180], brazoD: [180, 180], piernaI: [90, 90], piernaD: [89, 89] })
+      postura({ giro: 20, fijo: ['manoI', [100, 64]], ...PLANCHA_FRONTAL })
+    ]
+  },
+
+  'str-pom-pom': {
+    aparato: correas(),
+    fotogramas: [
+      // 1. Colgada activa, cuerpo recto.
+      colgadaS(100, 64),
+      // 2. El cuerpo entero sube por delante, sin doblar la cadera, empujando las correas.
+      postura({ giro: -45, fijo: ['manoI', [100, 64]], tronco: 225, brazoI: [146, 146], brazoD: [146, 146], piernaI: [45, 45], piernaD: [44, 44] }),
+      // 3. Plancha frontal: horizontal y boca arriba.
+      postura({ giro: -45, fijo: ['manoI', [100, 64]], ...PLANCHA_FRONTAL }),
+      // 4. Baja despacio, sin perder la línea, hasta la colgada.
+      colgadaS(100, 64, { giro: 90 })
     ]
   },
 
   'str-back-lever': {
-    aparato: correas(130),
+    aparato: correas(),
     fotogramas: [
-      // 1. Desde la colgada alemana, sube el cuerpo hasta la horizontal, mirando al suelo.
-      postura({ giro: 60, fijo: ['manoI', [130, 64]], tronco: 100, brazoI: [182, 182], brazoD: [182, 182], piernaI: [-82, -82], piernaD: [-84, -84] }),
-      // 2. Brazos estirados y escápulas activas.
-      postura({ giro: 8, fijo: ['manoI', [130, 64]], tronco: 92, brazoI: [180, 180], brazoD: [180, 180], piernaI: [-88, -88], piernaD: [-89, -89] }),
-      // 3. Glúteo y abdomen apretados: la cadera no cae.
-      postura({ giro: 2, fijo: ['manoI', [130, 64]], tronco: 90, brazoI: [180, 180], brazoD: [180, 180], piernaI: [-90, -90], piernaD: [-90, -90] })
+      // 1. Desde la colgada alemana, el cuerpo sube hasta casi la horizontal, mirando al suelo.
+      postura({ giro: 55, fijo: ['manoI', [100, 64]], tronco: 100, cabeza: 104, brazoI: [224, 224], brazoD: [224, 224], piernaI: [-80, -80], piernaD: [-82, -82] }),
+      // 2. Brazos estirados y cerca del cuerpo, escápulas activas.
+      postura({ giro: 8, fijo: ['manoI', [100, 64]], tronco: 92, brazoI: [227, 227], brazoD: [227, 227], piernaI: [-88, -88], piernaD: [-89, -89] }),
+      // 3. Glúteo y abdomen apretados, cabeza recta y la mirada un poco al frente.
+      postura({ giro: 2, fijo: ['manoI', [100, 64]], tronco: 90, cabeza: 98, brazoI: [229, 229], brazoD: [229, 229], piernaI: [-90, -90], piernaD: [-90, -90] })
     ]
   },
 
   'str-dislocacion': {
     aparato: correas(125),
+    alto: 248,
     fotogramas: [
       // 1. Invertida, el cuerpo se estira hacia arriba con las piernas juntas.
       invertidaS(125, 64, { piernaI: [184, 184], piernaD: [180, 180] }),
@@ -1611,45 +1803,262 @@ const DIBUJOS = {
     ]
   },
 
-  'str-batidos': {
+  'str-dislocacion-doblados': {
     aparato: correas(),
+    alto: 248,
     fotogramas: [
-      // 1. Arco: las piernas se van hacia atrás.
-      postura({ fijo: ['manoI', [100, 58]], tronco: 162, brazoI: [152, 152], brazoD: [152, 152], piernaI: [-30, -32], piernaD: [-32, -34] }),
-      // 2. Hueco: las piernas pasan por delante.
-      postura({ fijo: ['manoI', [100, 58]], tronco: 200, brazoI: [186, 186], brazoD: [186, 186], piernaI: [42, 42], piernaD: [40, 40] }),
-      // 3. Otra vez arco, encadenando desde el abdomen.
-      postura({ fijo: ['manoI', [100, 58]], tronco: 164, brazoI: [154, 154], brazoD: [154, 154], piernaI: [-28, -30], piernaD: [-30, -32] }),
-      // 4. Se frena hasta quedar quieta.
-      postura({ fijo: ['manoI', [100, 58]], tronco: 180, brazoI: [168, 168], brazoD: [168, 168], piernaI: [1, 0], piernaD: [-1, 0] })
-    ]
-  },
-
-  'str-invertida-batido': {
-    aparato: correas(),
-    fotogramas: [
-      // 1. Batidos: en el hueco, las piernas por delante.
-      postura({ fijo: ['manoI', [100, 64]], tronco: 200, brazoI: [186, 186], brazoD: [186, 186], piernaI: [42, 42], piernaD: [40, 40] }),
-      // 2. Con el impulso hacia delante, la cadera sube: piernas hacia el techo.
-      postura({ giro: -70, fijo: ['manoI', [100, 64]], tronco: 270, brazoI: [180, 180], brazoD: [180, 180], piernaI: [180, 180], piernaD: [176, 176] }),
-      // 3. Invertida, brazos estirados y pegados al cuerpo.
-      invertidaS(100, 64, { giro: -90 }),
-      // 4. Frena el balanceo en la invertida.
-      invertidaS(100, 64)
+      // 1. Desde la invertida en carpa, la cadera sale hacia arriba y atrás, con los brazos abriéndose.
+      postura({ giro: -50, fijo: ['manoI', [100, 64]], tronco: 50, brazoI: [200, 200, 0.6], brazoD: [200, 200, 0.6], piernaI: [215, 215], piernaD: [212, 212] }),
+      // 2. Mientras baja la cadera, dobla los brazos y cierra bien las manos.
+      postura({ giro: -80, fijo: ['manoI', [100, 64]], tronco: 130, brazoI: [240, 170], brazoD: [240, 170], piernaI: [-40, -40], piernaD: [-43, -43] }),
+      // 3. Pasa por la vertical con el cuerpo recto y los brazos doblados.
+      postura({ giro: -50, fijo: ['manoI', [100, 64]], tronco: 180, brazoI: [225, 140], brazoD: [225, 140], piernaI: [1, 0], piernaD: [-1, 0] }),
+      // 4. Sigue por delante hasta la invertida en carpa, estirando los brazos a la vez.
+      invertidaS(100, 64, { giro: -180, piernaI: [200, 200], piernaD: [197, 197] })
     ]
   },
 
   'str-inlocate': {
     aparato: correas(),
+    alto: 248,
     fotogramas: [
       // 1. Colgada alemana, con un balanceo controlado.
-      alemanaS(100, 64, { tronco: 150, piernaI: [8, 8], piernaD: [6, 6] }),
+      alemanaS(100, 64, { tronco: 150, cabeza: 140, piernaI: [-36, -36], piernaD: [-39, -39] }),
       // 2. Empuja las correas hacia abajo y sube la cadera.
-      postura({ giro: 70, fijo: ['manoI', [100, 64]], tronco: 80, brazoI: [195, 195], brazoD: [195, 195], piernaI: [230, 230], piernaD: [226, 226] }),
+      postura({ giro: 70, fijo: ['manoI', [100, 64]], tronco: 80, cabeza: 84, brazoI: [225, 225], brazoD: [225, 225], piernaI: [-125, -125], piernaD: [-128, -128] }),
       // 3. Gira por los hombros hasta la invertida.
       invertidaS(100, 64, { giro: 80 }),
       // 4. Recibe la invertida con los hombros activos.
       invertidaS(100, 64)
+    ]
+  },
+
+  'str-subida-fuerza': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. Colgada, con las muñecas un poco dobladas sobre los lazos y el cuerpo recto.
+      colgadaS(100, 64, { brazoI: [176, 176], brazoD: [176, 176], piernaI: [2, 0], piernaD: [-1, 0] }),
+      // 2. Tira hasta tener las manos delante del pecho, con los codos pegados al cuerpo.
+      postura({ fijo: ['manoI', [100, 64]], tronco: 180, brazoI: [8, 172], brazoD: [8, 172], piernaI: [6, 4], piernaD: [3, 2] }),
+      // 3. Gira las muñecas y pasa el pecho por encima de las manos: los codos, atrás y arriba.
+      postura({ en: [88.5, 86.7], tronco: 150, cabeza: 156, brazoI: [[100, 64], -90], brazoD: [[100, 64], -90], piernaI: [-8, -8], piernaD: [-10, -10] }),
+      // 4. Empuja hasta estirar los brazos: apoyo, con las manos junto a la cadera.
+      apoyoS(100, 64)
+    ]
+  },
+
+  'str-balanceo-apoyo': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, brazos estirados y bloqueados, puños junto a la cadera.
+      apoyoS(100, 64),
+      // 2. Las piernas van por delante con el cuerpo tenso: el cuerpo gira bajo los hombros.
+      apoyoS(100, 64, { tronco: 205, cabeza: 200, piernaI: [28, 28], piernaD: [25, 25] }),
+      // 3. Las piernas pasan atrás, sin doblar los codos ni hundir los hombros.
+      apoyoS(100, 64, { tronco: 158, cabeza: 162, piernaI: [-26, -26], piernaD: [-29, -29] }),
+      // 4. Frena hasta quedarse quieta en el apoyo.
+      apoyoS(100, 64)
+    ]
+  },
+
+  'str-equilibrio-frontal': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, con los puños cerrados.
+      apoyoS(100, 64),
+      // 2. Hombros un poco atrás, brazos doblados y manos en la pelvis.
+      postura({ en: [95, 62], tronco: 186, cabeza: 180, brazoI: [[100, 64], -90], brazoD: [[100, 64], -90], piernaI: [2, 0], piernaD: [-1, 0] }),
+      // 3. Inclinada hasta la horizontal, boca abajo, con las manos bajo el centro del cuerpo.
+      equilibrioFrontal()
+    ]
+  },
+
+  'str-bandera-apoyo': {
+    alto: 270,
+    fotogramas: [
+      // 1. Equilibrio frontal: pasa el peso a un brazo.
+      equilibrioFrontal({ aparato: correas() }),
+      // 2. Gira la pelvis, de lado, con la pierna de atrás estirada hacia atrás.
+      postura({ frente: true, en: [96, 54], tronco: 96, cabeza: 100, brazoD: [[100, 64], 0], brazoI: [[104, 60], 0], piernaI: [-98, -98], piernaD: [-90, -90],
+        profundidad: { piernaD: -25 }, aparato: correas() }),
+      // 3. Brazo de apoyo estirado y el libre junto a la cabeza: tumbada de lado, en arco.
+      postura({ frente: true, en: [100, 56], tronco: 96, cabeza: 102, brazoD: [[100, 64], 0], brazoI: [100, 100], piernaI: [-98, -98], piernaD: [-92, -92],
+        profundidad: { piernaD: -20, tronco: -10 }, aparato: correaSoloD([96, 74], 100) }),
+      // 4. Vuelve a poner la mano libre bajo la pelvis y pasa el peso.
+      equilibrioFrontal({ aparato: correas() })
+    ]
+  },
+
+  'str-equilibrio-dorsal': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, con el agarre bloqueado.
+      apoyoS(100, 64),
+      // 2. Brazos doblados, el dorso de las manos contra los glúteos.
+      postura({ en: [106, 66], tronco: 176, cabeza: 172, brazoI: [[100, 64], -90], brazoD: [[100, 64], -90], piernaI: [4, 2], piernaD: [0, 0] }),
+      // 3. Inclinada hacia atrás hasta la horizontal, boca arriba, mirándose los pies.
+      postura({ en: [106, 58], tronco: 270, cabeza: 250, brazoI: [[100, 64], 0], brazoD: [[100, 64], 0], piernaI: [90, 90], piernaD: [92, 92] }),
+      // 4. Busca el equilibrio abriendo o cerrando un poco las piernas.
+      postura({ en: [106, 58], tronco: 270, cabeza: 250, brazoI: [[100, 64], 0], brazoD: [[100, 64], 0], piernaI: [88, 88], piernaD: [94, 94],
+        profundidad: { piernaI: 14, piernaD: -14 } })
+    ]
+  },
+
+  'str-vueltas-adelante': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, agrupada.
+      apoyoS(100, 64, APOYO_AGRUPADO),
+      // 2. Rueda hacia delante en bloque, con los codos pegados al cuerpo.
+      apoyoS(100, 64, { ...girarPose(90, APOYO_AGRUPADO), giro: 90 }),
+      // 3. Cabeza abajo, agrupada, con la cadera junto a las manos.
+      apoyoS(100, 64, { ...girarPose(180, APOYO_AGRUPADO), giro: 90 }),
+      // 4. Sigue rodando hasta el apoyo, lista para otra vuelta.
+      apoyoS(100, 64, { ...APOYO_AGRUPADO, giro: 180 })
+    ]
+  },
+
+  'str-kip-adelante': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. Invertida, piernas al techo y manos pegadas al cuerpo.
+      invertidaS(100, 64),
+      // 2. Las piernas caen en carpa por delante de la cara.
+      invertidaS(100, 64, { piernaI: [282, 282], piernaD: [278, 278] }),
+      // 3. Golpe de cadera: el cuerpo se abre, las piernas bajan y el pecho sube por encima de las manos.
+      postura({ giro: 145, fijo: ['manoI', [100, 64]], tronco: 215, cabeza: 205, brazoI: [20, 20], brazoD: [20, 20], piernaI: [25, 25], piernaD: [22, 22] }),
+      // 4. Apoyo, con los brazos estirados.
+      apoyoS(100, 64, { giro: 35 })
+    ]
+  },
+
+  'str-caida-atras': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, brazos pegados y el cuerpo en hueco.
+      apoyoS(100, 64, APOYO_HUECO),
+      // 2. Cae hacia atrás en bloque, sin abrir los brazos.
+      apoyoS(100, 64, { ...girarPose(-60, APOYO_HUECO), giro: -60 }),
+      // 3. Plancha frontal pequeña: la cabeza, más baja que los pies.
+      apoyoS(100, 64, { ...girarPose(-120, APOYO_HUECO), giro: -60 }),
+      // 4. Invertida, con los brazos pegados.
+      invertidaS(100, 64, { giro: -60 })
+    ]
+  },
+
+  'str-caida-adelante': {
+    aparato: correas(),
+    alto: 270,
+    fotogramas: [
+      // 1. En apoyo, brazos pegados y el cuerpo en hueco.
+      apoyoS(100, 64, APOYO_HUECO),
+      // 2. Cae hacia delante en bloque, mirando un poco al frente.
+      apoyoS(100, 64, { ...girarPose(60, APOYO_HUECO), giro: 60 }),
+      // 3. Plancha dorsal pequeña, mirando al suelo.
+      apoyoS(100, 64, { ...girarPose(120, APOYO_HUECO), cabeza: 50, giro: 60 }),
+      // 4. Invertida, con los brazos pegados.
+      invertidaS(100, 64, { giro: 60 })
+    ]
+  },
+
+  'str-pino': {
+    aparato: correas(),
+    alto: 268,
+    fotogramas: [
+      // 1. En apoyo, con el agarre bloqueado.
+      apoyoS(100, 150),
+      // 2. Se inclina adelante y la cadera sube por encima de los hombros, con las piernas abiertas.
+      postura({ giro: 150, fijo: ['manoI', [100, 150]], tronco: 30, cabeza: 24, brazoI: [-20, -20], brazoD: [-20, -20], piernaI: [-20, -20], piernaD: [-24, -24],
+        profundidad: { piernaI: 25, piernaD: -25 } }),
+      // 3. Abre los hombros y estira el cuerpo hasta el pino.
+      pinoS({ giro: 30, piernaI: [180, 180], piernaD: [180, 180] }),
+      // 4. Brazos bloqueados; una pierna por delante de las correas y otra por detrás.
+      pinoS()
+    ]
+  },
+
+  'str-pino-una-pierna': {
+    alto: 268,
+    fotogramas: [
+      // 1. En el pino.
+      pinoS({ aparato: correas() }),
+      // 2. Engancha las dos correas con un pie.
+      pinoS({ piernaI: [180, 180], piernaD: [170, 170], aparato: correasPie() }),
+      // 3. La otra pierna baja estirada hasta la horizontal.
+      pinoS({ piernaI: [180, 180], piernaD: [-90, -90], aparato: correasPie() }),
+      // 4. Abre los hombros para llevar las manos adelante y se mira las manos.
+      pinoS({ brazoI: [-8, -8], brazoD: [-8, -8], cabeza: -20, piernaI: [186, 186], piernaD: [-84, -84], aparato: correasPie() })
+    ]
+  },
+
+  'str-caida-pino': {
+    aparato: correasPie(),
+    alto: 268,
+    fotogramas: [
+      // 1. En el pino, con un pie enganchado en las correas.
+      pinoS({ piernaI: [180, 180], piernaD: [172, 172] }),
+      // 2. Mete los brazos muy rápido, por los lados: el cuerpo empieza a caer.
+      postura({ fijo: ['manoI', [100, 150]], tronco: 0, brazoI: [0, 0, 0.1], brazoD: [0, 0, 0.1], piernaI: [180, 180], piernaD: [174, 174] }),
+      // 3. Cae en diagonal con el cuerpo alineado, frenando con el pie enganchado.
+      postura({ fijo: ['manoI', [100, 150]], tronco: 20, cabeza: 30, brazoI: [196, 196], brazoD: [196, 196], piernaI: [198, 198], piernaD: [194, 194] }),
+      // 4. Plancha pequeña, cabeza abajo.
+      postura({ fijo: ['manoI', [100, 150]], tronco: 42, cabeza: 50, brazoI: [214, 214], brazoD: [214, 214], piernaI: [220, 220], piernaD: [216, 216] })
+    ]
+  },
+
+  'str-enrollada': {
+    alto: 250,
+    fotogramas: [
+      // 1. En apoyo, la cadera sube como al empezar un pino: las correas quedan por encima de los codos.
+      postura({ fijo: ['manoI', [100, 64]], tronco: 110, cabeza: 100, brazoI: [-10, -10], brazoD: [-10, -10], piernaI: [-5, -5], piernaD: [-8, -8],
+        aparato: correas() }),
+      // 2. Rueda hacia delante en carpa: la correa se enrolla en el brazo.
+      postura({ giro: 80, fijo: ['manoI', [100, 64]], tronco: 30, cabeza: 10, brazoI: [200, 200], brazoD: [200, 200], piernaI: [-60, -60], piernaD: [-64, -64],
+        aparato: correasEnrolladas() }),
+      // 3. Otra vuelta, con el cuerpo redondo y la mirada en la cintura: cada vuelta sube un poco.
+      postura({ giro: 360, fijo: ['manoI', [100, 52]], tronco: 30, cabeza: 0, brazoI: [200, 200], brazoD: [200, 200], piernaI: [-60, -60], piernaD: [-64, -64],
+        aparato: correasEnrolladas() }),
+      // 4. Arriba, abre los brazos en cristo.
+      postura({ giro: 210, frente: true, en: [100, 112], brazoI: [-90, -90], brazoD: [90, 90], piernaI: [-2, 0], piernaD: [2, 0],
+        profundidad: { brazoI: -6, brazoD: -6, piernaI: 4, piernaD: 4 }, aparato: correasEnrolladas() })
+    ]
+  },
+
+  'str-desenrollada': {
+    alto: 250,
+    fotogramas: [
+      // 1. Desde el cristo, cierra los brazos y se recoge en carpa.
+      postura({ fijo: ['manoI', [100, 52]], tronco: 30, cabeza: 0, brazoI: [200, 200], brazoD: [200, 200], piernaI: [-60, -60], piernaD: [-64, -64],
+        aparato: correasEnrolladas() }),
+      // 2. Rueda hacia atrás, girando las muñecas hacia fuera: la correa se desenrolla.
+      postura({ giro: -360, fijo: ['manoI', [100, 64]], tronco: 30, cabeza: 10, brazoI: [200, 200], brazoD: [200, 200], piernaI: [-60, -60], piernaD: [-64, -64],
+        aparato: correasEnrolladas() }),
+      // 3. En la última vuelta, dobla los brazos para seguir en apoyo.
+      postura({ giro: -145, en: [100, 70], tronco: 175, brazoI: [[100, 64], -90], brazoD: [[100, 64], -90], piernaI: [70, 70], piernaD: [66, 66],
+        aparato: correas() }),
+      // 4. Termina en la invertida.
+      invertidaS(100, 64, { giro: -185, aparato: correas() })
+    ]
+  },
+
+  'str-balanceo-un-brazo': {
+    aparato: correasMano(94),
+    fotogramas: [
+      // 1. Las dos correas en la muñeca derecha; colgada con las dos manos.
+      postura({ fijo: ['manoD', [94, 64]], tronco: 180, brazoI: [172, 172], brazoD: [172, 172], piernaI: [8, -2], piernaD: [5, -3] }),
+      // 2. Suelta la otra mano y la estira: el cuerpo, largo hasta los pies.
+      postura({ fijo: ['manoD', [94, 64]], tronco: 180, brazoD: [176, 176], brazoI: [80, 80], piernaI: [2, 0], piernaD: [-1, 0] }),
+      // 3. Atrás, con el cuerpo abierto y la mano libre junto al muslo.
+      postura({ fijo: ['manoD', [94, 64]], tronco: 158, cabeza: 165, brazoD: [160, 160], brazoI: [-12, -12], piernaI: [-30, -30], piernaD: [-33, -33] }),
+      // 4. Delante, el brazo libre y la mirada al suelo para que los pies suban.
+      postura({ fijo: ['manoD', [94, 64]], tronco: 200, cabeza: 185, brazoD: [196, 196], brazoI: [0, 0], piernaI: [52, 52], piernaD: [49, 49] })
     ]
   },
 
@@ -1680,6 +2089,23 @@ const DIBUJOS = {
       colgadaF(60, { aparato: correas() })
     ]
   },
+
+  'str-spagat': {
+    // Los pies en los lazos: las correas van del anclaje a los pies, y las
+    // manos las agarran más arriba, siempre encima de la línea de la correa.
+    aparato: [['linea', [100, -40], 'pieI'], ['lazo', 'pieI'], ['linea', [100, -40], 'pieD'], ['lazo', 'pieD']],
+    fotogramas: [
+      // 1. De pie en los lazos, agarrando las correas por encima.
+      postura({ en: [100, 128], brazoI: [[100, 31], 90], brazoD: [[100, 31], 90], piernaI: [1, 0], piernaD: [-1, 0] }),
+      // 2. Los pies se separan, uno adelante y otro atrás, mientras baja la cadera.
+      postura({ en: [100, 150], brazoI: [[123.4, 72], 0], brazoD: [[76.6, 72], 0], piernaI: [45, 45], piernaD: [-45, -45] }),
+      // 3. Spagat, con el pecho alto y los brazos agarrando las correas.
+      postura({ en: [100, 184], brazoI: [[146.6, 112.7], 0], brazoD: [[53.4, 112.7], 0], piernaI: [84, 84], piernaD: [-84, -84] }),
+      // 4. Sube cerrando las piernas y tirando de las correas.
+      postura({ en: [100, 128], brazoI: [[100, 40], 90], brazoD: [[100, 40], 90], piernaI: [1, 0], piernaD: [-1, 0] })
+    ]
+  },
+
   'acr-avion': {
     suelo: true,
     miraAlOtroLado: true,

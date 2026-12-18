@@ -2,7 +2,8 @@ const APARATOS = {
   telas:  { nombre: 'Telas',       corto: 'TEL' },
   cuerda: { nombre: 'Cuerda lisa', corto: 'CUE', breve: 'Cuerda' },
   trapecio:{ nombre: 'Trapecio',   corto: 'TRA' },
-  straps: { nombre: 'Straps',      corto: 'STR' },
+  straps: { nombre: 'Straps',      corto: 'STR',
+    consejoCombo: 'Alterna figuras colgada y en apoyo, y a uno y a dos brazos, para repartir la carga de los hombros, y trabaja los dos lados. Encadena solo lo que ya aguantas quieta; el balanceo y el giro, después.' },
   // En el suelo y por parejas: `deSuelo` quita del calentamiento lo de colgarse.
   // En acroyoga el portor está tumbado; en portes, de pie, de rodillas o a cuatro patas.
   acroyoga: { nombre: 'Acroyoga',   corto: 'AYO', deSuelo: true },
@@ -33,6 +34,12 @@ const progresionLlaveCadera = tela => [
   `Colgada, con la ${tela} por detrás de la rodilla de arriba: sube la pierna de abajo mientras bajas la de arriba y gira hacia la ${tela}, para que quede en la ingle y no enrollada en la pierna. Dóblate rápido y suelta la mano de arriba.`,
   'Desde la invertida, sin tocar el suelo.'
 ];
+
+// Straps: las figuras que acaban cabeza abajo (con los brazos pegados al
+// cuerpo) o en apoyo, de las que salen las mismas.
+const DESDE_INVERTIDA_STR = ['str-invertida', 'str-invertida-batido', 'str-desenrollada', 'str-caida-atras',
+  'str-caida-adelante', 'str-dislocacion-doblados'];
+const DESDE_APOYO_STR = ['str-subida-fuerza', 'str-balanceo-apoyo', 'str-kip-adelante', 'str-vueltas-adelante'];
 
 const TRUCOS = [
   { id:'tel-trepada-francesa', nombre:'Trepada francesa', alias:'French climb', italiano:'Salita francese', otros:['Subida francesa'], aparato:'telas', nivel:1,
@@ -469,78 +476,225 @@ const TRUCOS = [
     errores:['Rodar de golpe y que las manos se suelten.','Abrir la cadera antes de tiempo y salir balanceándose.'],
     seguridad:'Rueda despacio y con las manos bien cerradas: es la vuelta de la subida, hecha al revés.' },
 
+  // Straps. Muchas figuras, sus correcciones y sus progresiones vienen del
+  // capítulo 3 del manual de la FEDEC, «Aerial Straps». Las que acaban cabeza
+  // abajo o en apoyo comparten entradas (DESDE_INVERTIDA_STR, DESDE_APOYO_STR).
   { id:'str-colgada', nombre:'Colgada activa en straps', alias:'Active hang', italiano:'Sospensione attiva', aparato:'straps', nivel:1,
     pasos:['Comprueba que los dos lazos están a la misma altura.','Mete cada mano en su lazo hasta que quede ajustado alrededor de la muñeca y agarra la correa por encima.','Cuelga con los brazos estirados y aleja los hombros de las orejas.','Mantén el cuerpo quieto, sin balancearte, de 10 a 20 segundos.'],
     requisitos:['Colgada activa en barra 30 segundos.'],
-    errores:['Hombros pasivos, colgando de las articulaciones.','Lazo flojo que se desliza hacia la mano.'],
-    seguridad:'Revisa los lazos antes de cada subida: si uno se escurre de la muñeca, te suelta. Empieza siempre con los pies cerca del suelo. Muchas figuras de straps se hacen con el aparato girando: apréndelas primero sin giro y añádelo cuando estén sólidas.' },
+    errores:['Hombros pasivos, colgando de las articulaciones.','Lazo flojo que se desliza hacia la mano.','Agarrar la correa sin el lazo en la muñeca (agarre libre) para balancearte o caer: solo vale para colocarte o para figuras quietas.'],
+    seguridad:'Revisa los lazos antes de cada subida: si uno se escurre de la muñeca, te suelta. Si las correas no tienen lazo, asegura al menos una mano con una vuelta de correa en la muñeca. Empieza siempre con los pies cerca del suelo. Muchas figuras de straps se hacen con el aparato girando: apréndelas primero sin giro y añádelo cuando estén sólidas.' },
 
   { id:'str-un-brazo', nombre:'Colgada a un brazo', alias:'One-arm hang', italiano:'Sospensione a un braccio', otros:['Colgada a una mano','One arm hang','Single arm hang'], aparato:'straps', nivel:2, desde:['str-colgada'],
     pasos:['Desde colgada activa, aprieta la escápula del brazo que se queda.','Suelta poco a poco la otra mano, sin dejar caer el hombro.','Frena el giro con el abdomen y la mano libre pegada al cuerpo.','Vuelve a agarrar la segunda correa antes de que el hombro ceda.'],
-    requisitos:['Colgada activa sólida en ambos brazos.','Colgada a un brazo en barra.'],
+    requisitos:['Colgada activa sólida en ambos brazos.','Colgada a un brazo en barra.','Fuerza para unas 15 dominadas: es la prueba que propone la FEDEC para empezar en straps.'],
     errores:['Dejar que el hombro suba hacia la oreja.','Girar sin control.'],
-    seguridad:'Mucha carga en un solo hombro: tiempos cortos y alterna lados.' },
+    seguridad:'Mucha carga en un solo hombro: tiempos cortos y alterna lados. Las figuras a un brazo, al principio con dos y poco a poco con uno.' },
+
+  { id:'str-batidos', nombre:'Batidos en straps', alias:'Beats', italiano:'Slanci', otros:['Balanceos','Swings','Ring swing'], aparato:'straps', nivel:1, desde:['str-colgada'], dinamico:true,
+    pasos:['Desde colgada activa, deja ir el cuerpo atrás un poco arqueado: espalda y hombros abiertos, brazos algo separados y mirada al frente.','Pasa por la vertical estirada, alargando el cuerpo hacia abajo.','Delante, cierra en hueco con los pies subiendo: brazos empujando hacia atrás y mirada a los pies.','Vuelve en hueco por la vertical, guiando con los talones, y encadena. Para frenar, haz cada batido más pequeño hasta quedarte quieta.'],
+    requisitos:['Colgada activa en straps estable.'],
+    errores:['Hombros pasivos en el punto más bajo.','Doblar los codos para generar impulso.','Pasar por la vertical con la cadera doblada en vez de estirada.'],
+    seguridad:'Revisa los lazos antes de empezar: el balanceo multiplica la carga sobre las muñecas.' },
+
+  { id:'str-gran-balanceo', nombre:'Gran balanceo desde el suelo', alias:'Large swing', italiano:'Large swing', aparato:'straps', nivel:2, dinamico:true,
+    pasos:['De pie bajo los straps, con las manos en los lazos y los brazos estirados por encima de la cabeza.','Da unos pasos atrás, despega los pies y balancéate hacia delante con el cuerpo en hueco.','Atrás, ábrete un poco en arco, con margen para no rozar el suelo con los talones.','Para bajar, en el último balanceo hacia atrás haz una pequeña dominada antes de apoyar los pies.'],
+    requisitos:['Batidos en straps.'],
+    errores:['Abrirte en arco atrás sin margen y clavar los talones en el suelo.','Soltar los hombros en el punto más bajo.'],
+    seguridad:'Necesita espacio libre delante y detrás. Con los lazos bien ajustados: el balanceo multiplica la carga sobre las muñecas.' },
 
   { id:'str-invertida', nombre:'Invertida en straps', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck inversion'], aparato:'straps', nivel:1, desde:['str-colgada'],
     pasos:['Desde colgada activa, lleva las rodillas al pecho con el abdomen.','Rueda la cadera hacia arriba con los brazos estirados y pegados al cuerpo.','Estira las piernas hacia el techo hasta quedar cabeza abajo.','Baja por el mismo camino, sin dejarte caer.'],
     requisitos:['Colgada activa estable.','Invertida en telas o cuerda.'],
+    progresion:PROGRESION_INVERTIDA,
     errores:['Separar los brazos del cuerpo.','Subir con impulso en vez de con el abdomen.'] },
-
-  { id:'str-straddle', nombre:'Straddle invertido', alias:'Inverted straddle', italiano:'Inversione divaricata', otros:['Straddle','Straddle invertida'], aparato:'straps', nivel:1, desde:['str-invertida'],
-    pasos:['Desde invertida, abre las piernas en straddle.','Mantén la cadera encima de los hombros.','Cierra las piernas para volver a la invertida.'],
-    requisitos:['Invertida en straps.'],
-    errores:['Dejar caer la cadera al abrir.'] },
-
-  { id:'str-cascanueces', nombre:'Cascanueces', alias:'Nutcracker', italiano:'Nutcracker', aparato:'straps', nivel:2, desde:['str-invertida'],
-    pasos:['Desde invertida, con los brazos estirados y pegados al cuerpo, abre las piernas.','Pasa las piernas de forma que una de las correas quede entre ellas.','Junta las piernas con la correa en medio, sin perder la tensión de los brazos.','Mantén la cadera encima de los hombros y vuelve a la invertida por el mismo camino.'],
-    requisitos:['Invertida en straps controlada.','Straddle invertido.'],
-    errores:['Dejar caer la cadera al pasar las piernas.','Enganchar la correa con el pie al volver a la invertida.'] },
-
-  { id:'str-meathook', nombre:'Meat hook', alias:'Meathook', italiano:'Meat hook', otros:['Plancha invertida'], aparato:'straps', nivel:3, desde:['str-invertida'],
-    pasos:['Desde invertida, bloquea los brazos pegados al cuerpo con el dorsal activo.','Lleva las piernas juntas y estiradas hacia un lado, fuera del eje de las correas.','Sujeta la línea del cuerpo con oblicuos y glúteo, sin que la cadera caiga.','Vuelve a la invertida por el mismo camino.'],
-    requisitos:['Invertida en straps sin impulso.','Mucha fuerza de dorsal y oblicuos.'],
-    errores:['Separar los brazos del cuerpo y perder el bloqueo.','Dejar caer la cadera y romper la línea.'],
-    seguridad:'Carga mucho el hombro y el costado: entra poco a poco, primero con las piernas agrupadas, y trabaja los dos lados.' },
-
-  { id:'str-alemana', nombre:'Colgada alemana', alias:'German hang', italiano:'German hang', otros:['Skin the cat'], aparato:'straps', nivel:2, desde:['str-invertida'],
-    pasos:['Desde invertida, sigue bajando las piernas por detrás con los brazos estirados.','Deja que los hombros vayan a extensión sin perder la activación.','Para en cuanto notes el estiramiento y aguanta un par de segundos.','Vuelve por el mismo camino hasta la invertida.'],
-    requisitos:['Invertida controlada.','Movilidad de hombro en extensión.'],
-    errores:['Dejarse caer en la posición sin control.','Pasar del rango de movilidad que tienes.'],
-    seguridad:'Baja solo hasta donde llegue tu movilidad. Es la base de las dislocaciones: no la fuerces nunca.' },
-
-  { id:'str-front-lever', nombre:'Plancha frontal', alias:'Front lever', italiano:'Front lever', otros:['Palanca frontal'], aparato:'straps', nivel:3, desde:['str-invertida'],
-    pasos:['Desde invertida con el cuerpo recto, empieza a bajar hacia delante, boca arriba.','Empuja las correas hacia la cadera con los brazos estirados.','Detente con el cuerpo horizontal y glúteo y abdomen apretados.'],
-    requisitos:['Plancha frontal agrupada en barra.','Mucha fuerza de dorsal y core.'],
-    errores:['Doblar los codos.','Arquear la zona lumbar.'] },
-
-  { id:'str-back-lever', nombre:'Plancha dorsal', alias:'Back lever', italiano:'Back lever', otros:['Palanca dorsal','Palanca trasera'], aparato:'straps', nivel:3, desde:['str-alemana'],
-    pasos:['Desde colgada alemana, sube el cuerpo hasta la horizontal, mirando al suelo.','Mantén los brazos estirados y las escápulas activas.','Aprieta glúteo y abdomen para que la cadera no caiga.'],
-    requisitos:['Colgada alemana cómoda.','Fuerza de hombro en extensión.'],
-    errores:['Cadera caída.','Doblar los codos.'],
-    seguridad:'Carga alta en hombro y bíceps. Progresa con la versión agrupada antes de estirar las piernas.' },
-
-  { id:'str-dislocacion', nombre:'Dislocación', alias:'Dislocate', italiano:'Dislocazione', aparato:'straps', nivel:3, desde:['str-invertida'], final:true, dinamico:true,
-    pasos:['Desde invertida, extiende el cuerpo hacia arriba con las piernas juntas.','Abre los brazos hacia los lados mientras el cuerpo pasa por delante.','Gira por los hombros con los brazos estirados hasta volver a colgada.','Recibe el final del giro con los hombros activos, sin quedarte colgando de las articulaciones.'],
-    requisitos:['Colgada alemana sin molestias.','Mucha fuerza y movilidad de hombro.','Supervisión de tu profe.'],
-    errores:['Doblar los codos durante el giro.','Recibir el final con los hombros pasivos.'],
-    seguridad:'Una de las figuras con más riesgo de lesión de hombro. Solo con tu profe, con progresiones previas y nunca en frío.' },
-
-  { id:'str-batidos', nombre:'Batidos en straps', alias:'Beats', italiano:'Slanci', otros:['Balanceos','Swings'], aparato:'straps', nivel:1, desde:['str-colgada'], dinamico:true,
-    pasos:['Desde colgada activa, arquea ligeramente llevando las piernas atrás.','Pasa a posición hueca llevando las piernas por delante.','Encadena el balanceo desde el abdomen, con los hombros activos todo el rato.','Frena poco a poco hasta quedarte quieta antes de bajar.'],
-    requisitos:['Colgada activa en straps estable.'],
-    errores:['Hombros pasivos en el punto más bajo.','Doblar los codos para generar impulso.'],
-    seguridad:'Revisa los lazos antes de empezar: el balanceo multiplica la carga sobre las muñecas.' },
 
   { id:'str-invertida-batido', nombre:'Invertida con batido', alias:'Beat to inversion', italiano:'Inversione da slancio', aparato:'straps', nivel:2, desde:['str-batidos'], dinamico:true,
     pasos:['Genera dos o tres batidos controlados.','En el batido hacia delante, aprovecha el impulso para subir la cadera.','Termina en invertida con los brazos estirados y pegados al cuerpo.','Frena el balanceo en la invertida antes de seguir.'],
     requisitos:['Batidos en straps.','Invertida en straps sin impulso.'],
     errores:['Subir tarde y perder el impulso.','Abrir los brazos al llegar arriba.'] },
 
+  { id:'str-straddle', nombre:'Straddle invertido', alias:'Inverted straddle', italiano:'Inversione divaricata', otros:['Straddle','Straddle invertida'], aparato:'straps', nivel:1, desde:DESDE_INVERTIDA_STR,
+    pasos:['Desde invertida, abre las piernas en straddle.','Mantén la cadera encima de los hombros.','Cierra las piernas para volver a la invertida.'],
+    requisitos:['Invertida en straps.'],
+    errores:['Dejar caer la cadera al abrir.'] },
+
+  { id:'str-cascanueces', nombre:'Cascanueces', alias:'Nutcracker', italiano:'Nutcracker', aparato:'straps', nivel:2, desde:DESDE_INVERTIDA_STR,
+    pasos:['Desde la invertida, con los brazos estirados y pegados al cuerpo, abre las piernas en straddle.','Deja bajar las piernas abiertas a los lados, por fuera de las correas, con la cadera pegada a las muñecas.','Gira las piernas hacia fuera y alarga la espalda hacia arriba: la cadera empuja hacia las muñecas, como si se tragara los brazos.','Vuelve a la invertida cerrando las piernas por el mismo camino.'],
+    requisitos:['Invertida en straps controlada.','Straddle invertido.'],
+    progresion:['Con dos brazos, desde la colgada o desde la invertida.','Del meat hook con dos brazos al cascanueces y vuelta, con la cadera cerrada y las piernas cerca de los brazos.','A un brazo, con la mano libre apoyada en la de tu profe: la pierna de fuera hace el gancho del meat hook.','Del meat hook a un brazo al cascanueces y vuelta.','Desde la colgada a un brazo, directa al cascanueces.','Cascanueces invertido, a un brazo: desde la invertida, baja las piernas abiertas con la espalda abierta y el brazo entre las piernas, y el brazo libre hacia el suelo.'],
+    errores:['Dejar que la cadera se aleje de las muñecas.','Perderte de vista al abrir las piernas: abre un poco los hombros y mírate el cuerpo.'] },
+
+  { id:'str-meathook', nombre:'Meat hook', alias:'Meathook', italiano:'Meat hook', otros:['Meat-hook','Meathook a un brazo'], aparato:'straps', nivel:3, desde:['str-colgada','str-un-brazo'],
+    pasos:['Desde la colgada, sube las piernas juntas y estiradas por delante.','Sigue subiendo la cadera hasta las muñecas y lleva los pies hacia un lado de las correas: el cuerpo se cierra en un gancho, con la cadera arriba.','Pega a la cadera el brazo del lado de las piernas y suelta la otra mano.','Estira el brazo libre junto a la oreja, en la línea del tronco, y aguanta la forma cerrada. Para volver, baja la cadera y sube los pies hacia las correas antes de bajar las piernas.'],
+    requisitos:['Invertida en straps sin impulso.','Colgada a un brazo sólida.'],
+    progresion:['Colgada de los dos brazos: colócate en la forma y suelta una mano.','Colgada de un brazo, con la mano libre apoyada en la de tu profe.','Colgada de un brazo, sin ayuda.','Aguanta la forma con la cadera más alta y más baja: prepara los cambios a la bandera.','Varía las piernas: juntas, abiertas o una sola.'],
+    errores:['Separar el brazo del cuerpo: la cadera tiene que tapar el brazo colgado, que sigue la línea de la correa.','Abrir la forma: el peso del brazo libre y de las piernas es lo que cierra el gancho.'],
+    seguridad:'Carga mucho el hombro y el costado: entra primero con dos brazos y trabaja los dos lados.' },
+
+  { id:'str-invertida-un-brazo', nombre:'Invertida a un brazo', alias:'One-arm inversion', italiano:'Inversione a un braccio', otros:['One-arm inverted'], aparato:'straps', nivel:3, desde:['str-meathook'],
+    pasos:['En el meat hook a un brazo, con la mano colgada pegada a la cadera.','Abre la cadera: las piernas suben hacia el techo en la línea del tronco.','Estira el brazo libre hacia el suelo, con la cabeza recta y la mirada en los pies.','Vuelve al meat hook cerrando la cadera, sin que se mueva el tronco.'],
+    requisitos:['Meat hook a un brazo.','Invertida en straps.'],
+    progresion:['Con dos brazos, desde el meat hook: sube a la invertida y vuelve a bajar. Solo se mueven las piernas.','Con dos brazos y con ayuda, abre y cierra la cadera en la invertida.','Desde el meat hook a un brazo, sube a la línea con una sola pierna.','Con las dos piernas: primero con ayuda y luego sola.'],
+    errores:['Mover el tronco en vez de solo las piernas.','Alejar el cuerpo del brazo colgado.'],
+    seguridad:'Es la entrada a los cambios rápidos: trabájala con alguien que te sujete la cadera y las piernas hasta que la aguantes sola.' },
+
+  { id:'str-bandera', nombre:'Bandera a un brazo', alias:'One-arm flag', italiano:'Bandiera', otros:['Flag','Bandera'], aparato:'straps', nivel:3, desde:['str-invertida','str-invertida-batido','str-invertida-un-brazo'],
+    pasos:['Desde la invertida, lleva las dos manos detrás, junto a la cadera.','Baja el cuerpo de lado, por delante de las correas, hasta la horizontal: largo y un poco abierto.','Suelta una mano y llévala junto a la cabeza, en la línea del tronco; el brazo colgado se queda pegado a la espalda, cerca de la cadera.','Cabeza recta, un poco hacia atrás, y la mirada en la mano libre. Para salir, gira antes la muñeca, que arrastra al hombro.'],
+    requisitos:['Invertida en straps sin impulso.','Meat hook a un brazo.'],
+    progresion:['Con dos brazos, desde la invertida: baja a la bandera por delante de las correas y vuelve a subir.','Con dos brazos, desde el meat hook: abre el cuerpo hasta la bandera y vuelve al meat hook y a la invertida.','Desde la invertida, baja hacia la bandera y suelta una mano.'],
+    errores:['Dejar caer la cadera: la bandera se sostiene con el cuerpo largo y abierto.','Salir de golpe sin girar la muñeca.'],
+    seguridad:'Al principio, con alguien que te sujete la cadera y las piernas. Controla la salida: si sales sin girar la muñeca, el hombro se va a dislocación.' },
+
+  { id:'str-cambio-lento', nombre:'Cambio de meat hook a bandera', alias:'Slow switch', italiano:'Slow switch', otros:['Meathook to flag','Cambio lento'], aparato:'straps', nivel:3, desde:['str-meathook'],
+    pasos:['En el meat hook a un brazo.','Abre la cadera y sube las piernas hasta la invertida a un brazo, con el brazo libre hacia el suelo.','Gira la muñeca y el hombro del brazo colgado y baja el cuerpo de lado hasta la bandera.','Para volver, empieza girando la muñeca, sube a la invertida y cierra en el meat hook.'],
+    requisitos:['Meat hook a un brazo.','Bandera a un brazo.','Invertida a un brazo.'],
+    progresion:['En el suelo, tumbada: imita el paso del meat hook a la bandera y vuelta, girando la muñeca hacia fuera al salir de la bandera.','En los straps, con ayuda, afianza la vuelta de la bandera al meat hook.','Con dos brazos: meat hook, bandera y vuelta.','Con dos brazos: meat hook, bandera, plancha, bandera y meat hook.','Con un brazo, ida y vuelta.'],
+    errores:['Salir de la bandera sin girar antes la muñeca.','Perder la línea en la invertida y caer de golpe al meat hook.'],
+    seguridad:'El reflejo de girar la muñeca al salir de la bandera protege el hombro: ensáyalo tumbada en el suelo antes de hacerlo colgada.' },
+
+  { id:'str-cambio-rapido', nombre:'Cambio rápido', alias:'Fast switch', italiano:'Fast switch', otros:['Fast switch abierto'], aparato:'straps', nivel:3, desde:['str-meathook','str-cambio-lento'], dinamico:true,
+    pasos:['En el meat hook a un brazo, marca un tiempo con las piernas: arriba, abajo y arriba.','Estírate hasta la vertical con las piernas juntas, cerca de la correa.','Gira la muñeca, que arrastra al resto del cuerpo, y cae de lado a la bandera mirando al suelo.','Vuelve a estirarte en vertical y, con medio giro, cierra otra vez en el meat hook.'],
+    requisitos:['Cambio de meat hook a bandera.','Invertida a un brazo sólida.'],
+    progresion:['Del meat hook a la invertida estirada y vuelta: primero con dos brazos y luego con uno.','En la invertida, baja y sube la cadera: con dos brazos y luego con uno.','Con las piernas abiertas: empieza el meat hook abierto, júntalas en el giro y ábrelas otra vez en la bandera.'],
+    errores:['Separar las piernas de la correa en la vertical.','Girar con el hombro en vez de empezar por la muñeca.'],
+    seguridad:'Quien te ayude sujeta la pierna de arriba, la que va pegada a la correa. Siempre con ayuda hasta que el giro salga limpio.' },
+
+  { id:'str-alemana', nombre:'Colgada alemana', alias:'German hang', italiano:'German hang', otros:['Skin the cat'], aparato:'straps', nivel:2, desde:DESDE_INVERTIDA_STR,
+    pasos:['Desde invertida, sigue bajando las piernas por detrás con los brazos estirados.','Deja que los hombros vayan a extensión sin perder la activación, girando las muñecas sin parar.','Para en cuanto notes el estiramiento y aguanta un par de segundos.','Vuelve por el mismo camino hasta la invertida.'],
+    requisitos:['Invertida controlada.','Movilidad de hombro en extensión.'],
+    errores:['Dejarse caer en la posición sin control.','Pasar del rango de movilidad que tienes.','Parar el giro de las muñecas: acompaña la bajada de los pies girándolas hasta el final.'],
+    seguridad:'Baja solo hasta donde llegue tu movilidad. Es la base de las dislocaciones: no la fuerces nunca.' },
+
+  { id:'str-front-lever', nombre:'Plancha frontal', alias:'Front lever', italiano:'Front lever', otros:['Palanca frontal','Forward planche'], aparato:'straps', nivel:3, desde:DESDE_INVERTIDA_STR,
+    pasos:['Desde la invertida con el cuerpo recto, deja bajar el cuerpo entero, boca arriba y sin doblar la cadera.','Empuja las correas hacia la cadera con los brazos estirados.','Detente con el cuerpo horizontal y glúteo y abdomen apretados.'],
+    requisitos:['Plancha frontal agrupada en barra.','Mucha fuerza de dorsal y core.'],
+    progresion:['Con ayuda, con un cinturón y la longe o con una goma elástica atada a las correas que te quite peso.','Con una pierna doblada.','Con las piernas abiertas.','Con las piernas juntas y estiradas.'],
+    errores:['Doblar los codos.','Arquear la zona lumbar.'] },
+
+  { id:'str-pom-pom', nombre:'Pom-pom', alias:'Pom-pom', italiano:'Pom-pom', otros:['Front lever raise'], aparato:'straps', nivel:3, desde:['str-colgada'],
+    pasos:['Colgada activa, con los brazos estirados y el cuerpo recto.','Sube el cuerpo entero sin doblar la cadera, empujando las correas hacia la cadera.','Para en la plancha frontal, horizontal y boca arriba.','Baja despacio, sin perder la línea, hasta la colgada.'],
+    requisitos:['Plancha frontal.'],
+    progresion:['Con ayuda, con un cinturón y la longe o con una goma en las correas.','Con una pierna doblada, luego con las piernas abiertas y, al final, juntas.'],
+    errores:['Doblar la cadera para subir.','Doblar los codos.','Dejarte caer al bajar en vez de frenar.'] },
+
+  { id:'str-back-lever', nombre:'Plancha dorsal', alias:'Back lever', italiano:'Back lever', otros:['Palanca dorsal','Palanca trasera','Back planche'], aparato:'straps', nivel:3, desde:['str-alemana'],
+    pasos:['Desde colgada alemana, sube el cuerpo hasta la horizontal, mirando al suelo.','Mantén los brazos estirados y cerca del cuerpo, con las escápulas activas.','Aprieta glúteo y abdomen para que la cadera no caiga; cabeza recta y mirada un poco al frente.'],
+    requisitos:['Colgada alemana cómoda.','Fuerza de hombro en extensión.'],
+    progresion:['Con ayuda, con un cinturón y la longe o con una goma en las correas.','Con una pierna doblada.','Con las piernas abiertas.','Con las piernas juntas y estiradas.'],
+    errores:['Cadera caída.','Doblar los codos.','Abrir mucho los brazos: el ángulo entre los brazos y el tronco, pequeño.'],
+    seguridad:'Carga alta en hombro y bíceps. Progresa con la versión agrupada antes de estirar las piernas.' },
+
+  { id:'str-dislocacion', nombre:'Dislocación', alias:'Dislocate', italiano:'Dislocazione', otros:['Straight arm dislocate'], aparato:'straps', nivel:3, desde:DESDE_INVERTIDA_STR, final:true, dinamico:true,
+    pasos:['Desde invertida, extiende el cuerpo hacia arriba con las piernas juntas.','Abre los brazos hacia los lados mientras el cuerpo pasa por delante.','Gira por los hombros con los brazos estirados hasta volver a colgada.','Recibe el final del giro con los hombros activos, sin quedarte colgando de las articulaciones.'],
+    requisitos:['Colgada alemana sin molestias.','Mucha fuerza y movilidad de hombro.','Supervisión de tu profe.'],
+    errores:['Doblar los codos durante el giro.','Recibir el final con los hombros pasivos.'],
+    seguridad:'Una de las figuras con más riesgo de lesión de hombro. Solo con tu profe, con progresiones previas y nunca en frío.' },
+
+  { id:'str-dislocacion-doblados', nombre:'Dislocación con brazos doblados', alias:'Bent-arm dislocate', italiano:'Dislocazione a braccia piegate', otros:['Bent arm dislocate'], aparato:'straps', nivel:3, desde:DESDE_INVERTIDA_STR, dinamico:true,
+    pasos:['Desde la invertida en carpa, empieza como una dislocación: la cadera sale hacia arriba y atrás.','Mientras baja la cadera, dobla los brazos y cierra bien las manos.','Pasa por la vertical con el cuerpo recto.','Sigue hacia delante hasta la invertida, estirando los brazos a la vez, y vuelve a empezar.'],
+    requisitos:['Dislocación.','Colgada alemana sin molestias.','Supervisión de tu profe.'],
+    errores:['Doblar los brazos tarde, cuando ya cuelgas de los hombros.','Pasar por la vertical con la cadera doblada.'],
+    seguridad:'Mucha carga de hombro: solo en caliente y con tu profe. Más adelante, al pasar la vertical se puede soltar una correa y girar a la bandera, pero eso ya es avanzado.' },
+
   { id:'str-inlocate', nombre:'Inlocate', alias:'Inlocate', italiano:'Inlocate', aparato:'straps', nivel:3, desde:['str-alemana'], final:true, dinamico:true,
     pasos:['Desde colgada alemana, genera un balanceo controlado.','En el balanceo hacia atrás, empuja las correas hacia abajo y sube la cadera.','Gira por los hombros con los brazos estirados hasta la invertida.','Recibe la invertida con los hombros activos.'],
     requisitos:['Colgada alemana sin molestias.','Las progresiones que te marque tu profe.','Supervisión.'],
     errores:['Doblar los codos durante el giro.','Recibir con los hombros pasivos.'],
     seguridad:'Riesgo alto de lesión de hombro. Solo con tu profe, con progresiones previas y nunca en frío.' },
+
+  { id:'str-subida-fuerza', nombre:'Subida al apoyo', alias:'Muscle-up', italiano:'Muscle-up', otros:['Muscle up'], aparato:'straps', nivel:2, desde:['str-colgada'],
+    pasos:['Colgada, con las muñecas un poco dobladas sobre los lazos y el cuerpo recto.','Tira hasta tener las manos delante del pecho, con los codos pegados al cuerpo.','Gira las muñecas y pasa el pecho por encima de las manos.','Empuja hasta estirar los brazos: apoyo, con las manos junto a la cadera y la mirada al frente.'],
+    requisitos:['Unas 10 dominadas seguidas.','Fondos en paralelas.','Colgada activa en straps.'],
+    progresion:['Con los pies en el suelo o en un cajón, para quitarte peso.','Con una goma elástica bajo los pies.','Sola, despacio y sin balanceo.'],
+    errores:['Separar las manos del cuerpo.','Subir con un tirón de piernas en vez de en vertical: nota el peso de los pies hacia el suelo.','Mirar arriba: la mirada, al frente.'] },
+
+  { id:'str-balanceo-apoyo', nombre:'Balanceo en apoyo', alias:'Support swing', italiano:'Slanci in appoggio', aparato:'straps', nivel:2, desde:['str-subida-fuerza','str-kip-adelante','str-vueltas-adelante'], dinamico:true,
+    pasos:['En apoyo, con los brazos estirados y bloqueados y los puños cerrados junto a la cadera.','Lleva las piernas por delante con el cuerpo tenso, guiando con la pelvis.','Pásalas atrás, sin doblar los codos ni hundir los hombros.','Frena poco a poco hasta quedarte quieta en el apoyo.'],
+    requisitos:['Subida al apoyo.','Apoyo en paralelas o anillas, 20 segundos.'],
+    errores:['Doblar los codos en el balanceo.','Hundir los hombros hacia las orejas.'],
+    seguridad:'Es la preparación de los equilibrios en apoyo y de las caídas. Con el agarre bloqueado y, al principio, los straps cerca del suelo.' },
+
+  { id:'str-equilibrio-frontal', nombre:'Equilibrio frontal en apoyo', alias:'Front balance', italiano:'Front balance', aparato:'straps', nivel:2, desde:DESDE_APOYO_STR,
+    pasos:['En apoyo, cierra los puños con el agarre bloqueado.','Echa los hombros un poco atrás, dobla los brazos y apoya las manos, con las palmas hacia arriba, en la pelvis.','Inclínate hacia delante hasta la horizontal, boca abajo, con la espalda abierta y el apoyo justo debajo del centro del cuerpo.'],
+    requisitos:['Subida al apoyo.','Balanceo en apoyo.'],
+    progresion:['Con los straps bajos y los pies en el suelo: busca el apoyo de los puños y, cuando sea estable, despega los talones.','Desde el balanceo en apoyo: en el balanceo de atrás, cierra las manos y pasa al equilibrio.'],
+    errores:['Manos lejos de la pelvis: el apoyo tiene que quedar debajo del centro del cuerpo.','Hundir el pecho en vez de abrir la espalda.'] },
+
+  { id:'str-bandera-apoyo', nombre:'Bandera en apoyo', alias:'Flag in support', italiano:'Bandiera in appoggio', aparato:'straps', nivel:2, desde:['str-equilibrio-frontal'],
+    pasos:['Desde el equilibrio frontal, pasa el peso a un brazo.','Gira la pelvis y lleva el pie de atrás estirado hacia atrás, con la parte baja de la espalda en las correas.','Estira el brazo de apoyo y lleva el libre junto a la cabeza: tumbada de lado, en arco, con la pelvis y los hombros abiertos.','Para salir o cambiar de lado, vuelve a poner la mano libre bajo la pelvis y luego pasa el peso.'],
+    requisitos:['Equilibrio frontal en apoyo.'],
+    progresion:['Desde el balanceo en apoyo: en el balanceo de atrás, cierra las manos y pasa a la bandera.','Con el aparato girando: de la bandera al pino a un brazo, al meat hook o al pino abierto (avanzado).'],
+    errores:['Pasar el peso al otro lado sin haber vuelto a poner la mano libre bajo la pelvis.','Cerrar la pelvis o los hombros: la bandera va abierta, en arco.'] },
+
+  { id:'str-equilibrio-dorsal', nombre:'Equilibrio dorsal en apoyo', alias:'Back balance', italiano:'Back balance', aparato:'straps', nivel:2, desde:DESDE_APOYO_STR,
+    pasos:['En apoyo, con el agarre bloqueado.','Dobla los brazos y aprieta el dorso de las manos contra los glúteos, con los hombros un poco abiertos.','Inclínate hacia atrás hasta la horizontal, boca arriba y con el cuerpo recto, mirándote los pies.','Busca el equilibrio abriendo o cerrando un poco las piernas.'],
+    requisitos:['Subida al apoyo.','Balanceo en apoyo.'],
+    progresion:['Con los straps cerca del suelo y con ayuda.','Desde el balanceo en apoyo: en el balanceo hacia delante, cierra las manos y pasa al equilibrio.'],
+    errores:['Cadera caída: el cuerpo, recto como una tabla.','Manos lejos de los glúteos.'] },
+
+  { id:'str-vueltas-adelante', nombre:'Vueltas adelante en apoyo', alias:'Front flips', italiano:'Front flip', otros:['Forward rolls','Rodadas adelante'], aparato:'straps', nivel:2, desde:['str-subida-fuerza','str-balanceo-apoyo','str-kip-adelante'], dinamico:true,
+    pasos:['En apoyo, recoge las piernas: agrupada.','Rueda hacia delante, con los codos pegados al cuerpo y las muñecas girando hacia delante y hacia dentro.','Pasa cabeza abajo, agrupada, con la cadera junto a las manos.','Sigue rodando hasta el apoyo y encadena otra vuelta, sin dejar de girar las muñecas.'],
+    requisitos:['Subida al apoyo.','Invertida en straps.'],
+    errores:['Separar los codos del cuerpo.','Parar de girar las muñecas a mitad de vuelta.'],
+    seguridad:'Con cada vuelta las correas se retuercen: el anclaje tiene que llevar giratorios que las dejen deshacerse. Empieza con una sola vuelta.' },
+
+  { id:'str-kip-adelante', nombre:'Kip adelante', alias:'Forward kip', italiano:'Kip avanti', aparato:'straps', nivel:2, desde:DESDE_INVERTIDA_STR, dinamico:true,
+    pasos:['Invertida, con las piernas apuntando al techo y las manos pegadas al cuerpo.','Deja caer las piernas en carpa por delante de la cara.','Con un golpe de cadera, abre el cuerpo: las piernas bajan y el pecho sube por encima de las manos.','Termina en apoyo, con los brazos estirados.'],
+    requisitos:['Invertida en straps.','Subida al apoyo.'],
+    progresion:['Con las piernas abiertas y una mano debajo del glúteo: es la preparación de la enrollada con un brazo y una pierna.'],
+    errores:['Separar las manos del cuerpo.','Abrir antes de tiempo, sin el golpe de cadera.'] },
+
+  { id:'str-caida-atras', nombre:'Caída atrás desde el apoyo', alias:'Tip back', italiano:'Tip back', otros:['Wip-up tip back','Whip-up tip back'], aparato:'straps', nivel:3, desde:DESDE_APOYO_STR, dinamico:true,
+    pasos:['En apoyo, con los brazos pegados al cuerpo y el cuerpo en hueco.','Déjate caer hacia atrás en bloque, sin abrir los brazos.','Sigue la diagonal hasta una plancha frontal pequeña, con la cabeza más baja que los pies.','Termina en la invertida, con los brazos pegados.'],
+    requisitos:['Balanceo en apoyo.','Invertida en straps.','Supervisión de tu profe.'],
+    errores:['Abrir los brazos al caer.','Perder el hueco y caer en plátano.'],
+    seguridad:'Es el primer paso hacia la caída desde el pino. Con colchoneta, los straps bajos y alguien que te acompañe la cadera.' },
+
+  { id:'str-caida-adelante', nombre:'Caída adelante desde el apoyo', alias:'Tip forward', italiano:'Tip forward', otros:['Wip-up tip forward','Whip-up tip forward'], aparato:'straps', nivel:3, desde:DESDE_APOYO_STR, dinamico:true,
+    pasos:['En apoyo, con los brazos pegados al cuerpo y el cuerpo en hueco.','Déjate caer hacia delante en bloque, mirando un poco al frente.','Sigue la diagonal, mirando al suelo, hasta una plancha dorsal pequeña.','Termina en la invertida, con los brazos pegados.'],
+    requisitos:['Caída atrás desde el apoyo.','Supervisión de tu profe.'],
+    errores:['Abrir los brazos al caer.','Doblar la cadera: el cuerpo cae alineado.'],
+    seguridad:'Con colchoneta, los straps bajos y alguien que te acompañe la cadera.' },
+
+  { id:'str-pino', nombre:'Pino en straps', alias:'Handstand', italiano:'Verticale', otros:['Vertical','Press to handstand'], aparato:'straps', nivel:3, desde:DESDE_APOYO_STR,
+    pasos:['En apoyo, con el agarre bloqueado y los hombros todavía un poco cerrados.','Inclínate adelante y sube la cadera por encima de los hombros, con las piernas juntas o abiertas.','Abre los hombros en el momento justo y estira el cuerpo hasta el pino.','Brazos estirados y bloqueados; para equilibrarte, una pierna por delante de las correas y la otra por detrás.'],
+    requisitos:['Pino libre en el suelo.','Subida al apoyo.','Subida en fuerza en el suelo o en paralelas.'],
+    progresion:['Pino con una pierna por delante de las correas y otra por detrás, para equilibrarte con ellas.','Subida desde el apoyo con las piernas abiertas.','Subida con las piernas juntas y equilibrio sin usar las piernas.','Kip a pino desde la colgada: tira con los brazos doblados, sigue invirtiéndote y empuja hacia el suelo hasta abrir en el pino (avanzado).'],
+    errores:['Abrir los hombros demasiado pronto, antes de tener la cadera arriba.','Doblar los codos.'],
+    seguridad:'Con el agarre bloqueado, colchoneta y los straps bajos hasta que el pino sea estable.' },
+
+  { id:'str-pino-una-pierna', nombre:'Pino con un pie enganchado', alias:'One-leg handstand', italiano:'One-leg handstand', aparato:'straps', nivel:3, desde:['str-pino'],
+    pasos:['En el pino en straps.','Engancha las dos correas con un pie.','Baja la otra pierna estirada hasta la horizontal.','Abre los hombros para empujar las manos adelante y mírate las manos.'],
+    requisitos:['Pino en straps estable.'],
+    errores:['Soltar el pie de las correas al bajar la otra pierna.','Cerrar los hombros.'] },
+
+  { id:'str-caida-pino', nombre:'Caída desde el pino', alias:'Handstand drop', italiano:'Handstand drop', aparato:'straps', nivel:3, desde:['str-pino','str-pino-una-pierna'], final:true, dinamico:true,
+    pasos:['En el pino, con el agarre bloqueado y bien asegurado, y un pie enganchado en las correas.','Mete los brazos muy rápido, en la línea del cuerpo.','Cae en diagonal con el cuerpo alineado, frenando con el pie enganchado y mirando un poco al frente.','Termina en una plancha pequeña, cabeza abajo.'],
+    requisitos:['Caídas atrás y adelante desde el apoyo.','Pino en straps estable.','Supervisión de tu profe.'],
+    progresion:['Caída atrás desde el apoyo.','Caída adelante desde el apoyo.','Desde el pino, baja al apoyo y cae hacia atrás.','Desde el pino, con el pie frenando.','Con dos vueltas de correa en la muñeca, que se deshacen al caer (avanzado).'],
+    errores:['Caer con el cuerpo blando.','Soltar el pie de las correas.'],
+    seguridad:'Una de las caídas con más tirón: los hombros hacen de amortiguador. Solo con el agarre bloqueado y asegurado, unas correas que no sean demasiado rígidas, colchoneta y tu profe.' },
+
+  { id:'str-enrollada', nombre:'Enrollada', alias:'Roll-up', italiano:'Roll-up', otros:['Roll up','Enrollada en carpa'], aparato:'straps', nivel:2, desde:DESDE_APOYO_STR,
+    pasos:['En apoyo, sube la cadera como al empezar un pino, para dejar las correas por encima de los codos.','Rueda hacia delante en carpa, girando las muñecas y los hombros: la correa se enrolla en el brazo.','Encadena vueltas con el cuerpo redondo y la mirada en la cintura.','Arriba, abre los brazos en cristo.'],
+    requisitos:['Vueltas adelante en apoyo.'],
+    progresion:['Con ayuda: de pie en el suelo, con las correas ya enrolladas en los codos, haz la primera vuelta justo encima de ellos.','En unos straps cortos y fijos, sin agarrar con la mano.','Desde el apoyo con los brazos doblados.','Desde la subida al apoyo y una vuelta adelante.','Desde el apoyo con los brazos estirados.','Enrollada estirada: sube guiando con los talones y la pelvis, y baja con los talones dibujando un círculo grande (avanzado).'],
+    errores:['Perder la carpa: el cuerpo, redondo, con la mirada en la cintura.','Parar el giro de las muñecas.'],
+    seguridad:'Duele: las correas aprietan los brazos. Usa protecciones en los brazos y no hagas muchas seguidas al principio.' },
+
+  { id:'str-desenrollada', nombre:'Desenrollada', alias:'Roll-down', italiano:'Roll-down', otros:['Roll down'], aparato:'straps', nivel:2, desde:['str-enrollada'],
+    pasos:['Desde el cristo, cierra los brazos y recoge el cuerpo en carpa.','Rueda hacia atrás girando las muñecas hacia fuera: la correa se desenrolla.','En la última vuelta, dobla los brazos para seguir en apoyo y que las correas no te den un tirón en las muñecas.','Termina en la invertida.'],
+    requisitos:['Enrollada.'],
+    progresion:['Desenrollada en carpa.','Desenrollada estirada: al pasar a la invertida, alarga el cuerpo y baja con la pelvis firme, como una palanca, con las muñecas girando antes que el cuerpo.'],
+    errores:['Dejarte caer en vez de rodar: el giro de las muñecas va por delante del cuerpo.','Estirar los brazos en la última vuelta.'] },
+
+  { id:'str-balanceo-un-brazo', nombre:'Balanceo a un brazo', alias:'One-arm swing', italiano:'Slanci a un braccio', aparato:'straps', nivel:3, desde:['str-batidos'], dinamico:true,
+    pasos:['Pon las dos correas en la misma muñeca: una la sujeta sin la mano y la otra la bloqueas con la mano.','Desde los batidos, suelta la otra mano y estírala: alarga el cuerpo hasta los pies.','Atrás, baja con el cuerpo abierto y nota la mano colgada junto al muslo.','Delante, lleva el brazo libre y la mirada hacia el suelo para que los pies suban lo más alto posible.'],
+    requisitos:['Batidos en straps.','Colgada a un brazo sólida.'],
+    progresion:['Batidos a dos brazos: baja con hombros, espalda y cadera abiertos, estírate en la vertical y cierra los hombros a partir de ahí.','Balanceo a un brazo.','Con medias vueltas en serie: en lo más alto, gira empezando por los pies.','Con subida a la bandera en cada balanceo (avanzado).'],
+    errores:['Doblar el brazo colgado.','Dejar el brazo libre suelto: estirarlo es lo que alarga el cuerpo.'],
+    seguridad:'El hombro colgado recibe todo el balanceo: alterna los lados y empieza con balanceos pequeños.' },
 
   { id:'str-piruetas', nombre:'Piruetas en straps', alias:'Spins', italiano:'Spin', otros:['Giros','Pirouettes'], aparato:'straps', nivel:2, desde:['str-un-brazo'], dinamico:true,
     pasos:['Desde colgada a un brazo, alinea el cuerpo bajo el agarre con el hombro activo.','Inicia el giro con un impulso de cadera, o deja que alguien gire el aparato desde abajo.','Cierra el cuerpo (brazo libre y piernas pegados) para girar más rápido y ábrelo para frenar.','Frena del todo y vuelve a agarrar la segunda correa antes de cambiar de figura.'],
@@ -553,6 +707,12 @@ const TRUCOS = [
     requisitos:['Piruetas en straps controladas.','Mucha fuerza de hombro y de agarre.','Supervisión de tu profe.'],
     errores:['Hombro que cede en el latigazo.','Parar o soltar de golpe.'],
     seguridad:'Fuerza centrífuga alta sobre la muñeca y el hombro. Solo con tu profe, con los lazos revisados y espacio libre alrededor.' },
+
+  { id:'str-spagat', nombre:'Spagat en los lazos', alias:'Split balance', italiano:'Spaccata', aparato:'straps', nivel:2,
+    pasos:['De pie en los lazos grandes, un pie en cada uno, agarrando las correas por encima.','Deja que los pies se separen, uno hacia delante y otro hacia atrás, mientras bajas la cadera.','Abre hasta el spagat, con el pecho alto y los brazos agarrando las correas.','Sube cerrando las piernas y tirando de las correas.'],
+    requisitos:['Spagat frontal en el suelo, o casi.','Straps con lazos grandes.'],
+    errores:['Bajar más de lo que te da el spagat del suelo.','Soltar las manos.'],
+    seguridad:'Los lazos tiran de los pies hacia fuera: baja poco a poco y con las manos bien agarradas.' },
 
   // Figuras por parejas (acroyoga y portes). El portor (la base) sostiene y el
   // ágil (quien vuela) va encima. Los pasos dicen qué hace cada uno. Las que ya
