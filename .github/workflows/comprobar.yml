@@ -1,0 +1,28 @@
+# Comprueba cada PR con publicar/comprobar.mjs: lo mismo que se comprueba
+# antes de publicar. Sin este check en verde, main no deja fusionar.
+# En local: node publicar/comprobar.mjs
+
+name: Comprobar
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    # La regla de main pide un check con este nombre: si lo cambias, cámbialo
+    # también en Settings → Rules → main.
+    name: Comprobar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Comprobar la app
+        run: node publicar/comprobar.mjs
