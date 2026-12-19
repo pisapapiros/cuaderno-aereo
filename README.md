@@ -90,7 +90,8 @@ comprobación en verde y la rama al día con `main`. La comprobación es
 
     node publicar/comprobar.mjs
 
-Revisa que el JavaScript no tenga errores de sintaxis; que cada figura tenga
+Revisa que el JavaScript no tenga errores de sintaxis; que dos scripts de
+`index.html` no declaren el mismo nombre global; que cada figura tenga
 un id único, aparato, nivel, pasos y nombre en inglés, y que lo que nombra en
 `desde` exista; que cada dibujo sea de una figura; que cuadre el número de
 figuras del README; que todo lo que se publica esté en `ASSETS` de `sw.js`, y
@@ -246,7 +247,8 @@ En los dibujos:
   `agrupado`, con `izquierda: true` para dibujarlas mirando al otro lado.
 - Los scripts comparten el ámbito global: un auxiliar nuevo de `dibujos.js` no puede
   llamarse como otro de `ejercicios.js`, `app.js` o `rutinas.js` (`dePie`, por ejemplo,
-  ya existe), o la página no carga.
+  ya existe), o la página no carga. La comprobación da error si se repite alguno y dice
+  en qué archivos.
 
 ### Verticales
 
