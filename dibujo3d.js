@@ -68,6 +68,7 @@ const Dibujo3D = (() => {
     const c = pose.cadera;
     const P = {
       cabeza: de2D(pose.cabeza), cuello: de2D(pose.cuello), cadera: de2D(c),
+      espalda: de2D(pose.espalda || [(pose.cuello[0] + c[0]) / 2, (pose.cuello[1] + c[1]) / 2]),
       centroHombros: de2D([(hI[0] + hD[0]) / 2, (hI[1] + hD[1]) / 2]),
       hombroI: de2D(hI, zH), codoI: de2D(pose.codoI, zH), manoI: de2D(pose.manoI, zH),
       hombroD: de2D(hD, -zH), codoD: de2D(pose.codoD, -zH), manoD: de2D(pose.manoD, -zH),
@@ -89,7 +90,8 @@ const Dibujo3D = (() => {
         [c, 'rodillaD', 'pieD', MEDIDAS.muslo, MEDIDAS.pierna, 2 * abierto - 1, true]]) {
         const z1 = lado * fuera(raiz, pose[medio], l1), z2 = fuera(pose[medio], pose[fin], l2);
         // La rodilla no se dobla al revés: si la pierna saliera más que el muslo, va hacia atrás.
-        const s2 = pierna && z2 / l2 > Math.abs(z1) / l1 ? -lado : lado;
+        // Con un margen: si salen lo mismo (una pierna estirada hacia un lado), no hay rodilla doblada.
+        const s2 = pierna && z2 / l2 > Math.abs(z1) / l1 + .04 ? -lado : lado;
         P[medio][2] += z1;
         P[fin][2] += z1 + s2 * z2;
       }
@@ -113,7 +115,7 @@ const Dibujo3D = (() => {
     girar(pr.piernaI, P.caderaI, 'pieI', ['rodillaI', 'pieI']);
     girar(pr.piernaD, P.caderaD, 'pieD', ['rodillaD', 'pieD']);
     girar(pr.tronco, P.cadera, 'cuello',
-      ['cuello', 'cabeza', 'centroHombros', 'hombroI', 'codoI', 'manoI', 'hombroD', 'codoD', 'manoD']);
+      ['espalda', 'cuello', 'cabeza', 'centroHombros', 'hombroI', 'codoI', 'manoI', 'hombroD', 'codoD', 'manoD']);
     return P;
   }
 
@@ -122,7 +124,6 @@ const Dibujo3D = (() => {
   // tapa el centro de la línea de hombros y de caderas).
   const CUERPO = [
     ['cadera', 'caderaI', 4.6, 4.4, -1], ['cadera', 'caderaD', 4.6, 4.4, -1],
-    ['cadera', 'cuello', 5.4, 6.2, 0],
     ['centroHombros', 'hombroI', 3.6, 3.6, -1], ['centroHombros', 'hombroD', 3.6, 3.6, -1],
     ['cuello', 'cabeza', 2.8, 2.8, -2],
     ['hombroI', 'codoI', 3.0, 2.6, 0], ['codoI', 'manoI', 2.6, 2.1, 0],
@@ -130,6 +131,21 @@ const Dibujo3D = (() => {
     ['caderaI', 'rodillaI', 4.3, 3.4, 0], ['rodillaI', 'pieI', 3.3, 2.4, 0],
     ['caderaD', 'rodillaD', 4.3, 3.4, 0], ['rodillaD', 'pieD', 3.3, 2.4, 0]
   ];
+  const TRONCO = [5.4, 6.2];               // radios del tronco, en la cadera y en el cuello
+  // Un muñeco entero: las piezas de CUERPO y el tronco, que va de una pieza con
+  // la espalda recta y en cuatro trozos si se arquea o se redondea (`arco` en
+  // dibujos.js): la curva pasa por `espalda` a mitad de camino.
+  function piezas(P, color) {
+    const lista = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color, borde: true }));
+    const centro = suma(P.cadera, resta(P.cuello, P.cadera), .5), desvio = resta(P.espalda, centro);
+    const n = Math.hypot(...desvio) > .5 ? 4 : 1;
+    const en = t => suma(suma(P.cadera, resta(P.cuello, P.cadera), t), desvio, 4 * t * (1 - t));
+    const radio = t => TRONCO[0] + (TRONCO[1] - TRONCO[0]) * t;
+    for (let i = 0; i < n; i++) {
+      lista.push({ a: en(i / n), b: en((i + 1) / n), ra: radio(i / n), rb: radio((i + 1) / n), sesgo: 0, color, borde: true });
+    }
+    return lista;
+  }
   const ATADAS = ['manoI', 'manoD', 'pieI', 'pieD', 'rodillaI', 'rodillaD', 'codoI', 'codoD',
     'cadera', 'cuello', 'hombroI', 'hombroD', 'cabeza'];
 
@@ -257,7 +273,7 @@ const Dibujo3D = (() => {
   // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
   function escena({ pose, aparato, mira, profundidad, portor, profundidadPortor, zPortor, portor2, profundidadPortor2, zPortor2 }) {
     const P = levantar(pose, profundidad);
-    const cuerpo = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color: 'cuerpo', borde: true }));
+    const cuerpo = piezas(P, 'cuerpo');
     // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
     cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));
     // Acroyoga y portes: el portor, otro muñeco igual, en el color del aparato y sin
@@ -269,8 +285,7 @@ const Dibujo3D = (() => {
       if (!q) continue;
       const Q = levantar(q, prof);
       if (z) for (const j in Q) Q[j] = [Q[j][0], Q[j][1], (z > 0 ? -Q[j][2] : Q[j][2]) + z];
-      cuerpo.push(...CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: Q[a], b: Q[b], ra, rb, sesgo, color: 'ap', borde: true })),
-        { c: Q.cabeza, r: CABEZA, color: 'ap', borde: true });
+      cuerpo.push(...piezas(Q, 'ap'), { c: Q.cabeza, r: CABEZA, color: 'ap', borde: true });
     }
     const ap = [];
     // Trozos cortos, para que se ordenen bien con el cuerpo al cruzarse.
@@ -298,6 +313,11 @@ const Dibujo3D = (() => {
         tramo(de2D(a, -TRAPECIO - 3), de2D(a, TRAPECIO + 3), 3.2);
       } else if (tipo === 'anclaje') {
         for (const z of barrasPerfil.length ? [TRAPECIO, -TRAPECIO] : [0]) ap.push({ c: de2D(a, z), r: 3.4, color: 'anclaje' });
+      } else if (tipo === 'dedos') {
+        // Cinco dedos en abanico, de la mano a las yemas en el suelo.
+        const { p } = resolver(a, pose, P);
+        for (const [x, z] of [[7.5, -3.5], [8.5, 0], [7.5, 3.5], [4.5, 6], [-5, 1]])
+          ap.push({ a: p, b: [p[0] + x, p[1] - 8.5, p[2] + z], ra: 1.9, rb: 1.3, color: 'cuerpo' });
       } else if (tipo === 'lazo' || tipo === 'envoltura') {
         const { p, j } = resolver(a, pose, P);
         let eje = [0, 1, 0], c = p, r = 5;
@@ -465,15 +485,16 @@ const Dibujo3D = (() => {
     const { cuerpo, ap } = escena(estado);
     ctx.clearRect(0, 0, w, h);
 
-    // Suelo: una cuadrícula, y la sombra del cuerpo justo debajo.
+    // Suelo: una cuadrícula (más larga si el lienzo es más ancho), y la sombra del cuerpo justo debajo.
     ctx.save();
     ctx.strokeStyle = css(C.linea);
     ctx.lineWidth = Math.max(1, px * (suelo ? .9 : .6));
     ctx.globalAlpha = suelo ? 1 : .7;
     ctx.beginPath();
     const linea = (p, q) => { const A = proy(p), B = proy(q); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); };
-    for (let x = -80; x <= 80; x += 20) linea([x, SUELO, -40], [x, SUELO, 40]);
-    for (let z = -40; z <= 40; z += 20) linea([-80, SUELO, z], [80, SUELO, z]);
+    const medio = Math.round((lienzo / 2.4 - 20) / 20) * 20;
+    for (let x = -medio; x <= medio; x += 20) linea([x, SUELO, -40], [x, SUELO, 40]);
+    for (let z = -40; z <= 40; z += 20) linea([-medio, SUELO, z], [medio, SUELO, z]);
     ctx.stroke();
     ctx.restore();
     const sombra = L.sombra;

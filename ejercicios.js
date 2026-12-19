@@ -182,8 +182,8 @@ const EJERCICIOS = [
     tipo: 'calentar', grupo: 'articular', seg: 40, orden: 40,
     indicacion: 'A cuatro patas, redondea la espalda mirando al ombligo y luego húndela mirando al frente. Al ritmo de la respiración.',
     dibujo: { suelo: true, ritmo: 1500, pausa: 500, fotogramas: [
-      cuatroPatas({ tronco: 104, cabeza: 35 }),
-      cuatroPatas({ tronco: 110, cabeza: 150 })
+      cuatroPatas({ tronco: 104, cabeza: 35, arco: -11 }),
+      cuatroPatas({ tronco: 110, cabeza: 145, arco: 9 })
     ] } },
 
   { id: 'cal-munecas-suelo', nombre: 'Muñecas en el suelo', alias: 'Wrist rocks', italiano: 'Mobilità dei polsi',
@@ -227,6 +227,15 @@ const EJERCICIOS = [
     dibujo: { suelo: true, ritmo: 1000, pausa: 250, fotogramas: [
       dePerfil({ brazoI: [80, 80], brazoD: [76, 76] }),
       dePerfil({ en: [86, 206], tronco: 150, cabeza: 165, piernaI: [[104, 236], 90], piernaD: [[101, 236], 90], brazoI: [40, 150], brazoD: [36, 146] })
+    ] } },
+
+  { id: 'cal-plies', nombre: 'Pliés y puntillas', alias: 'Pliés and relevés', italiano: 'Plié e relevé', otros: ['Demi-plié', 'Ballet pliés'],
+    tipo: 'calentar', grupo: 'dinamico', seg: 40, orden: 55,
+    indicacion: 'Con las puntas hacia fuera y la espalda recta, dobla las rodillas hacia los lados, estíralas y sube a las puntas. A mitad, junta los talones.',
+    dibujo: { suelo: true, bucle: [0, 1, 0, 2], ritmo: 900, pausa: 200, portada: 1, fotogramas: [
+      dePie({ en: [100, 166], piernaI: [[82, 236], -90], piernaD: [[118, 236], 90], brazoI: [-70, -78], brazoD: [70, 78] }),
+      dePie({ en: [100, 189], piernaI: [[82, 236], -90], piernaD: [[118, 236], 90], brazoI: [-34, 10], brazoD: [34, -10] }),
+      dePie({ en: [100, 159], piernaI: [[82, 228], -90], piernaD: [[118, 228], 90], brazoI: [-150, 168], brazoD: [150, -168] })
     ] } },
 
   { id: 'cal-dislocaciones', nombre: 'Dislocaciones con goma', alias: 'Shoulder pass-throughs', italiano: 'Dislocazioni',
@@ -315,8 +324,8 @@ const EJERCICIOS = [
     tipo: 'calentar', grupo: 'fuerza', seg: 30, orden: 76, prioridad: true,
     indicacion: 'Boca arriba, lumbares pegadas al suelo, despega hombros y piernas. Si se te arquea la espalda, dobla las rodillas.',
     dibujo: { suelo: true, ritmo: 1200, pausa: 300, fotogramas: [
-      postura({ en: [108, 231], tronco: -110, cabeza: -112, brazoI: [-104, -104], brazoD: [-100, -100], piernaI: [107, 107], piernaD: [104, 104] }),
-      postura({ en: [108, 231], tronco: -104, cabeza: -106, brazoI: [-98, -98], brazoD: [-95, -95], piernaI: [101, 101], piernaD: [99, 99] })
+      postura({ en: [108, 231], tronco: -110, cabeza: -122, arco: -5, brazoI: [-104, -104], brazoD: [-100, -100], piernaI: [107, 107], piernaD: [104, 104] }),
+      postura({ en: [108, 231], tronco: -104, cabeza: -114, arco: -4, brazoI: [-98, -98], brazoD: [-95, -95], piernaI: [101, 101], piernaD: [99, 99] })
     ] } },
 
   { id: 'cal-superman', nombre: 'Superman', alias: 'Superman', italiano: 'Superman', otros: ['Arch'],
@@ -324,7 +333,7 @@ const EJERCICIOS = [
     indicacion: 'Boca abajo, despega a la vez brazos, pecho y piernas; aguanta un segundo arriba y baja.',
     dibujo: { suelo: true, ritmo: 900, pausa: 450, fotogramas: [
       bocaAbajo({}),
-      bocaAbajo({ tronco: 102, cabeza: 108, brazoI: [108, 108], brazoD: [106, 106], piernaI: [-103, -103], piernaD: [-101, -101] })
+      bocaAbajo({ tronco: 104, cabeza: 114, arco: 7, brazoI: [108, 108], brazoD: [106, 106], piernaI: [-103, -103], piernaD: [-101, -101] })
     ] } },
 
   /* ===== Calentamiento: en el aparato ===== */
@@ -467,8 +476,8 @@ const EJERCICIOS = [
       const base = { fijo: ['rodillaI', [72, 233]], piernaI: [0, -90], piernaD: [0, -90], cabeza: 92 };
       return { suelo: true, bucle: [1, 2], ritmo: 2400, pausa: 400, fotogramas: [
         cuatroPatas({}),
-        postura({ ...base, tronco: 57, brazoI: [80, 82], brazoD: [78, 80] }),
-        postura({ ...base, piernaI: [-4, -90], piernaD: [-4, -90], tronco: 54, brazoI: [82, 84], brazoD: [80, 82] })
+        postura({ ...base, tronco: 57, arco: 5, brazoI: [80, 82], brazoD: [78, 80] }),
+        postura({ ...base, piernaI: [-4, -90], piernaD: [-4, -90], tronco: 54, arco: 7, brazoI: [82, 84], brazoD: [80, 82] })
       ] };
     })() },
 
@@ -557,8 +566,8 @@ const EJERCICIOS = [
     indicacion: 'Boca abajo, apóyate en los antebrazos y, si va bien, estira los brazos sin subir los hombros a las orejas.',
     dibujo: { suelo: true, bucle: [1, 2], ritmo: 2600, pausa: 500, fotogramas: [
       bocaAbajo({ brazoI: [[124, 234], -90], brazoD: [[122, 234], -90] }),
-      bocaAbajo({ tronco: 108, cabeza: 112, brazoI: [[150, 233], 0], brazoD: [[148, 233], 0] }),
-      bocaAbajo({ tronco: 126, cabeza: 140, brazoI: [[124, 234], -90], brazoD: [[122, 234], -90] })
+      bocaAbajo({ tronco: 117, cabeza: 128, arco: 8, brazoI: [8, 90], brazoD: [6, 88] }),
+      bocaAbajo({ tronco: 135, cabeza: 152, arco: 11, brazoI: [[136, 235], -90], brazoD: [[134, 235], -90] })
     ] } },
 
   /* ===== Estiramiento: boca arriba ===== */
@@ -577,11 +586,11 @@ const EJERCICIOS = [
     indicacion: 'Con las manos junto a las orejas y los pies cerca de la cadera, empuja hasta el puente y respira.',
     aviso: 'Si aún no te sale con tu profe, quédate en puente de hombros.',
     dibujo: { suelo: true, bucle: [1, 2], ritmo: 2400, pausa: 400, fotogramas: [
-      bocaArriba({ brazoI: [[60, 232], 180], brazoD: [[58, 232], 180] }),
-      postura({ en: [104, 176], tronco: -42, cabeza: -15, brazoI: [[56, 236], -90], brazoD: [[54, 236], -90],
-        piernaI: [[140, 236], 90], piernaD: [[137, 236], 90] }),
-      postura({ en: [104, 172], tronco: -40, cabeza: -12, brazoI: [[58, 236], -90], brazoD: [[56, 236], -90],
-        piernaI: [[140, 236], 90], piernaD: [[137, 236], 90] })
+      bocaArriba({ brazoI: [[60, 235], 180], brazoD: [[58, 235], 180], piernaI: [[136, 236], 180], piernaD: [[134, 236], 180] }),
+      postura({ en: [110, 176], tronco: -78, cabeza: -8, arco: 11, brazoI: [[60, 235], 180], brazoD: [[58, 235], 180],
+        piernaI: [[136, 236], 180], piernaD: [[134, 236], 180] }),
+      postura({ en: [107, 172], tronco: -74, cabeza: 0, arco: 12, brazoI: [[60, 235], 180], brazoD: [[58, 235], 180],
+        piernaI: [[136, 236], 180], piernaD: [[134, 236], 180] })
     ] } },
 
   { id: 'est-torsion-tumbada', nombre: 'Torsión tumbada', alias: 'Supine twist', italiano: 'Torsione supina',
@@ -601,7 +610,7 @@ const EJERCICIOS = [
     tipo: 'estirar', zonas: ['espalda'], seg: 30, orden: 80,
     indicacion: 'Boca arriba, abraza las rodillas contra el pecho y balancéate suave adelante y atrás.',
     dibujo: (() => {
-      const bola = d => postura({ en: [112, 226], tronco: -90 + d, cabeza: -90 + d, piernaI: [215 + d, 120 + d], piernaD: [210 + d, 116 + d],
+      const bola = d => postura({ en: [112, 226], tronco: -90 + d, cabeza: -100 + d, arco: -5, piernaI: [215 + d, 120 + d], piernaD: [210 + d, 116 + d],
         brazoI: [128 + d, 142 + d], brazoD: [124 + d, 138 + d] });
       return { suelo: true, ritmo: 1400, pausa: 200, fotogramas: [bola(0), bola(-8)] };
     })() },
@@ -613,7 +622,7 @@ const EJERCICIOS = [
     indicacion: 'Siéntate sobre los talones, deja caer el pecho y estira los brazos al frente. Respira despacio.',
     dibujo: { suelo: true, bucle: [1, 2], ritmo: 2600, pausa: 500, fotogramas: [
       postura({ fijo: ['rodillaI', [104, 233]], piernaI: [0, -90], piernaD: [0, -90], brazoI: [3, 10], brazoD: [-3, 8] }),
-      postura({ fijo: ['rodillaI', [104, 233]], piernaI: [66, -90], piernaD: [66, -90], tronco: 84, cabeza: 96, brazoI: [80, 82], brazoD: [78, 80] }),
-      postura({ fijo: ['rodillaI', [104, 233]], piernaI: [68, -90], piernaD: [68, -90], tronco: 86, cabeza: 98, brazoI: [82, 84], brazoD: [80, 82] })
+      postura({ fijo: ['rodillaI', [104, 233]], piernaI: [66, -90], piernaD: [66, -90], tronco: 84, cabeza: 80, arco: -8, brazoI: [80, 82], brazoD: [78, 80] }),
+      postura({ fijo: ['rodillaI', [104, 233]], piernaI: [68, -90], piernaD: [68, -90], tronco: 86, cabeza: 82, arco: -8, brazoI: [82, 84], brazoD: [80, 82] })
     ] } }
 ];
