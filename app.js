@@ -464,8 +464,28 @@ function profundidadEntre(pA = {}, pB = {}, k, espejo = false) {
 
 // Convierte las piezas del aparato en coordenadas: los nombres de articulación
 // se sustituyen por la posición de esa articulación en la pose dada.
+// Una tela que rodea el cuerpo se queda con sus puntos (los resuelve dibujo3d.js):
+// [tipo, los de salida, los de llegada, la fracción del camino].
+const esTela = p => p[0] === 'tela' || p[0] === 'tela2';
 const resolverAparato = (piezas, pose) =>
-  piezas.map(([tipo, ...pts]) => [tipo, ...pts.map(p => typeof p === 'string' ? pose[p] : p)]);
+  piezas.map(([tipo, ...pts]) => esTela([tipo]) ? [tipo, pts[0], pts[0], 1]
+    : [tipo, ...pts.map(p => typeof p === 'string' ? pose[p] : p)]);
+
+// Los puntos de una tela con los lados del cuerpo cambiados: con `espejo`, a mitad
+// de camino cada extremidad toma el nombre de la del otro lado (poseIntermedia), y
+// la tela tiene que seguir en la misma pierna.
+const telaEnEspejo = puntos => puntos.map(p => typeof p === 'string' ? otroLado(p)
+  : p[0] === 'tronco' ? [p[0], p[1], -p[2], p[3]]
+  : p[0] === 'entre' ? [p[0], ...telaEnEspejo([p[1], p[2]]), p[3]]
+  : typeof p[0] === 'string' ? [otroLado(p[0]), ...p.slice(1)] : p);
+const otroLado = j => j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
+
+function telaEntre([tipo, a], [, b], k, espejo) {
+  if (espejo && k >= .5) a = telaEnEspejo(a); else if (espejo) b = telaEnEspejo(b);
+  // En espejo, los ángulos del tronco cambian de signo: que resbale por el lado corto.
+  if (espejo) a = a.map((p, i) => p[0] === 'tronco' && b[i][0] === 'tronco' ? [p[0], p[1], b[i][2] + alCorto(p[2] - b[i][2]), p[3]] : p);
+  return [tipo, a, b, k];
+}
 
 // Estado del dibujo a una fracción k del camino entre el fotograma i y el j.
 function estadoDibujo(fig, i, j, k) {
@@ -494,12 +514,13 @@ function estadoDibujo(fig, i, j, k) {
     agarres(pose, A, B, k, portor, 'portor');
     if (portor2) agarres(pose, A, B, k, portor2, 'portor2');
   }
+  const espejo = !!giroEntre(fig, i, j) && !!conGiro.espejo;
   const mismaForma = piezasA.length === piezasB.length
-    && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length);
+    && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length && (!esTela(p) || p[1].length === piezasB[n][1].length));
   let aparato;
   if (mismaForma) {
     // Los puntos atados al cuerpo siguen a la pose; los fijos se interpolan.
-    aparato = piezasB.map((pieza, n) => [pieza[0], ...pieza.slice(1).map((pb, m) => {
+    aparato = piezasB.map((pieza, n) => esTela(pieza) ? telaEntre(piezasA[n], pieza, k, espejo) : [pieza[0], ...pieza.slice(1).map((pb, m) => {
       const pa = piezasA[n][m + 1];
       // Un punto que pasa de fijo a ir atado al cuerpo (un lazo que se agarra) viaja hasta él.
       if (typeof pb === 'string') return typeof pa === 'string' ? pose[pb] : lerpPunto(pa, pose[pb], k);
@@ -512,9 +533,21 @@ function estadoDibujo(fig, i, j, k) {
   // el convenio, −1 si la figura lleva `miraAlOtroLado`; entre medias, gira.
   const lado = f => (f.miraAlOtroLado ?? fig.miraAlOtroLado) ? -1 : 1;
   // Cuánto sale cada parte del plano del dibujo (también solo para el 3D).
-  const espejo = !!giroEntre(fig, i, j) && !!conGiro.espejo;
   const profundidad = profundidadEntre(A.profundidad, B.profundidad, k, espejo);
   const estado = { pose, aparato, mira: lerp(lado(A), lado(B), k), profundidad, alto: fig.alto || 240 };
+  // Las figuras con telas que rodean el cuerpo llevan pies (`flexion`, su ángulo); al
+  // pasar en un combo a una que no, encogen. `foco` es adónde mira el primer plano.
+  estado.pies = lerp(piezasA.some(esTela) ? 1 : 0, piezasB.some(esTela) ? 1 : 0, k);
+  if (estado.pies) {
+    const flexion = (f, l) => f.flexion?.[l] ?? 35;
+    estado.flexion = { I: lerp(flexion(A, espejo && k >= .5 ? 'D' : 'I'), flexion(B, espejo && k < .5 ? 'D' : 'I'), k),
+      D: lerp(flexion(A, espejo && k >= .5 ? 'I' : 'D'), flexion(B, espejo && k < .5 ? 'I' : 'D'), k) };
+  }
+  if (A.foco && B.foco) {
+    const [pa, za, ga, ha] = A.foco, [pb, zb, gb, hb] = B.foco;
+    estado.foco = { puntos: espejo ? (k < .5 ? [pa, otroLado(pb)] : [otroLado(pa), pb]) : [pa, pb], k,
+      zoom: lerp(za, zb, k), giro: lerp(ga, gb, k), alto: lerp(ha, hb, k) };
+  }
   if (portor) {
     estado.portor = portor;
     estado.profundidadPortor = profundidadEntre(A.profundidadPortor, B.profundidadPortor, k);
@@ -573,7 +606,39 @@ function agarres(pose, A, B, k, portor, campo) {
 // la cabeza del portor y la otra por detrás. Con `portorDelante`, el brazo y
 // la pierna cercanos del portor van encima de todo (p. ej. sus brazos
 // abrazando los muslos del ágil).
-function svgDibujo(suelo, { pose, aparato, portor, portor2, portorDelante, alto = 240 }, etiqueta) {
+//
+// Con una tela que rodea el cuerpo no basta con esas capas (pasa por delante de
+// un muslo y por detrás del otro): se pinta todo en trozos, de atrás adelante
+// (`Dibujo3D.plano`). Con `cerca`, solo se ve la zona de la envoltura (`foco`).
+function svgTelas(suelo, estado, etiqueta, cerca) {
+  const { foco, alto = 240 } = estado, { piezas, medio } = Dibujo3D.plano(estado, !!(cerca && foco));
+  const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  let svg = '', clase = null, d = '';
+  const cerrar = () => { if (d) svg += `<path class="${clase}" d="${d}"/>`; d = ''; };
+  for (const p of piezas) {
+    if (p.cabeza) {
+      cerrar();
+      svg += `<circle class="cabeza" cx="${p.cabeza[0].toFixed(1)}" cy="${p.cabeza[1].toFixed(1)}" r="11"/>`;
+      continue;
+    }
+    if (p.clase !== clase) { cerrar(); clase = p.clase; }
+    d += `M${P(p.a)} L${P(p.b)}`;
+  }
+  cerrar();
+  const ancho = alto / 1.2, x0 = 100 - ancho / 2;
+  let caja = `${x0.toFixed(1)} ${240 - alto} ${ancho.toFixed(1)} ${alto}`;
+  if (medio) {
+    const w = 200 / foco.zoom;
+    caja = `${(medio[0] - w / 2).toFixed(1)} ${(medio[1] - w * .6).toFixed(1)} ${w.toFixed(1)} ${(w * 1.2).toFixed(1)}`;
+  }
+  return `<svg${medio ? ' class="cerca"' : ''} viewBox="${caja}" role="img" aria-label="${etiqueta}">`
+    + (suelo && !medio ? `<path class="suelo" d="M${(x0 + 30).toFixed(1)} 237 L${(x0 + ancho - 30).toFixed(1)} 237"/>` : '')
+    + svg + '</svg>';
+}
+
+function svgDibujo(suelo, estado, etiqueta, cerca = false) {
+  if (estado.aparato.some(esTela) && typeof Dibujo3D !== 'undefined') return svgTelas(suelo, estado, etiqueta, cerca);
+  const { pose, aparato, portor, portor2, portorDelante, alto = 240 } = estado;
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
   for (const [tipo, a, b] of aparato) {
@@ -720,7 +785,16 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   ctrl.append(prev, etiqueta, next, play);
   const opciones = document.createElement('div');
   opciones.className = 'dib-opciones';
-  wrap.append(lienzo, ctrl, opciones);
+  // Si todos los pasos dicen dónde está la envoltura (`foco`), al lado va un primer
+  // plano que la sigue: la figura entera y el detalle se ven a la vez.
+  const cerca = fig.fotogramas.every(f => f.foco) ? document.createElement('div') : null;
+  if (cerca) {
+    cerca.className = 'dib-lienzo';
+    const doble = document.createElement('div');
+    doble.className = 'dib-doble';
+    doble.append(lienzo, cerca);
+    wrap.append(doble, ctrl, opciones);
+  } else wrap.append(lienzo, ctrl, opciones);
   // En las figuras por parejas, quién es quién: el portor va en el color del aparato.
   if (fig.fotogramas.some(f => f.portor)) {
     const leyenda = document.createElement('p');
@@ -729,16 +803,27 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     leyenda.innerHTML = `<span class="punto"></span>Ágil <span class="punto portor"></span>${portores}`;
     wrap.append(leyenda);
   }
+  // En las telas que rodean el cuerpo, cuál es la de arriba y cuál la cola.
+  if (fig.fotogramas.every(f => (f.aparato || fig.aparato || []).some(esTela))) {
+    const leyenda = document.createElement('p');
+    leyenda.className = 'dib-leyenda';
+    leyenda.innerHTML = '<span class="punto tela"></span>Tela de arriba <span class="punto cola"></span>Cola';
+    wrap.append(leyenda);
+  }
 
   let actual = N - 1, frame = null, espera = null;
   const sueloDe = i => fig.fotogramas[i].suelo ?? !!fig.suelo;
   // Prueba 3D (dibujo3d.js): el mismo estado se pinta en un canvas.
-  let en3D = false, lienzo3D = null, ultimo = [N - 1, N - 1, 1];
+  let en3D = false, lienzo3D = null, cerca3D = null, ultimo = [N - 1, N - 1, 1];
   const pintar = (i, j, k) => {
     ultimo = [i, j, k];
     const estado = estadoDibujo(fig, i, j, k), suelo = sueloDe(k < .5 ? i : j);
     if (en3D) lienzo3D.pintar(estado, suelo, texto(j).aria);
     else lienzo.innerHTML = svgDibujo(suelo, estado, texto(j).aria);
+    if (!cerca) return;
+    const aria = `${texto(j).aria}, la envoltura de cerca`;
+    if (en3D) cerca3D.pintar(estado, suelo, aria);
+    else cerca.innerHTML = svgDibujo(suelo, estado, aria, true);
   };
   if (typeof Dibujo3D !== 'undefined') {
     const modo = document.createElement('button');
@@ -752,6 +837,10 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
       if (activo) {
         lienzo3D ||= Dibujo3D.crear();
         lienzo.replaceChildren(lienzo3D.el);
+        if (cerca) {
+          cerca3D ||= Dibujo3D.crear({ cerca: true });
+          cerca.replaceChildren(cerca3D.el);
+        }
       }
       pintar(...ultimo);
       if (activo && animar) lienzo3D.entrar();

@@ -139,6 +139,11 @@ Muchas figuras de trapecio, cuerda y telas, sus correcciones técnicas y las pro
 vienen del capítulo 2 del manual de la FEDEC (la federación europea de escuelas de circo),
 *Manual for Static Trapeze, Rope and Silks*.
 
+El recorrido de la tela en las tres envolturas está contrastado con dos fuentes cada una: la
+llave de pie, con ese manual (pág. 15) y «Single Foot Lock» de Aerial Physique; la llave de
+cadera, con el manual (pág. 16) y un vídeo de OneHowTo; y la cruz de espalda, con los vídeos de
+Unique Aerialists e iwellerie.
+
 Parte del repertorio de trapecio fijo (subida por corvas, de pie en la barra, cruz por
 detrás, estrella, planchas, bajadas…) sigue la progresión de la
 *Méthodologie trapézoïdale* de Yvette Challande. Los textos y los dibujos son propios.
@@ -338,6 +343,15 @@ En los dibujos:
   según hacia dónde mira la figura; si una figura de perfil mira al revés del
   convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
   El color del pelo es `--pelo` en `styles.css`.
+- **Envolturas en telas**: en la llave de pie, la llave de cadera y la cruz de
+  espalda de telas, la tela no es una línea con un aro: sigue su recorrido real
+  alrededor del cuerpo (pieza `tela`, o `tela2` para la otra tela, en otro color), la
+  cola va más apagada y el monigote tiene pies. Al lado de la figura entera sale un primer
+  plano que sigue a la envoltura en cada paso (`foco`), en plano y en 3D; en 3D también
+  se gira y se amplía. El formato está explicado en «Envolturas», al principio de
+  `dibujos.js`, y las cuentas están en `dibujo3d.js`, que aquí hace falta también para el
+  dibujo plano. El segundo color es `--tela-2` en `styles.css`. Las demás
+  figuras de telas y las de cuerda siguen con el dibujo de antes.
 - **Straps**: las correas no cambian de largo, así que en cada figura la mano
   que agarra se queda en el mismo punto y el cuerpo se mueve a su alrededor
   (sube al apoyo, rueda, cae del pino). Colgando quieta, el centro del cuerpo

@@ -71,9 +71,9 @@ const TRUCOS = [
     seguridad:'Es una postura de descanso, pero te sujetan los pies: no sueltes la mano hasta notar la pisada firme.' },
 
   { id:'tel-llave-pie', nombre:'Llave de pie simple', alias:'Single footlock', italiano:'Chiave di piede', otros:['Llave de pie','Footlock','Foot lock','Nodo piede'], aparato:'telas', nivel:1, desde:['tel-trepada-francesa','tel-trepada-rusa'],
-    pasos:['Desde la trepada, con las rodillas arriba, pasa la tela por fuera del pie y por debajo, hasta que la cola quede sobre el empeine.','Pisa la cola sobre el empeine con el otro pie para fijar la vuelta.','Comprueba que la envoltura queda tensa antes de cargar peso.','Estira las piernas para quedarte de pie en la llave.'],
+    pasos:['Cuelga con la cadera lejos de la tela y los pies delante. Da una vuelta completa al tobillo: la tela baja por dentro, pasa por detrás, sale por fuera y cruza por delante; la cola cae por dentro.','Con el pie libre, engancha la tela de arriba (no la cola), recoge bastante y llévala por delante de los dedos del otro pie.','Pásala por debajo de la planta: sube por fuera y cruza sobre el tobillo.','Mira la envoltura y comprueba que queda tensa bajo la planta antes de cargar peso.','Estira las piernas para quedarte de pie en la llave.'],
     requisitos:['Trepada básica.','Saber deshacer la llave con control.'],
-    errores:['Envolver por dentro del tobillo: la llave se suelta al cargar.','Cargar peso sin verificar la vuelta.','Hacer la llave con los pies pegados al cuerpo: cuelga con la cadera separada de la tela y los pies delante, a la altura de la cadera.','Recoger poca tela con el pie libre: la vuelta sale corta y se escapa.'],
+    errores:['Enganchar la cola en vez de la tela de arriba: la vuelta no se bloquea.','Cargar peso sin verificar la vuelta.','Hacer la llave con los pies pegados al cuerpo: cuelga con la cadera separada de la tela y los pies delante, a la altura de la cadera.','Recoger poca tela con el pie libre: la vuelta sale corta y se escapa.'],
     seguridad:'Practica siempre a la altura de la cadera hasta que la envoltura te salga idéntica diez veces seguidas.' },
 
   // De «5 beautiful beginner foot lock moves» (Uplift Active). La enrollada es
@@ -115,7 +115,7 @@ const TRUCOS = [
     errores:['Cadera desalineada que rompe la línea.','Enganchar demasiado bajo y resbalar.'] },
 
   { id:'tel-llave-cadera', nombre:'Llave de cadera', alias:'Hip key', italiano:'Chiave di ventre', otros:['Hip lock','Hiplock'], aparato:'telas', nivel:2, desde:['tel-invertida'],
-    pasos:['Invierte con las telas separadas.','Pasa la pierna de delante por delante de su tela y bájala: la tela queda en el pliegue de la cadera.','Lleva la otra pierna atrás, estirada, para bloquear la envoltura.','Comprueba el bloqueo antes de soltar las manos.'],
+    pasos:['Invierte con las telas juntas, por fuera de una cadera. Pasan por delante de la pelvis y las enganchas con la corva de la otra pierna.','Sube la pierna libre mientras empujas la enganchada hacia abajo y la giras alrededor de la tela: resbala de la corva a la ingle.','Dóblate y quédate de lado, con una cadera encima de la otra: la tela rodea el muslo de abajo por la ingle y vuelve a cruzar por encima de la cadera de arriba.','Comprueba el bloqueo antes de soltar las manos.'],
     requisitos:['Invertida sin impulso.'],
     progresion:progresionLlaveCadera('tela'),
     errores:['Envoltura floja que se deshace al girar.','Soltar las manos antes de verificar.','Que la tela se enrolle en la pierna en vez de quedar en la ingle.'],
@@ -131,10 +131,10 @@ const TRUCOS = [
     requisitos:['Llave de cadera sólida.'],
     errores:['Perder tensión y que la envoltura se afloje al arquear.'] },
 
-  { id:'tel-cruz-espalda', nombre:'Cruz de espalda', alias:'Cross back straddle', italiano:'Croce dietro', otros:['Cross back','CBS'], aparato:'telas', nivel:2, desde:['tel-invertida'],
-    pasos:['Invierte con las telas separadas y pásalas por detrás de la espalda.','Envuelve cada tela alrededor de un muslo, de dentro a fuera.','Abre las piernas en straddle y suelta las manos con control.'],
-    requisitos:['Invertida y llave de cadera.'],
-    errores:['Envolturas asimétricas.','Soltar las manos de golpe.'] },
+  { id:'tel-cruz-espalda', nombre:'Cruz de espalda', alias:'Cross back straddle', italiano:'Croce dietro', otros:['Cross back','CBS'], aparato:'telas', nivel:2, desde:['tel-doble-llave-pie'],
+    pasos:['Haz una doble llave de pie y ponte de pie, con una tela en cada mano.','Pasa las manos y los hombros entre las telas: se cruzan en X por detrás y cada una sale por debajo de una axila.','Abre las piernas rectas, con los pies delante y la cadera atrás, hasta que la X suba del glúteo a la lumbar.','Tira hacia arriba para ganar holgura, sube las piernas e invierte en straddle, empujando las telas hacia delante.','Con la X firme en la lumbar, suelta las manos con control.'],
+    requisitos:['Doble llave de pie fiable.','Invertida sin impulso.'],
+    errores:['Envolturas asimétricas: una tela carga más que la otra.','Invertir con la X aún en el glúteo: tiene que quedar en la lumbar.','Soltar las manos de golpe.'] },
 
   { id:'tel-angel', nombre:'Ángel', alias:'Angel', italiano:'Angelo', aparato:'telas', nivel:2, desde:['tel-llave-cadera'],
     pasos:['Desde llave de cadera, coloca una tela por delante del hombro.','Engancha la pierna de atrás y arquea la espalda.','Estira los brazos hacia atrás abriendo el pecho.'],
