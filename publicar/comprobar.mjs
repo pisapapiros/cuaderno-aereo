@@ -141,6 +141,7 @@ if (datos) {
     for (const [id, d] of Object.entries(DIBUJOS)) {
       if (ids.size && !ids.has(id)) error('dibujos.js', `Hay dibujo para «${id}», que no es ninguna figura.`, `'${id}'`);
       if (!d || !Array.isArray(d.fotogramas) || !d.fotogramas.length) error('dibujos.js', `${id}: el dibujo no tiene fotogramas.`, `'${id}'`);
+      else if (d.portada !== undefined && !d.fotogramas[d.portada]) error('dibujos.js', `${id}: la portada ${d.portada} no existe (se cuentan desde 0).`, `'${id}'`);
     }
   }
 

@@ -123,7 +123,7 @@ function espejar(d) {
     aparato: d.aparato && d.aparato.map(pieza),
     fotogramas: d.fotogramas.map(f => {
       const g = { ...f };
-      for (const j of ARTICULACIONES) if (f[j]) g[j] = x(f[j]);
+      for (const j of [...ARTICULACIONES, 'espalda']) if (f[j]) g[j] = x(f[j]);
       if (f.aparato) g.aparato = f.aparato.map(pieza);
       const perfil = distancia(f.hombroI || f.cuello, f.hombroD || f.cuello) < 9;
       if (perfil) g.miraAlOtroLado = !(f.miraAlOtroLado ?? d.miraAlOtroLado);

@@ -6,7 +6,7 @@ acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 172 figuras (54 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 192 figuras (57 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
 - Búsqueda que ignora tildes y mira en todos los aparatos (primero las del tuyo), y filtros por nivel y dinámicos.
@@ -148,6 +148,15 @@ equilibrios, vueltas, caídas, pino, enrolladas…), sus correcciones y progresi
 retos de bucle, alturas, calidades y contacto, y las rotaciones con goma del
 calentamiento vienen del capítulo 3 del mismo manual, *Aerial Straps*.
 
+Las formas y los paseos en pino (caminar, tijeras, en carpa, con la cabeza dentro, en los
+dedos), varias subidas y bajadas (desde cuervo, desde sentada, flexión, de antebrazos a
+pino, al pecho, al cocodrilo), la planche, el paso de cocodrilo, la voltereta atrás a pino,
+la corveta, el salto a pino, el pino en los brazos y en los pies del portor, el mano a mano
+sentado y los pliés del calentamiento salen del libro de P. H. Paulinetti *The True Art and
+Science of Single Hand Balancing and Hand-to-Hand Balancing* (1931), igual que los consejos
+de agarre y de apoyo de las que ya estaban. Como es un libro de hace casi un siglo, la
+técnica y la seguridad van al día, y no están las del ágil encima de la cabeza del portor.
+
 ### Acroyoga y portes
 
 Las figuras por parejas van en dos secciones: `aparato:'acroyoga'`, con el portor tumbado
@@ -209,13 +218,14 @@ Los dibujos tienen tres monigotes; el segundo portor va en `portor2` (se anima i
 ### Acrobacias
 
 Las acrobacias de suelo (volteretas, puente, ruedas, rondada, inversiones, paloma,
-flic flac, mortales, aerial, webster y arabian) van con `aparato:'acrobacias'`. Como
+flic flac, corveta, kip, mortales, aerial, webster y arabian) van con `aparato:'acrobacias'`. Como
 acroyoga y portes, llevan `deSuelo: true`: calientan sin colgarse y en el combo animado siempre se
 pinta el suelo. También llevan `consejoCombo`, que sustituye al consejo general del final
 de los avisos del combo (encadenar a poca altura, que en el suelo no tiene sentido).
 
 Las series se encadenan con `desde`, como el resto: la rondada va antes del flic flac, los
-dos antes del mortal atrás y del arabian, y la paloma antes del mortal adelante. Los
+dos antes del mortal atrás y del arabian, y la paloma antes del mortal adelante. La
+voltereta atrás a pino y el salto a pino llevan a la corveta, y la corveta, al flic flac. Los
 mortales y el arabian llevan `final`.
 
 En los dibujos:
@@ -229,7 +239,7 @@ En los dibujos:
   que está en el mismo punto en los dos fotogramas. Por eso el pie de delante o las manos
   se repiten exactos de un fotograma al siguiente (con `fijo` o un punto de destino). Sin
   apoyo común (los vuelos), gira sobre el centro del cuerpo, que va en línea recta.
-- Las de mucho recorrido llevan `alto` (300, 330 o 350): el lienzo crece sin cambiar de
+- Las de mucho recorrido llevan `alto` (de 300 a 390): el lienzo crece sin cambiar de
   proporción, así que también se ensancha.
 - Los auxiliares están en la sección «Acrobacias» de `dibujos.js`: `erguido`, `zancada`,
   `apoyoManos` (manos al suelo sin mover el pie de delante), `preparacion`, `aterrizaje` y
@@ -242,15 +252,17 @@ En los dibujos:
 
 Los equilibrios sobre las manos, los antebrazos o la cabeza (pino a la pared, cuervo, pino
 de cabeza, escuadra, pino abierto y agrupado, pino de antebrazos, subida en fuerza, pino a
-una mano, cocodrilo, mexicano, saltitos…) van con `aparato:'verticales'`. Como las acrobacias, llevan `deSuelo: true` y
+una mano, cocodrilo, mexicano, caminar, planche, saltitos…) van con `aparato:'verticales'`. Como las acrobacias, llevan `deSuelo: true` y
 `consejoCombo` (encadenar solo lo que se aguanta 10 segundos por separado y salir girando
 una mano, nunca en plátano).
 
 El pino estaba en Acrobacias: pasa a Verticales con su `id` de siempre (`acb-pino`) para no
 perder las marcadas, y las nuevas van con `ver-`. La voltereta adelante ya no sale del pino
-en los combos, porque `desde` solo encadena figuras del mismo aparato. Ahora se encadenan
-el pino con el abierto y el agrupado, el abierto con el pino a una mano y el cuervo con el
-pino de cabeza.
+en los combos, porque `desde` solo encadena figuras del mismo aparato. Las formas del pino
+(abierto, agrupado, en carpa, tijeras, caminar…) salen todas de las mismas figuras, las que
+acaban en el pino: es la lista de `desdePino`, al principio de `tricks.js`. Si añades otra
+subida al pino, ponla ahí. Además, el abierto lleva al pino a una mano, el cuervo al pino de
+cabeza y a su subida, y la escuadra a la subida desde sentada.
 
 En los dibujos:
 
@@ -261,6 +273,11 @@ En los dibujos:
   pared, que se dibuja como aparato.
 - El pino de siempre termina bajando a la zancada, así que lleva `posicion` en el
   fotograma del pino: en un combo, la figura siguiente sale de ahí.
+- El peso cae encima del apoyo: en las poses que se aguantan, el centro del cuerpo queda
+  sobre la mano o un poco hacia los dedos (por eso, en las subidas, la planche o el
+  cocodrilo, los hombros van por delante de las manos). Si cambias una, compruébalo.
+- El pino en los dedos lleva la pieza `dedos`: unos trazos del color del cuerpo, de la mano
+  a las yemas.
 
 ### Dibujos y vídeos
 
@@ -273,9 +290,12 @@ En los dibujos:
   derecho del cuerpo se pinta detrás y más apagado. Las poses se escriben con
   `postura()` (ángulo del tronco, de los brazos y de las piernas), para que el
   monigote mida siempre lo mismo, y la animación gira cada hueso en vez de
-  llevar los puntos en línea recta. El formato y `postura()` están explicados
-  al principio de `dibujos.js`. Los colores salen del CSS, así que siguen el
-  color del aparato y el modo claro/oscuro.
+  llevar los puntos en línea recta. Con `arco`, la espalda se curva: arqueada
+  (puente, mexicano) o redonda (agrupado, voltereta), en plano y en 3D. La
+  miniatura de la lista es el último fotograma; si ese no enseña la figura
+  (un mortal termina de pie), `portada` dice cuál. El formato y `postura()`
+  están explicados al principio de `dibujos.js`. Los colores salen del CSS,
+  así que siguen el color del aparato y el modo claro/oscuro.
 - **Dibujo en 3D**: el botón «3D» de cada dibujo (en la ficha y en el combo
   animado) pinta las mismas poses en un `<canvas>`, con un muñeco con volumen
   y media melena (capeada y en V), y una cámara que se gira arrastrando (con el dedo, solo en
@@ -367,7 +387,7 @@ aparato») o un estiramiento (completo o de una zona) de 5, 10 o 15 minutos.
 La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercicio
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
-- **Ejercicios**: están en `ejercicios.js` (31 de calentar y 24 de estirar). Con
+- **Ejercicios**: están en `ejercicios.js` (32 de calentar y 24 de estirar). Con
   acroyoga, portes, banquina, acrobacias y verticales no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos

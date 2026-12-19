@@ -308,7 +308,7 @@ function rotarPunto(p, c, grados) {
 }
 
 // Huesos del monigote, de padre a hijo (cada padre sale antes que sus hijos).
-const HUESOS = [['cuello', 'cabeza'],
+const HUESOS = [['cuello', 'cabeza'], ['cadera', 'espalda'],
   ['cuello', 'hombroI'], ['hombroI', 'codoI'], ['codoI', 'manoI'],
   ['cuello', 'hombroD'], ['hombroD', 'codoD'], ['codoD', 'manoD'],
   ['cadera', 'rodillaI'], ['rodillaI', 'pieI'], ['cadera', 'rodillaD'], ['rodillaD', 'pieD']];
@@ -318,7 +318,10 @@ const AGARRES = ['manoI', 'manoD', 'rodillaI', 'rodillaD', 'pieI', 'pieD', 'cade
 // Brazos y piernas: de dónde salen, dónde se doblan y dónde acaban.
 const EXTREMIDADES = [['hombroI', 'codoI', 'manoI'], ['hombroD', 'codoD', 'manoD'],
   ['cadera', 'rodillaI', 'pieI'], ['cadera', 'rodillaD', 'pieD']];
-const conHombros = f => ({ ...f, hombroI: f.hombroI || f.cuello, hombroD: f.hombroD || f.cuello });
+// `espalda` es el punto por el que pasa la mitad del tronco: con la espalda
+// recta (lo normal), el centro; con `arco` (ver dibujos.js), a un lado.
+const conHombros = f => ({ ...f, hombroI: f.hombroI || f.cuello, hombroD: f.hombroD || f.cuello,
+  espalda: f.espalda || lerpPunto(f.cadera, f.cuello, .5) });
 const anguloEntre = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
 const distancia = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
 const alCorto = d => ((d + 180) % 360 + 360) % 360 - 180;
@@ -530,6 +533,8 @@ function svgDibujo(suelo, { pose, aparato, portor, portor2, portorDelante, alto 
     else if (tipo === 'anclaje') detras.push(`<circle class="anclaje" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
     else if (tipo === 'lazo') delante.push(`<ellipse class="ap" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" rx="6" ry="9"/>`);
     else if (tipo === 'envoltura') delante.push(`<path class="ap" d="M${(a[0] - 8).toFixed(1)} ${(a[1] + 1).toFixed(1)} q8 -8 16 0 q-8 8 -16 0"/>`);
+    // Las yemas en el suelo: tres trazos desde la mano, del color del cuerpo.
+    else if (tipo === 'dedos') for (const d of [-6, 1, 8]) delante.push(`<path class="cuerpo dedos" d="M${P(a)} L${P([a[0] + d, a[1] + 9])}"/>`);
   }
   // Un monigote en tres capas: lo lejano, el tronco con la cabeza y lo cercano.
   // El brazo de delante lleva un borde del color del fondo, para que se vea
@@ -546,7 +551,11 @@ function svgDibujo(suelo, { pose, aparato, portor, portor2, portorDelante, alto 
     const lado = (l, clase) => `<path class="cuerpo ${clase}${extra}" d="M${P(q.cadera)} L${P(q['rodilla' + l])} L${P(q['pie' + l])}"/>`
       + (clase === 'cerca' ? contorno(l) : '')
       + `<path class="cuerpo brazo ${clase}${extra}" d="M${P(q['hombro' + l] || q.cuello)} L${P(q['codo' + l])} L${P(q['mano' + l])}"/>`;
-    let tronco = `M${P(q.cuello)} L${P(q.cadera)}`;
+    // Con la espalda arqueada o redonda, el tronco es una curva que pasa por `espalda`.
+    const centro = centroPose(q), curva = q.espalda && distancia(q.espalda, centro) > .5;
+    let tronco = curva
+      ? `M${P(q.cuello)} Q${P([2 * q.espalda[0] - centro[0], 2 * q.espalda[1] - centro[1]])} ${P(q.cadera)}`
+      : `M${P(q.cuello)} L${P(q.cadera)}`;
     if (q.hombroI && q.hombroD) tronco += ` M${P(q.hombroI)} L${P(q.hombroD)}`;
     return {
       lejos: lado('D', 'lejos'),
@@ -565,11 +574,12 @@ function svgDibujo(suelo, { pose, aparato, portor, portor2, portorDelante, alto 
       : agil.lejos + p2 + p.lejos + p.tronco + p.cerca + agil.tronco + agil.cerca;
   }
   // `alto` (en dibujos.js) amplía el lienzo para las figuras que no caben en
-  // 240 de alto, con el suelo siempre abajo.
+  // 240 de alto, con el suelo siempre abajo y de lado a lado.
   const ancho = alto / 1.2, x0 = 100 - ancho / 2;
   const caja = alto === 240 ? '0 0 200 240' : `${x0.toFixed(1)} ${240 - alto} ${ancho.toFixed(1)} ${alto}`;
+  const margen = portor ? 14 : 30;
   return `<svg viewBox="${caja}" role="img" aria-label="${etiqueta}">`
-    + (suelo ? `<path class="suelo" d="M${portor ? 14 : 30} 237 L${portor ? 186 : 170} 237"/>` : '')
+    + (suelo ? `<path class="suelo" d="M${(x0 + margen).toFixed(1)} 237 L${(x0 + ancho - margen).toFixed(1)} 237"/>` : '')
     + detras.join('')
     + cuerpos
     + delante.join('') + '</svg>';
@@ -592,14 +602,15 @@ function miniDibujo(fig, f) {
   return span;
 }
 
-// La de una figura es su último paso, la figura ya hecha (como abre la ficha).
+// La de una figura es la pose que mejor la enseña: la `portada` del dibujo, si la
+// tiene; si no, la posición en la que se mantiene, o el último paso.
 // Se hace una vez y se copia: la lista se vuelve a pintar con cada letra que buscas.
 const minis = new Map();
 function miniFigura(t) {
   if (!minis.has(t.id)) {
     const fig = typeof DIBUJOS !== 'undefined' && DIBUJOS[t.id];
     let mini;
-    if (fig) mini = miniDibujo(fig, fig.fotogramas.length - 1);
+    if (fig) mini = miniDibujo(fig, fig.portada ?? fig.posicion ?? fig.fotogramas.length - 1);
     else {
       mini = document.createElement('span');
       mini.className = 'dibujo mini';
