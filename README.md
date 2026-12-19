@@ -6,10 +6,11 @@ acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 192 figuras (57 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
-- Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando).
+- 209 figuras (59 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
+- La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
-- Búsqueda que ignora tildes y mira en todos los aparatos (primero las del tuyo), y filtros por nivel y dinámicos.
+- Búsqueda que ignora tildes y espacios («hipkey» encuentra «Hip key») y mira en todos los aparatos: primero las del tuyo, y antes las que se llaman así que las que solo lo mencionan. Filtros por nivel y dinámicos.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
 - Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, en bucle, a tres alturas, con otra calidad de movimiento, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
@@ -108,7 +109,10 @@ La app pregunta «¿Qué entrenas hoy?» la primera vez y se queda con la respue
 título, que es el aparato elegido. Figuras, Combos y Rutinas salen de él:
 
 - **Figuras**: las del aparato por nivel; si buscas, las suyas y luego las de los
-  demás. Con «todas juntas», por aparato.
+  demás. Con «todas juntas», por aparato. Al buscar, cada grupo va de la que más se
+  parece a la que menos (`parecido` en `app.js`: se llama justo así, empieza así, lleva
+  esa palabra…, en cualquiera de sus nombres), y las que solo lo nombran en sus pasos
+  van al final, en «Lo mencionan en sus pasos».
 - **Combos**: del aparato elegido, sin elegirlo en los ajustes. Con «todas juntas»
   vuelve a salir allí.
 - **Rutinas**: solo deja elegir entre el aparato y «Sin aparato» (y nada en los de
@@ -142,7 +146,12 @@ detrás, estrella, planchas, bajadas…) sigue la progresión de la
 Las figuras por parejas y en grupo, las verticales nuevas (pino de cabeza en carpa,
 subidas agrupada y en carpa, cocodrilo, mexicano, saltitos) y muchos consejos, errores y
 progresiones de las que ya estaban vienen del capítulo 6 del mismo manual de la FEDEC,
-*Manual for Acrobatics: Handstand, hand to hand, banquine*.
+*Manual for Acrobatics: Handstand, hand to hand, banquine*. También los contrapesos
+mirando al mismo lado, a un brazo y con el pie en la nuca, y en banquina el ritmo, el
+lanzamiento a plataforma y la plataforma alta.
+
+El arco, la estrella y el murciélago de acroyoga siguen las posturas habituales de los
+manuales de acroyoga (*bow*, *star*, *resting bat*).
 
 Casi todo el repertorio de straps (planchas, meat hook, bandera y cambios, apoyo y
 equilibrios, vueltas, caídas, pino, enrolladas…), sus correcciones y progresiones, los
@@ -196,7 +205,9 @@ agarrados de las muñecas hacen una plataforma con las manos y lanzan al ágil h
 arriba. Lleva `deSuelo` y un `consejoCombo` propio (encadenar con colchonetas, alguien
 de seguridad y las señales del ritmo acordadas). Están la subida a la plataforma, los
 lanzamientos a suelo y a cuna, los mortales atrás (a suelo, a cuna y de vuelta a la
-plataforma), el lanzamiento a pino (*cascade*) y la courbette, del pino a de pie. El
+plataforma), el lanzamiento a pino (*cascade*) y la courbette, del pino a de pie. Antes
+de lanzar van el ritmo (los pliés a la vez), el lanzamiento a plataforma y la plataforma
+alta, que son las que enlazan unos lanzamientos con otros en los combos. El
 mortal a plataforma y la courbette terminan con el ágil de pie en la plataforma, así
 que en los combos se sigue con otro lanzamiento.
 
@@ -286,7 +297,9 @@ En los dibujos:
 - **Dibujos**: están en `dibujos.js`, por `id` de figura. Cada figura tiene un
   fotograma por paso (la pose del monigote al terminar ese paso) y el aparato.
   En la ficha, el monigote recorre los pasos al abrirla, se puede avanzar paso
-  a paso y el paso actual se resalta en la lista. Casi todos van de perfil,
+  a paso y el paso actual se resalta en la lista. Lo que comparten la cuerda y las
+  telas (catcher, stag, amazona) se dibuja una vez (`CATCHER_PASOS`, `STAG_PASOS`,
+  `AMAZONA_PASOS`). Casi todos van de perfil,
   mirando a la derecha al empezar (las invertidas, los batidos o las colgadas se
   leen mejor así); los de piernas abiertas o en cruz van de frente. El lado
   derecho del cuerpo se pinta detrás y más apagado. Las poses se escriben con
@@ -298,6 +311,14 @@ En los dibujos:
   (un mortal termina de pie), `portada` dice cuál. El formato y `postura()`
   están explicados al principio de `dibujos.js`. Los colores salen del CSS,
   así que siguen el color del aparato y el modo claro/oscuro.
+- **En bucle, lento y leer**: debajo de los botones de cada dibujo (`crearReproductor`
+  en `app.js`). «En bucle» lo repite sin parar y «Lento» lo pasa a cámara lenta; valen
+  para todos los dibujos, también el del combo, y se recuerdan
+  (`cuaderno-aereo:dibujo`). «Leer», solo en la ficha, dice cada paso con la voz de las
+  rutinas (`decirYSeguir` en `rutinas.js`) mientras el dibujo va a ese paso, deja un
+  rato para hacerlo (más, en lento) y sigue; con «En bucle», vuelve a empezar. Al
+  avanzar, retroceder o tocar un paso, sigue leyendo desde ahí. Mantiene la pantalla
+  encendida y se calla al cerrar la ficha.
 - **Dibujo en 3D**: el botón «3D» de cada dibujo (en la ficha y en el combo
   animado) pinta las mismas poses en un `<canvas>`, con un muñeco con volumen
   y media melena (capeada y en V), y una cámara que se gira arrastrando (con el dedo, solo en
@@ -352,6 +373,10 @@ El generador de combos encadena figuras según de dónde se entra a cada una:
 Si una figura no tiene salida, el combo deshace hasta la posición anterior
 ("vuelve a …") y sigue desde ahí. Una figura nueva sin `desde` nunca aparecerá
 a mitad de un combo, solo al principio.
+
+Para que un aparato dé combos variados hacen falta figuras intermedias: las que tienen
+entrada y, además, salen en el `desde` de otras. Si un aparato se queda corto, mira
+antes los enlaces que faltan entre las que ya hay que las figuras nuevas.
 
 Con «Animación: en todos los pasos», el generador solo usa figuras que tienen
 dibujo en `dibujos.js`. Las entradas se siguen respetando, así que una figura

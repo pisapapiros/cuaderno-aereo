@@ -265,6 +265,8 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dib-leyenda .punto{width:10px;height:10px;border-radius:50%;background:var(--text)}
 .dib-leyenda .punto.portor{margin-left:8px;background:var(--ap)}
 .dib-ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dib-opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.dib-leer.activo{color:var(--ap);border-color:var(--ap)}
 /* Prueba 3D (dibujo3d.js) */
 .dibujo{position:relative}
 .dib-lienzo{justify-self:stretch;display:grid;place-items:center}

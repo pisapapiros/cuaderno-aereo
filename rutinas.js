@@ -675,21 +675,42 @@ const PITIDOS = {
 };
 const vibrar = patron => { try { navigator.vibrate?.(patron); } catch (e) {} };
 
-// `cortar`: calla lo que estuviera diciendo (al saltar de ejercicio a mano).
+function frase(texto, ritmo = 1.05) {
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = sonido.voz ? sonido.voz.lang : 'es-ES';
+  if (sonido.voz) u.voice = sonido.voz;
+  u.rate = ritmo;
+  return u;
+}
+// `cortar`: calla lo que estuviera diciendo. Safari a veces se traga lo que se
+// dice justo después de cancel().
+function hablar(u, cortar) {
+  const ya = () => { try { speechSynthesis.speak(u); } catch (e) {} };
+  if (cortar && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); setTimeout(ya, 80); }
+  else ya();
+}
+// `cortar`: al saltar de ejercicio a mano.
 function decir(texto, cortar = false) {
   if (sonido.modo !== 'voz' || !hayVoz) return;
-  const hablar = () => {
-    try {
-      const u = new SpeechSynthesisUtterance(texto);
-      u.lang = sonido.voz ? sonido.voz.lang : 'es-ES';
-      if (sonido.voz) u.voice = sonido.voz;
-      u.rate = 1.05;
-      speechSynthesis.speak(u);
-    } catch (e) {}
-  };
-  // Safari a veces se traga lo que se dice justo después de cancel().
-  if (cortar && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); setTimeout(hablar, 80); }
-  else hablar();
+  hablar(frase(texto), cortar);
+}
+// Para leer los pasos de una figura (app.js): se dice aunque las rutinas estén
+// en silencio, porque se ha pedido con su botón. La promesa se cumple al acabar
+// la frase. Si el navegador no avisa, no puede hablar o dice que ha acabado sin
+// que haya dado tiempo, se cumple pasado lo que se tarda en decirla.
+let fraseActual = null;     // Chrome pierde el aviso del final si nadie guarda la frase.
+function decirYSeguir(texto, { lento = false } = {}) {
+  return new Promise(fin => {
+    const u = fraseActual = frase(texto, lento ? .85 : 1);
+    const t0 = performance.now(), dura = 800 + texto.length * (lento ? 85 : 70);
+    let tope = setTimeout(fin, dura * 1.8);
+    u.onend = u.onerror = () => {
+      clearTimeout(tope);
+      const van = performance.now() - t0;
+      if (van > dura * .4) fin(); else tope = setTimeout(fin, dura - van);
+    };
+    hablar(u, true);
+  });
 }
 const callar = () => { if (hayVoz) try { speechSynthesis.cancel(); } catch (e) {} };
 
