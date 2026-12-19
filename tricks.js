@@ -60,18 +60,50 @@ const TRUCOS = [
     requisitos:['Trepada francesa cómoda.'],
     errores:['Enganchar el tejido flojo y que ceda al cargar peso.','Mirar los pies en vez de mantener el pecho alto.','Estirar del todo la rodilla de arriba: déjala un poco doblada, con la tela entre las rodillas, para que no se tuerza.'] },
 
+  // La amazona, el catcher, el stag, la enrollada y el spagat de frente, del
+  // capítulo 2 del manual de la FEDEC («Rope and silk skills»): lo que enseña en
+  // cuerda se hace igual con las dos telas juntas.
+  { id:'tel-amazona', nombre:'Amazona en telas', alias:'Amazon', italiano:'Amazzone', aparato:'telas', nivel:1, desde:['tel-trepada-francesa','tel-trepada-rusa'],
+    pasos:['De pie en la trepada, con las telas juntas, agárralas por arriba con una mano y gira un poco el cuerpo hacia ese lado.','Pasa el otro brazo por delante de las telas y estíralo todo lo que puedas, hasta que te queden por detrás del hombro, más allá del omóplato.','Afloja un poco los pies y vuelve a pisar, para que el cuerpo quede recto y en diagonal.','Suelta la mano de arriba y abre los dos brazos, con el pecho alto: te sujetan los pies y la espalda.'],
+    requisitos:['Trepada francesa o rusa cómoda.'],
+    progresion:['Con la otra mano en las telas, de apoyo.','Cuando la postura sea estable, suéltala y abre los dos brazos.'],
+    errores:['Dejar las telas en la axila en vez de por detrás del hombro: al soltar la mano, te vas.','Doblar la cadera: vuelve a pisar hasta quedar recta.'],
+    seguridad:'Es una postura de descanso, pero te sujetan los pies: no sueltes la mano hasta notar la pisada firme.' },
+
   { id:'tel-llave-pie', nombre:'Llave de pie simple', alias:'Single footlock', italiano:'Chiave di piede', otros:['Llave de pie','Footlock','Foot lock','Nodo piede'], aparato:'telas', nivel:1, desde:['tel-trepada-francesa','tel-trepada-rusa'],
     pasos:['Desde la trepada, con las rodillas arriba, pasa la tela por fuera del pie y por debajo, hasta que la cola quede sobre el empeine.','Pisa la cola sobre el empeine con el otro pie para fijar la vuelta.','Comprueba que la envoltura queda tensa antes de cargar peso.','Estira las piernas para quedarte de pie en la llave.'],
     requisitos:['Trepada básica.','Saber deshacer la llave con control.'],
     errores:['Envolver por dentro del tobillo: la llave se suelta al cargar.','Cargar peso sin verificar la vuelta.','Hacer la llave con los pies pegados al cuerpo: cuelga con la cadera separada de la tela y los pies delante, a la altura de la cadera.','Recoger poca tela con el pie libre: la vuelta sale corta y se escapa.'],
     seguridad:'Practica siempre a la altura de la cadera hasta que la envoltura te salga idéntica diez veces seguidas.' },
 
+  // De «5 beautiful beginner foot lock moves» (Uplift Active). La enrollada es
+  // también la «Roll ups» de la FEDEC.
+  { id:'tel-recostada', nombre:'Recostada en llave de pie', alias:'Lean back', aparato:'telas', nivel:1, desde:['tel-llave-pie'],
+    pasos:['De pie en la llave de pie, con las dos manos en las telas, dobla despacio la rodilla hasta quedar sentada sobre el talón.','Cruza la pierna libre por encima de la otra, como un cuatro.','Échate hacia atrás con los brazos estirados, sin soltar las telas.','Cuando estés estable, suelta las manos y abre los brazos.'],
+    requisitos:['Llave de pie simple fiable.'],
+    progresion:['Sin soltar las manos, solo echándote atrás.','Soltando una mano.','Soltando las dos.'],
+    errores:['Dejarte caer de golpe sobre el talón en vez de bajar con los brazos.','Soltar las manos antes de tener la pierna cruzada.'],
+    seguridad:'Descansa en ella para coger aire, pero revisa antes la llave: todo el peso va en ese pie.' },
+
+  { id:'tel-enrollada', nombre:'Enrollada en llave de pie', alias:'Candy cane', otros:['Roll ups','Candy cane roll'], aparato:'telas', nivel:2, desde:['tel-llave-pie'],
+    pasos:['De pie en una llave de pie y con las telas separadas, agarra con las dos manos la tela que no lleva la llave.','Échate hacia delante, hacia el lado de la pierna de la llave, con la pierna estirada.','Tira con los brazos y gira el cuerpo entre las dos telas: la de la llave se enrolla en la pierna.','Empuja la tela hacia abajo por la pierna y repite: una, dos o tres vueltas. Para salir, gira al revés.'],
+    requisitos:['Llave de pie simple fiable.','Colgarse de las telas 30 segundos.'],
+    progresion:['Una sola vuelta, y deshazla.','Dos vueltas seguidas, a los dos lados.','Tres vueltas.'],
+    errores:['Doblar la pierna de la llave: estirada, la tela se enrolla limpia.','Girar hacia el lado contrario: la llave se afloja.','No empujar la tela hacia abajo: las vueltas se amontonan en el muslo.'] },
+
+  { id:'tel-una-corva', nombre:'Colgada de una corva en telas', alias:'Single knee hang', italiano:'Singola poplitea', otros:['Colgada de una rodilla en telas','One knee hang'], aparato:'telas', nivel:2, desde:['tel-enrollada'],
+    pasos:['Desde la enrollada, con dos vueltas en la pierna, pasa la pierna libre por en medio de las telas.','Engancha la corva en la tela de la llave, la misma en la que está enrollada la otra pierna, y aprieta el talón hacia el glúteo.','Échate hacia atrás con los brazos estirados, hasta quedar cabeza abajo.','Suelta las manos y abre los brazos.'],
+    requisitos:['Enrollada en llave de pie, con dos vueltas, a los dos lados.','Sentirte cómoda cabeza abajo.'],
+    progresion:['Con las dos manos en las telas.','Con una mano.','Sin manos.'],
+    errores:['Aflojar la corva al echarte atrás.','Hacerla con una sola vuelta: sujeta mucho menos.'],
+    seguridad:'A poca altura y con colchoneta hasta que te salga sin pensar. Para volver, sube con el abdomen y agarra la tela antes de desenganchar.' },
+
   { id:'tel-doble-llave-pie', nombre:'Doble llave de pie', alias:'Double footlock', italiano:'Doppia chiave di piede', otros:['Doble llave','Double foot lock'], aparato:'telas', nivel:1, desde:['tel-llave-pie'],
     pasos:['Haz una llave de pie en un pie.','Repite la envoltura en el segundo pie con la otra tela.','Estira ambas piernas y abre en segunda para comprobar la tensión.'],
     requisitos:['Llave de pie simple fiable en ambos lados.'],
     errores:['Envolturas de distinta tensión: una carga más que la otra.'] },
 
-  { id:'tel-invertida', nombre:'Invertida', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck up','Tuck inversion'], aparato:'telas', nivel:1,
+  { id:'tel-invertida', nombre:'Invertida', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck up','Tuck inversion'], aparato:'telas', nivel:1, desde:['tel-trepada-francesa','tel-trepada-rusa'], inicio:true,
     pasos:['Agarra las telas a la altura de la cara, codos ligeramente flexionados.','Activa abdomen y lleva las rodillas al pecho sin balancearte.','Sigue rodando la cadera hacia arriba hasta quedar cabeza abajo.','Estira las piernas hacia el techo, mirada al suelo.'],
     requisitos:['Colgada activa con hombros encajados.','Compactar en L colgada 5 segundos.'],
     progresion:PROGRESION_INVERTIDA,
@@ -109,6 +141,17 @@ const TRUCOS = [
     requisitos:['Llave de cadera.','Movilidad de hombros.'],
     errores:['Comprimir la lumbar en vez de abrir el pecho.'] },
 
+  { id:'tel-catcher', nombre:'Catcher en telas', alias:'Catcher’s', italiano:'Catcher', otros:['Catchers','Catcher’s hang'], aparato:'telas', nivel:2, desde:['tel-invertida'],
+    pasos:['Con las telas juntas, invierte y engancha la corva de una pierna: la cadera sube por encima de las manos.','Sujeta las telas en la ingle con la mano de abajo y busca la cola por encima de la cabeza, no por detrás de la espalda.','En cuanto agarres la cola, suelta la mano de la ingle.','Cuelga cabeza abajo con la cadera nivelada y relajada, y el cuerpo recto hacia el suelo.'],
+    requisitos:['Invertida en telas sin impulso.','Llave de cadera.'],
+    progresion:['Medio catcher: solo hasta agarrar la cola, y deshaz.','Catcher completo, con las rodillas juntas.','Variantes: rodillas separadas o las dos piernas estiradas.'],
+    errores:['Buscar la cola por detrás de la espalda.','Dejar la mano en la ingle después de agarrar la cola.','Cadera torcida: nivélala para colgar recta.'] },
+
+  { id:'tel-stag', nombre:'Stag en telas', alias:'Stag', aparato:'telas', nivel:2, desde:['tel-catcher'],
+    pasos:['Desde el catcher, pega el cuerpo a las telas, sin dejar que se separe.','Pasa el brazo por debajo de la rodilla contraria y agarra las telas.','Barre la pierna estirada hacia abajo para incorporarte, apretando las telas detrás de la rodilla.','Ya derecha, abre el brazo libre y la pierna estirada.'],
+    requisitos:['Catcher sólido.'],
+    errores:['Dejar que el cuerpo se separe de las telas.','Aflojar la corva al incorporarte: las telas se escapan.'] },
+
   { id:'tel-caida-estrella', nombre:'Caída de estrella', alias:'Star drop', italiano:'Caduta a stella', otros:['Drop de estrella','Stella','Mezzo solaire'], aparato:'telas', nivel:3, desde:['tel-llave-cadera'], final:true, dinamico:true,
     pasos:['Monta la envoltura completa y verifícala punto por punto.','Sube a la altura de trabajo manteniendo la forma cerrada.','Abre en estrella para liberar la envoltura.','Recibe la caída con el cuerpo tenso y la forma marcada.'],
     requisitos:['Todas las envolturas base automatizadas.','Supervisión de tu profe.'],
@@ -145,6 +188,12 @@ const TRUCOS = [
     errores:['Abrir más de lo que te da el spagat del suelo.','Dejar caer el pecho.'],
     seguridad:'Las telas tiran de los pies hacia fuera: abre poco a poco y con las manos sujetando.' },
 
+  { id:'tel-spagat-frontal', nombre:'Spagat de frente en las telas', alias:'Front splits', otros:['Front split'], aparato:'telas', nivel:2, desde:['tel-doble-llave-pie','tel-spagat'],
+    pasos:['En la doble llave de pie, sentada sobre los talones, sube las manos por las telas con los brazos estirados.','Gira el cuerpo hacia una de las telas, hasta tenerla delante, y deja la otra detrás.','Abre las piernas, una hacia delante y otra hacia atrás, hasta el spagat, con la cadera cuadrada y el pecho alto.'],
+    requisitos:['Doble llave de pie fiable.','Spagat de frente en el suelo, o casi, con las dos piernas.'],
+    errores:['Dejar la cadera abierta hacia un lado: gira del todo hacia la tela de delante.','Abrir más de lo que te da el spagat del suelo.'],
+    seguridad:'Las telas tiran de los pies: abre poco a poco y con las manos sujetando.' },
+
   { id:'tel-paracaidas', nombre:'Paracaídas', alias:'Parachute', italiano:'Paracadute', aparato:'telas', nivel:3, desde:['tel-invertida'], final:true, dinamico:true,
     pasos:['Invierte en straddle con las telas separadas.','Envuelve cada pierna por fuera y luego por dentro de su tela, y atrapa las telas entre las piernas.','Pasa las telas por la espalda y luego por delante del cuerpo.','Agarra las telas y rueda hacia delante, con los brazos abiertos.'],
     requisitos:['Invertida en straddle sin impulso.','Cruz de espalda.','Supervisión de tu profe.'],
@@ -156,13 +205,20 @@ const TRUCOS = [
     requisitos:['Colgada activa 20 segundos.'],
     errores:['Bloquear con el pie equivocado y resbalar.','Trepar solo con brazos.','Pie de abajo torcido hacia dentro (en hoz): mantenlo recto.','Hombros subidos: bájalos y abre el pecho para trepar con el tronco.'] },
 
+  { id:'cue-amazona', nombre:'Amazona en cuerda', alias:'Amazon', italiano:'Amazzone', aparato:'cuerda', nivel:1, desde:['cue-trepada'],
+    pasos:['De pie en la trepada, agarra la cuerda por arriba con una mano y gira un poco el cuerpo hacia ese lado.','Pasa el otro brazo por delante de la cuerda y estíralo todo lo que puedas, hasta que te quede por detrás del hombro, más allá del omóplato.','Afloja un poco los pies y vuelve a pisar, para que el cuerpo quede recto y en diagonal.','Suelta la mano de arriba y abre los dos brazos, con el pecho alto: te sujetan los pies y la espalda.'],
+    requisitos:['Trepada en cuerda cómoda.'],
+    progresion:['Con la otra mano en la cuerda, de apoyo.','Cuando la postura sea estable, suéltala y abre los dos brazos.'],
+    errores:['Dejar la cuerda en la axila en vez de por detrás del hombro: al soltar la mano, te vas.','Doblar la cadera: vuelve a pisar hasta quedar recta.'],
+    seguridad:'Es una postura de descanso, pero te sujetan los pies: no sueltes la mano hasta notar la pisada firme.' },
+
   { id:'cue-llave-pie', nombre:'Llave de pie en cuerda', alias:'Foot lock', italiano:'Chiave di piede', otros:['Footlock','Llave de pie','Nodo piede'], aparato:'cuerda', nivel:1, desde:['cue-trepada'],
     pasos:['Colgada con la cadera separada de la cuerda y los pies delante, a la altura de la cadera, envuelve la cuerda alrededor del tobillo y bajo el empeine.','Fija la vuelta pisando con el otro pie.','Verifica la tensión antes de cargar.'],
     requisitos:['Trepada básica.'],
     errores:['Vuelta floja.','Cargar sin comprobar.','Recoger poca cuerda con el pie libre: la vuelta sale corta y se escapa.'],
     seguridad:'La cuerda quema más que la tela: revisa la envoltura y evita deslizamientos con la piel descubierta.' },
 
-  { id:'cue-invertida', nombre:'Invertida en cuerda', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck inversion'], aparato:'cuerda', nivel:1, desde:['cue-trepada-pinza'], inicio:true,
+  { id:'cue-invertida', nombre:'Invertida en cuerda', alias:'Inversion', italiano:'Inversione', otros:['Inversión','Tuck inversion'], aparato:'cuerda', nivel:1, desde:['cue-trepada','cue-trepada-pinza'], inicio:true,
     pasos:['Agarra la cuerda a la altura de la cara.','Compacta las rodillas al pecho con el abdomen.','Rueda la cadera hacia arriba hasta quedar cabeza abajo, aún agrupada.','Estira las piernas hacia el techo.'],
     requisitos:['Compactar en L colgada.'],
     progresion:PROGRESION_INVERTIDA,
@@ -740,11 +796,24 @@ const TRUCOS = [
     requisitos:['Avión estable.'],
     errores:['Portor: pies tan arriba que se clavan en la tripa: el ágil no se puede doblar.','Ágil: aguantar las piernas o el cuello en vez de soltarlos.'] },
 
+  // El arco, el murciélago y la estrella, del manual gratuito de VanCity Acro.
+  { id:'ayo-murcielago', nombre:'Murciélago', alias:'Resting bat', italiano:'Resting bat', otros:['Bat'], aparato:'acroyoga', nivel:2, desde:['acr-hoja-plegada'],
+    pasos:['Desde la hoja plegada, portor: separa un poco las rodillas y deja sitio entre las piernas. Ágil: pasa los brazos entre sus piernas, despacio.','Ágil: dobla las rodillas, junta las plantas de los pies y agárrate los tobillos, sin dejar que las piernas suban.','Portor: apoya las palmas en la parte alta de su espalda y acompáñala para que la redondee. Ágil: suelta la cabeza, los hombros y la espalda.'],
+    requisitos:['Hoja plegada estable.','Ágil: doblarse por la cadera sin apretar.'],
+    errores:['Ágil: dejar que suban las piernas: los pies del portor resbalan de la cadera.','Portor: piernas en vertical del todo: llévalas un poco hacia el ágil y con las rodillas blandas.','Portor: apretar la espalda del ágil en vez de acompañarla.'],
+    seguridad:'El ágil tiene las manos ocupadas: nada de cambios bruscos. Para salir, suelta los tobillos, vuelve a la hoja plegada y luego al avión.' },
+
   { id:'acr-trono', nombre:'Trono', alias:'Throne', italiano:'Throne', aparato:'acroyoga', nivel:1, desde:['acr-avion'],
     pasos:['Desde el avión, agarraos de las manos. Ágil: lleva el peso a una cadera y recoge la otra rodilla hacia el pecho. Portor: pasa ese pie bajo su glúteo.','Repetid con el otro lado: los dos pies del portor quedan bajo los glúteos del ágil.','Ágil: incorpora el tronco y siéntate en sus pies, con las rodillas dobladas por encima de sus hombros. Portor: suelta las manos y agárrale los tobillos.','Portor: piernas estiradas, con los tobillos encima de la cadera. Ágil: espalda larga y brazos abiertos.'],
     requisitos:['Avión estable.','Ágil: abdomen para recoger las rodillas sin dejar caer la cadera.'],
     errores:['Portor: pies bajo los muslos en vez de bajo los glúteos: el ágil se va hacia atrás.','Ágil: sentarse por detrás de los pies, con la cadera fuera de su vertical.'],
     seguridad:'Si el ágil se va hacia atrás, el portor dobla las rodillas para bajarlo. Las primeras veces, con alguien de seguridad detrás del ágil.' },
+
+  { id:'ayo-arco', nombre:'Arco', alias:'Bow', italiano:'Bow', otros:['Bow pose'], aparato:'acroyoga', nivel:2, desde:['acr-avion'],
+    pasos:['Desde el avión con las manos sueltas, ágil: levanta el pecho. Portor: empuja con la parte de delante de los pies, como al pisar un pedal, para ayudarle a subirlo.','Ágil: dobla una rodilla y agárrate ese pie por fuera, con el pulgar hacia abajo.','Ágil: agárrate el otro pie igual, sin moverte deprisa. Portor: equilibra tú, con las manos arriba, listas para recogerlo.','Ágil: empuja los pies contra las manos y abre el pecho. Para salir, suelta una mano y luego la otra.'],
+    requisitos:['Avión sin manos, estable.','Ágil: el arco boca abajo en el suelo, sin dolor en las lumbares.'],
+    errores:['Ágil: subir mucho las piernas: el peso se va hacia la cabeza del portor.','Ágil: soltar los dos pies de golpe: las piernas salen disparadas y perdéis el equilibrio.','Portor: bajar las manos: tienen que estar listas todo el rato.'],
+    seguridad:'Con las manos en los pies, el ágil no puede frenarse: el portor tiene los brazos arriba, y las primeras veces, con alguien de seguridad al lado.' },
 
   { id:'acr-pajaro-espalda', nombre:'Pájaro de espalda', alias:'Back bird', italiano:'Back bird', aparato:'acroyoga', nivel:2,
     pasos:['Portor: túmbate boca arriba y apoya las plantas en la parte baja de la espalda del ágil, que está de pie de espaldas a ti: justo encima de los glúteos y con las puntas hacia fuera.','Ágil: echa el peso atrás sobre sus pies y lleva los brazos atrás. Portor: agárrale las manos.','Portor: estira las piernas hasta tener los tobillos encima de la cadera. Ágil: despega los pies del suelo y túmbate de espaldas sobre sus pies.','Ágil: abre el pecho y alarga el cuerpo, con las piernas estiradas. Si estáis estables, soltad las manos y abre los brazos.'],
@@ -761,14 +830,21 @@ const TRUCOS = [
   // De aquí al final de acroyoga, figuras del capítulo 6 del manual de la FEDEC
   // («Hand to hand balancing», con el portor tumbado).
 
-  { id:'ayo-hombros-pies', nombre:'Hombros en pies', alias:'Shoulderstand', italiano:'Shoulderstand', otros:['Vela en pies','Foot to shoulder','Shoulder stand on feet'], aparato:'acroyoga', nivel:2,
+  { id:'ayo-hombros-pies', nombre:'Hombros en pies', alias:'Shoulderstand', italiano:'Shoulderstand', otros:['Vela en pies','Foot to shoulder','Shoulder stand on feet'], aparato:'acroyoga', nivel:2, desde:['ayo-vela','ayo-estrella'], inicio:true,
     pasos:['Portor: túmbate boca arriba con las rodillas dobladas hacia el pecho y los brazos estirados hacia el techo. Ágil: de pie junto a su cabeza, de cara a sus pies; agarraos de las manos.','Portor: apoya las plantas en la parte de delante de sus hombros, junto a las clavículas. Ágil: inclínate hacia delante sin soltar sus manos y deja el peso en sus pies.','Ágil: sube la cadera agrupada hasta tenerla encima de los hombros. Los dos: empujad fuerte en las manos hasta encontrar el equilibrio.','Portor: estira las piernas cuando esté en equilibrio. Ágil: estira las piernas hacia el techo, juntas y con el cuerpo recto.'],
     requisitos:['Ágil: pino de cabeza estable.','Portor: aguantar peso con las piernas estiradas en vertical.','Alguien que haga de seguridad.'],
     progresion:['Con las piernas del ágil agrupadas y las del portor dobladas.','Estirando las piernas del portor con el ágil todavía agrupado.','Con las piernas del ágil estiradas.','Sin las rodillas: desde la vela, el portor pasa los hombros del ágil de sus manos a sus pies, y el ágil se agarra por delante de sus antebrazos.'],
     errores:['Portor: pies en el cuello o en el pecho del ágil: van en la parte de delante de los hombros.','Brazos flojos: hasta tener el equilibrio, los dos empujan fuerte en las manos.','Portor: estirar las piernas antes de que el ágil esté encima.','Ágil: arquear la espalda arriba.'],
     seguridad:'Las primeras veces, en colchoneta y con alguien de seguridad al lado de la espalda del ágil. Para bajar, el ágil recoge las piernas y vuelve a apoyar los pies junto a la cabeza del portor.' },
 
-  { id:'ayo-mano-mano', nombre:'Mano a mano tumbado', alias:'Low hand to hand', italiano:'Low hand to hand', otros:['Low H2H','Hand to hand','Pino en manos'], aparato:'acroyoga', nivel:3,
+  { id:'ayo-estrella', nombre:'Estrella', alias:'Star', italiano:'Star', aparato:'acroyoga', nivel:2, desde:['acr-pajaro-espalda','ayo-hombros-pies'], inicio:true,
+    pasos:['Portor: túmbate boca arriba con las rodillas dobladas y los brazos estirados hacia el techo. Ágil: de pie junto a su cabeza, de cara a sus pies; agarraos de las manos y pon los hombros en sus pies, con sus dedos un poco más allá de tus clavículas.','Ágil: redondea la espalda, mete la barbilla y, con un saltito y empujando en las manos, lleva la cadera encima de los hombros, con las rodillas al pecho. Portor: brazos bloqueados.','Ágil: cuando estés estable, abre las piernas en straddle, estiradas y activas hasta las puntas.','Portor: pies encima de la cadera y manos encima de los hombros. Ágil: codos pegados al cuerpo, doblados en ángulo recto.'],
+    requisitos:['Ágil: pino de cabeza estable.','Portor: aguantar peso con las piernas estiradas en vertical.','Alguien que haga de seguridad.'],
+    progresion:['Solo hasta la posición agrupada, y baja.','Con las piernas abiertas.','Desde hombros en pies: abre las piernas sin mover la cadera.','Desde el pájaro de espalda: sin soltar las manos, el ágil recoge las rodillas y rueda hacia atrás, y el portor pasa los pies a sus hombros.'],
+    errores:['Ágil: abrir los codos: van pegados al cuerpo.','Portor: doblar los brazos cuando el ágil salta.','Los dos: apretar mucho las manos: casi todo el peso va en los pies del portor.'],
+    seguridad:'Las primeras veces, en colchoneta y con alguien de seguridad al lado de la espalda del ágil. Para bajar, el ágil recoge las rodillas y vuelve a apoyar los pies junto a la cabeza del portor.' },
+
+  { id:'ayo-mano-mano', nombre:'Mano a mano tumbado', alias:'Low hand to hand', italiano:'Low hand to hand', otros:['Low H2H','Hand to hand','Pino en manos'], aparato:'acroyoga', nivel:3, desde:['ayo-hombros-pies'], inicio:true,
     pasos:['Portor: túmbate con las rodillas dobladas, los codos en el suelo y los antebrazos en vertical, con las palmas hacia arriba encima de los hombros. Ágil: de pie junto a su cabeza, de cara a sus pies.','Ágil: dóblate y pon las manos en las suyas, palma con palma, con los hombros encima de ellas.','Ágil: salta con las piernas abiertas y sube la cadera hasta encima de las manos. Portor: estira los brazos a medida que el peso llega encima.','Ágil: junta las piernas arriba, con el cuerpo recto. Portor: brazos estirados; equilibra con las muñecas y los dedos, sin mover los codos.'],
     requisitos:['Ágil: pino libre, 30 segundos, y la subida con salto abierto en bloques o tacos.','Portor: aguantar peso con los brazos estirados, sin doblar los codos.','Alguien que haga de seguridad.'],
     progresion:['Desde hombros en pies: el portor dobla las piernas y pasa el peso del ágil de sus pies a sus manos, con los brazos doblados. Con los pies puede ayudarle a equilibrar.','Con los brazos del portor doblados, como al empezar aquí.','Estirando los brazos del portor cuando la cadera del ágil llega encima.','Con salto agrupado o en carpa en vez de abierto.'],
@@ -811,11 +887,18 @@ const TRUCOS = [
     errores:['Portor: tirar de las piernas hacia ti: el ágil se arquea y se le hunden los hombros.','Portor: agarrar por los pies, que se escurren, en vez de por los tobillos.','Ágil: lanzar la pierna con tanta fuerza que se pasa, o doblar los brazos.'],
     seguridad:'El portor no aguanta el peso del ágil: solo le coloca las piernas en la vertical. Si el ágil se cansa o dobla los brazos, el portor le baja las piernas de una en una; nunca las suelta de golpe.' },
 
-  { id:'por-contrapeso', nombre:'Contrapeso', alias:'Counterbalance', italiano:'Contrappeso', otros:['Contrapeso de frente','Counter-balance'], aparato:'portes', nivel:1,
+  { id:'por-contrapeso', nombre:'Contrapeso', alias:'Counterbalance', italiano:'Contrappeso', otros:['Contrapeso de frente','Counter-balance'], aparato:'portes', nivel:1, desde:['por-contrapeso-mismo-lado'], inicio:true,
     pasos:['De pie, frente a frente, con las puntas de los pies casi tocándose. Agarraos de las muñecas.','Echaos los dos hacia atrás a la vez, con el cuerpo recto, hasta estirar los brazos: el peso de cada uno sujeta al otro.','Bajad juntos a sentadilla sin soltaros, con la espalda recta.','Subid a la vez, empujando con las piernas, hasta volver a estar de pie.'],
     requisitos:['Sentadilla con la espalda recta.'],
     errores:['Tirar con los brazos en vez de dejar caer el peso.','Echarse atrás uno antes que el otro: contad y salid a la vez.','Doblar la cadera hacia atrás en vez de inclinar todo el cuerpo.'],
     seguridad:'Es el primer ejercicio de confianza: si uno suelta, el otro cae de espaldas. Agarraos siempre por las muñecas, nunca por los dedos, y no soltéis sin avisar.' },
+
+  { id:'por-contrapeso-mismo-lado', nombre:'Contrapeso mirando al mismo lado', alias:'Counterbalance facing same direction', aparato:'portes', nivel:1, desde:['por-contrapeso'], inicio:true,
+    pasos:['Los dos de pie y mirando al mismo lado: el ágil delante y el portor justo detrás, con los pies casi tocando los suyos.','Ágil: lleva los brazos atrás. Portor: agárrale las muñecas.','Ágil: inclínate hacia delante con el cuerpo recto. Portor: échate hacia atrás a la vez, hasta que los cuatro brazos queden estirados.','Quedaos quietos, cada uno sujetando el peso del otro. Para volver, el portor tira un poco y los dos os ponéis rectos a la vez.'],
+    requisitos:['Ágil: plancha 30 segundos, con el cuerpo recto y tenso.'],
+    progresion:['De pie los dos.','Con el portor de rodillas, sentado en los talones: la diferencia de altura es como la de la figura de pie en muslos.','Con el ágil de pie en los muslos del portor, arrodillado: cerca de la cadera y con cuidado con las rodillas.'],
+    errores:['Ágil: doblarse por la cadera en vez de inclinar todo el cuerpo.','Portor: tirar con los brazos en vez de dejar caer el peso atrás.','Ágil: hombros sueltos: mantenlos activos, que el peso va en los brazos hacia atrás.'],
+    seguridad:'Si el portor suelta, el ágil cae de cara: agarraos por las muñecas y no soltéis sin avisar.' },
 
   { id:'por-contrapeso-muslos', nombre:'Contrapeso en muslos', alias:'Facing thigh stand', italiano:'Contrappeso sulle cosce', otros:['De pie en muslos de frente','Thigh stand counterbalance'], aparato:'portes', nivel:2, desde:['por-contrapeso'],
     pasos:['Portor: sentadilla con los pies algo más abiertos que la cadera y la espalda recta. Ágil: de pie delante, de cara a él. Agarraos de las muñecas.','Ágil: sube un pie a su muslo, junto al pliegue de la cadera y con la punta hacia fuera.','Ágil: sube el otro pie al otro muslo y estira las piernas, con el peso encima de los pies.','Cuando los pies estén firmes, echaos los dos hacia atrás con los brazos estirados: el portor, sentándose un poco más; el ágil, con el cuerpo recto.'],
@@ -824,10 +907,24 @@ const TRUCOS = [
     errores:['Ágil: pisar en mitad del muslo o en la rodilla: es lo que más duele y lo que antes cede.','Portor: rodillas que se meten hacia dentro.','Echarse atrás antes de tener los pies firmes.'],
     seguridad:'Las primeras veces, con alguien de seguridad detrás del ágil. Para bajar, el ágil baja un pie al suelo y luego el otro, sin soltar las muñecas hasta estar de pie.' },
 
-  { id:'acr-muslos', nombre:'De pie en muslos', alias:'Thigh stand', italiano:'Thigh stand', aparato:'portes', nivel:2,
+  { id:'por-contrapeso-un-brazo', nombre:'Contrapeso en muslos a un brazo', alias:'One arm counterbalance', otros:['One arm thigh stand','Backward counter balance one arm'], aparato:'portes', nivel:2, desde:['por-contrapeso-muslos'],
+    pasos:['Frente a frente, con los brazos cruzados: agarraos los dos con la misma mano (derecha con derecha e izquierda con izquierda).','Ágil: sube un pie a su muslo, junto al pliegue de la cadera. Portor: dobla las rodillas a medida que sube.','Ágil: sube el otro pie y estira las piernas. Echaos los dos hacia atrás hasta estirar los brazos.','Cuando estéis estables, soltad una mano y abrid ese brazo. Los hombros, de frente, sin girar hacia la mano que sujeta.'],
+    requisitos:['Contrapeso en muslos estable.','Los dos: agarre firme de muñeca con una sola mano.'],
+    progresion:['El contrapeso de pie, a un brazo.','En los muslos, aflojando una mano sin soltarla.','Soltándola y abriendo el brazo.'],
+    errores:['Soltar antes de tener los brazos estirados y los pies firmes.','Dejar que el cuerpo gire hacia la mano que sujeta: aprieta el abdomen.','Portor: rodillas que se meten hacia dentro.'],
+    seguridad:'Todo el peso va en una sola muñeca: agarre de muñeca a muñeca y alguien de seguridad detrás del ágil. Para bajar, volved a agarraros con las dos manos.' },
+
+  { id:'por-contrapeso-nuca', nombre:'Contrapeso con el pie en la nuca', alias:'Counterbalance with foot behind neck', otros:['Counter balance with foot behind catcher’s neck'], aparato:'portes', nivel:2, desde:['por-contrapeso-muslos'],
+    pasos:['Desde el contrapeso en muslos, los dos hacia atrás y con los brazos estirados.','Ágil: pasa el peso a un pie, despega el otro y llévalo por encima del hombro del portor hasta engancharlo detrás de su nuca, con el pie bien flexionado.','Soltad la mano del lado contrario y dejad la otra hasta que el equilibrio sea estable.','Soltad también esa mano y abrid los brazos: os sujeta el pie del ágil en la nuca del portor.'],
+    requisitos:['Contrapeso en muslos estable.','Ágil: subir una pierna estirada a la altura del pecho.','Portor: cuello fuerte y sin molestias.'],
+    progresion:['Enganchar el pie sin soltar ninguna mano, y volver.','Soltando una mano.','Soltando las dos.'],
+    errores:['Ágil: aflojar el pie enganchado: si no está flexionado, resbala.','Ágil: doblar la pierna de apoyo.','Portor: dejar que la cabeza se vaya hacia delante: barbilla metida y cuello firme.'],
+    seguridad:'Siempre con alguien de seguridad detrás del ágil y con colchoneta. El portor avisa si nota cualquier molestia en el cuello, y se baja volviendo a agarrar las manos antes de soltar el pie.' },
+
+  { id:'acr-muslos', nombre:'De pie en muslos', alias:'Thigh stand', italiano:'Thigh stand', aparato:'portes', nivel:2, desde:['por-contrapeso-mismo-lado','acr-sentada-hombros'], inicio:true,
     pasos:['Portor: pies algo más abiertos que la cadera y en sentadilla, con las rodillas encima de los pies y la espalda recta. Ágil: de pie delante, de espaldas al portor.','Agarraos de las manos. Ágil: sube un pie al muslo del portor, junto al pliegue de la cadera, nunca encima de la rodilla.','Ágil: sube el otro pie al otro muslo y estira las piernas. Portor: suelta las manos y abrázale los muslos por encima de las rodillas.','Portor: estira los brazos y lleva el peso atrás para hacer de contrapeso. Ágil: cuerpo recto, pecho abierto y brazos arriba.'],
     requisitos:['Portor: sentadilla con la espalda recta 30 segundos.','Ágil: equilibrio de pie con el cuerpo tenso.'],
-    progresion:['Contrapeso de pie, mirando los dos hacia el mismo lado: el ágil delante, echándose hacia delante, y el portor detrás, sujetándole las manos.','El mismo contrapeso con el portor de rodillas: la diferencia de altura es como la de la figura, así que da la misma sensación sin subir a ningún sitio.','Con el portor sentado en un banco, que se va despegando a medida que gana confianza.','Libre. Otra entrada: el portor agarra al ágil por la cadera y lo sube a sus muslos, mientras el ágil apoya las manos en sus muñecas y empuja.'],
+    progresion:['Contrapeso de pie, mirando los dos hacia el mismo lado: el ágil delante, echándose hacia delante, y el portor detrás, sujetándole las manos.','El mismo contrapeso con el portor de rodillas: la diferencia de altura es como la de la figura, así que da la misma sensación sin subir a ningún sitio.','Con el portor sentado en un banco, que se va despegando a medida que gana confianza.','Libre. Otra entrada: el portor agarra al ágil por la cadera y lo sube a sus muslos, mientras el ágil apoya las manos en sus muñecas y empuja.','Desde la sentada en hombros: el portor baja a sentadilla, el ágil pone los pies en sus muslos y se pone de pie, y el portor saca la cabeza y le sujeta los muslos.'],
     errores:['Ágil: pisar en mitad del muslo o en la rodilla: es lo que más duele y lo que antes cede.','Portor: rodillas que se meten hacia dentro.','Portor: brazos doblados, que tiran del ágil hacia atrás.'],
     seguridad:'Para bajar, el ágil salta hacia delante con las rodillas dobladas mientras el portor le suelta los muslos. Las primeras veces, con alguien de seguridad delante del ágil.' },
 
@@ -906,14 +1003,36 @@ const TRUCOS = [
     errores:['Portores: inclinar el tronco: se carga la espalda y chocan las cabezas. Si chocáis, adelantad un pie respecto al otro.','Agarrar las muñecas muy arriba: la plataforma crece, pero queda un agujero en medio.','Portores: rodillas que se meten hacia dentro al bajar.'],
     seguridad:'Colchonetas alrededor y alguien de seguridad. Acordad antes las señales del ritmo. Si un portor es bastante más alto, abre más las piernas para que la plataforma quede plana.' },
 
-  { id:'ban-salto', nombre:'Lanzamiento a suelo', alias:'Pitch to stand', italiano:'Pitch to stand', otros:['Salto vertical'], aparato:'banquina', nivel:2, desde:['ban-plataforma','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
+  // Los ejercicios de ritmo del manual («Timing exercises for pitching»), que
+  // los grupos hacen cada día para calentar y antes de lanzar.
+  { id:'ban-ritmo', nombre:'Ritmo en la plataforma', alias:'Timing exercises', otros:['Timing drills'], aparato:'banquina', nivel:1, desde:['ban-plataforma'],
+    pasos:['Desde la plataforma, el ágil de pie y quieto, con el cuerpo tenso.','Portores: bajad en plié y estirad, con los brazos quietos en la plataforma, sin lanzar.','Portores: quietos. Ágil: flexiona y estira las piernas tú solo, sin perder la postura.','Todos a la vez: los portores bajan en plié y el ágil flexiona con ellos.','Estirad todos a la vez; el ágil empuja de vuelta a la plataforma, sin despegarse.'],
+    requisitos:['Plataforma estable.'],
+    errores:['Portores: subir los brazos: aquí solo trabajan las piernas.','Portores: inclinar el tronco al bajar.','Ir a destiempo: acordad quién cuenta y con qué palabras.'],
+    seguridad:'Aunque no haya lanzamiento, colchoneta y alguien de seguridad. Es el mejor momento para ver si un día el grupo no va al mismo tiempo.' },
+
+  { id:'ban-vuelta-plataforma', nombre:'Lanzamiento a plataforma', alias:'Pitch to platform', otros:['Tempo'], aparato:'banquina', nivel:2, desde:['ban-plataforma','ban-ritmo','ban-plataforma-alta'], dinamico:true,
+    pasos:['Desde la plataforma, el ágil de pie y con los brazos abajo.','Portores: plié todos a la vez. Ágil: flexiona un poco con ellos.','Portores: estirad las piernas y empujad al ágil hacia arriba, sin soltar las manos. Ágil: salto recto, sin inclinarte: se despega solo un poco.','Portores: recibidlo otra vez en la plataforma y amortiguad doblando las piernas. Ágil: cae con el cuerpo tenso y las rodillas un poco dobladas.','Estirad las piernas todos a la vez. El ágil queda de pie, listo para el siguiente.'],
+    requisitos:['Ritmo en la plataforma, siempre a la vez.'],
+    progresion:['Empujando sin que el ágil llegue a despegar.','Despegando un palmo.','Varios seguidos, con el plié de la recogida como preparación del siguiente.'],
+    errores:['Ágil: saltar por tu cuenta, antes que los portores.','Ágil: caer blando o con los pies abiertos: la plataforma es pequeña.','Portores: recoger con las piernas estiradas.','Portores: separar las manos al subir.'],
+    seguridad:'Colchoneta y alguien de seguridad. No subáis la altura hasta que el ágil caiga siempre en el mismo sitio.' },
+
+  { id:'ban-plataforma-alta', nombre:'Plataforma alta', alias:'Pitch to high arms', otros:['High platform'], aparato:'banquina', nivel:2, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma'], dinamico:true,
+    pasos:['Desde la plataforma, el ágil de pie.','Portores: plié todos a la vez. Ágil: flexiona un poco con ellos.','Portores: estirad las piernas y subid la plataforma hasta estirar los brazos por encima de la cabeza. Ágil: cuerpo tenso, sin saltar.','Aguantad arriba. Ágil: brazos abiertos y mirada al frente; el equilibrio lo hacen los portores.','Portores: bajad la plataforma a su sitio y amortiguad doblando las piernas.'],
+    requisitos:['Lanzamiento a plataforma limpio.','Portores: aguantar peso con los brazos estirados por encima de la cabeza.'],
+    progresion:['Sin ágil: el plié y los brazos arriba, los dos portores a la vez.','Subiendo y bajando sin parar arriba.','Aguantando arriba tres segundos.','Dos seguidas, con un plié en medio.'],
+    errores:['Portores: empujar con los brazos antes que con las piernas.','Portores: arquear la espalda para subir.','Un portor más rápido que el otro: la plataforma se inclina.'],
+    seguridad:'El ágil está a unos dos metros de altura: colchonetas alrededor y alguien de seguridad delante y detrás. Si se desequilibra, baja saltando recto y los portores lo recogen por los brazos.' },
+
+  { id:'ban-salto', nombre:'Lanzamiento a suelo', alias:'Pitch to stand', italiano:'Pitch to stand', otros:['Salto vertical'], aparato:'banquina', nivel:2, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma','ban-plataforma-alta','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
     pasos:['Desde la plataforma, el ágil de pie y con los brazos abajo.','Portores: bajad en plié todos a la vez, con el tronco recto. Ágil: flexiona un poco las piernas con ellos.','Portores: estirad las piernas y subid los brazos de golpe, soltando la plataforma arriba. Ágil: empuja con las piernas y sube los brazos: un salto recto, hacia arriba y sin inclinarte.','Portores: con los brazos arriba desde que despega, recogedlo cada uno por una muñeca y por el brazo, y acompañad la bajada. Ágil: cae de pie, con las rodillas dobladas.'],
     requisitos:['Plataforma estable.','Ágil: salto recto en cama elástica, con los brazos largos.'],
     progresion:['Ágil, en cama elástica: salta con los brazos pegados al cuerpo y sin moverlos, para notar si la postura es buena; luego, con las rodillas bloqueadas, coge altura solo con círculos de brazos largos.','Saltando desde un plinto, para que los portores practiquen la recogida.','El ritmo de la plataforma, lanzando cada vez un poco más.','Lanzamiento corto, hasta que el ágil despegue de las manos.','Lanzamiento entero.'],
     errores:['Portores: inclinar el tronco al lanzar o al recoger.','Lanzar a destiempo, uno antes que el otro: el ágil sale torcido.','Ágil: frenar los brazos arriba o llevarlos muy atrás: el cuerpo se dobla o se arquea en el aire.'],
     seguridad:'Colchoneta y alguien de seguridad. Antes de lanzar alto, la recogida tiene que salir siempre igual. El ágil no se equilibra: deja que los portores lo coloquen.' },
 
-  { id:'ban-cuna', nombre:'Lanzamiento a cuna', alias:'Pitch to cradle', italiano:'Cradle', otros:['Cuna','Cradle catch'], aparato:'banquina', nivel:2, desde:['ban-plataforma','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
+  { id:'ban-cuna', nombre:'Lanzamiento a cuna', alias:'Pitch to cradle', italiano:'Cradle', otros:['Cuna','Cradle catch'], aparato:'banquina', nivel:2, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma','ban-plataforma-alta','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
     pasos:['Desde la plataforma, el ágil de pie.','Portores: plié más profundo que para el lanzamiento a suelo. Ágil: flexiona con ellos.','Portores: lanzad hacia arriba y soltad la plataforma. Ágil: salto recto y, arriba, siéntate en el aire, con las piernas estiradas al frente.','Portores: recogedlo en cuna, cada uno con una mano bajo sus muslos, cerca de las rodillas, y la otra en la cintura o justo debajo, y amortiguad doblando las piernas.'],
     requisitos:['Lanzamiento a suelo limpio.','Ágil: en cama elástica, salto a sentado con buena postura.'],
     errores:['Ágil: sentarse antes de llegar arriba: el lanzamiento se queda corto.','Portores: recoger con los brazos rígidos en vez de amortiguar con las piernas.','Portores: manos a distinta altura: el ágil cae torcido.'],
@@ -923,28 +1042,28 @@ const TRUCOS = [
   // para que se vea el giro. La plataforma vuelve a formarse arriba en el mortal
   // a plataforma y en la courbette, así que de ahí se sigue con otro lanzamiento.
 
-  { id:'ban-mortal-suelo', nombre:'Mortal atrás a suelo', alias:'Back somersault dismount', italiano:'Salto indietro', otros:['Somersault dismount','Back tuck dismount'], aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
+  { id:'ban-mortal-suelo', nombre:'Mortal atrás a suelo', alias:'Back somersault dismount', italiano:'Salto indietro', otros:['Somersault dismount','Back tuck dismount'], aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma','ban-plataforma-alta','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
     pasos:['Desde la plataforma, el ágil de pie y con los brazos abajo.','Portores: plié todos a la vez, con el tronco recto. Ágil: flexiona un poco con ellos, sin echar la cadera atrás.','Portores: estirad las piernas y lanzad, soltando la plataforma arriba y con los brazos preparados. Ágil: empuja y lanza los brazos: salto recto hacia arriba, sin echarte atrás.','Ágil: en lo más alto, sube las rodillas al pecho y agárralas: el cuerpo gira hacia atrás.','Ágil: cuando veas el suelo, abre y cae de pie con las rodillas dobladas. Portores: recogedlo por la muñeca y el brazo, como en el lanzamiento a suelo.'],
     requisitos:['Lanzamiento a suelo limpio.','Ágil: mortal atrás agrupado seguro en cama elástica y en el suelo.'],
     progresion:['En cama elástica: salto recto con los brazos largos y, cuando sale siempre igual, mortal atrás agrupado sin perder altura.','Lanzamiento a suelo cada vez más alto, hasta que el ágil tenga tiempo de sobra arriba.','El mortal desde la plataforma con loncha (el cinturón con cuerdas), sujeta desde los lados.','Sin loncha, con alguien de seguridad.'],
     errores:['Ágil: echarse atrás al despegar en vez de saltar recto: el mortal sale bajo y se aleja de los portores.','Ágil: agrupar antes de llegar arriba: gira pronto y cae corto.','Portores: lanzar uno antes que el otro: el ágil sale torcido y gira de lado.','Portores: bajar los brazos mientras el ágil está en el aire.'],
     seguridad:'Antes, en cama elástica: el mortal tiene que salir siempre igual. Al principio, con loncha y colchoneta gruesa. Los portores tienen los brazos arriba y no pierden de vista al ágil desde que despega.' },
 
-  { id:'ban-mortal-cuna', nombre:'Mortal a cuna', alias:'Somersault to cradle', italiano:'Somersault to cradle', aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
+  { id:'ban-mortal-cuna', nombre:'Mortal a cuna', alias:'Somersault to cradle', italiano:'Somersault to cradle', aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma','ban-plataforma-alta','ban-mortal-plataforma','ban-courbette'], final:true, dinamico:true,
     pasos:['Desde la plataforma, el ágil de pie.','Portores: plié profundo, como para el lanzamiento a cuna. Ágil: flexiona con ellos.','Portores: lanzad y soltad la plataforma arriba. Ágil: salto recto, con los brazos arriba.','Ágil: en lo más alto, agrupa: el cuerpo gira hacia atrás.','Ágil: al acabar la vuelta, abre sentado, con las piernas estiradas al frente. Portores: recogedlo en cuna, con una mano bajo sus muslos y la otra en la cintura, y amortiguad doblando las piernas.'],
     requisitos:['Lanzamiento a cuna limpio.','Mortal atrás a suelo.'],
     progresion:['En cama elástica: mortal atrás que acaba sentado.','Lanzamiento a cuna, con los portores recogiendo siempre a la misma altura.','El mortal con loncha y, luego, con alguien de seguridad.'],
     errores:['Ágil: abrir tarde: llega con los pies por delante, casi de pie, en vez de sentado.','Ágil: abrir pronto: cae de espaldas, con la cabeza baja.','Portores: recoger con los brazos rígidos en vez de amortiguar con las piernas.'],
     seguridad:'Colchoneta gruesa y alguien de seguridad. Los portores dan un paso hacia donde cae el ágil si hace falta, nunca se agachan tirando con la espalda.' },
 
-  { id:'ban-mortal-plataforma', nombre:'Mortal atrás a plataforma', alias:'Somersault to platform', italiano:'Somersault to platform', otros:['Somersault to return to platform'], aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-courbette'], dinamico:true,
+  { id:'ban-mortal-plataforma', nombre:'Mortal atrás a plataforma', alias:'Somersault to platform', italiano:'Somersault to platform', otros:['Somersault to return to platform'], aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma','ban-plataforma-alta','ban-courbette'], dinamico:true,
     pasos:['Desde la plataforma, el ágil de pie y con los brazos abajo.','Portores: plié todos a la vez. Ágil: flexiona un poco con ellos.','Portores: lanzad sin soltar las manos y subid la plataforma por encima de la cabeza. Ágil: salto recto hacia arriba, sin echarte atrás: tienes que volver al mismo sitio.','Ágil: en lo más alto, agrupa: el cuerpo gira hacia atrás.','Ágil: abre y cae de pie en la plataforma, con el cuerpo tenso y las rodillas un poco dobladas. Portores: recogedlo con los brazos estirados arriba y amortiguad doblando las piernas.','Portores: bajad la plataforma a su sitio y estirad las piernas. El ágil queda de pie, listo para el siguiente lanzamiento.'],
     requisitos:['Mortal atrás a suelo limpio.','Ritmo de la plataforma: lanzar y recoger arriba sin perder el sitio.'],
     progresion:['Ritmo: los portores lanzan un poco y recogen al ágil en la plataforma, cada vez con los brazos más arriba.','En cama elástica: mortal atrás que cae en el mismo sitio del que salió.','El mortal con loncha.','Sin loncha, con alguien de seguridad.'],
     errores:['Ágil: echarse atrás: cae por detrás de la plataforma.','Ágil: caer blando: se dobla al llegar a la plataforma y los portores no lo pueden equilibrar.','Portores: separar las manos al subir: la plataforma se abre.'],
     seguridad:'Con loncha hasta que el ágil caiga siempre en el mismo sitio. Si no llega a la plataforma, los portores lo recogen como en el lanzamiento a suelo.' },
 
-  { id:'ban-cascada', nombre:'Lanzamiento a pino', alias:'Cascade', italiano:'Cascade', aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-mortal-plataforma','ban-courbette'], dinamico:true,
+  { id:'ban-cascada', nombre:'Lanzamiento a pino', alias:'Cascade', italiano:'Cascade', aparato:'banquina', nivel:3, desde:['ban-plataforma','ban-ritmo','ban-vuelta-plataforma','ban-plataforma-alta','ban-mortal-plataforma','ban-courbette'], dinamico:true,
     pasos:['Desde la plataforma, el ágil de pie y con los brazos arriba.','Portores: plié todos a la vez. Ágil: flexiona un poco con ellos.','Portores: lanzad sin soltar las manos y subid la plataforma por encima de la cabeza. Ágil: salta, dobla la cadera y lleva las manos a la plataforma, con la cabeza entre los brazos.','Ágil: estira el cuerpo hasta el pino, con los brazos bloqueados. Portores: recibid el peso con los brazos arriba y amortiguad doblando las piernas.','Portores: estirad las piernas con la plataforma arriba. Ágil: aguanta el pino y deja que te equilibren ellos.'],
     requisitos:['Ágil: pino sólido, de 30 segundos, y pino en las manos de un portor.','Lanzamiento a suelo limpio.'],
     progresion:['El ágil, en pino en la plataforma, colocado con ayuda: los portores aprenden a equilibrarlo.','Lanzamiento bajo: el ágil salta poco y apoya las manos con la cadera aún doblada.','Lanzamiento entero, con alguien de seguridad.'],

@@ -62,6 +62,8 @@ const ICONOS = {
   cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
   barajar: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3"/><path d="M4 17h3c1.5 0 2.6-1.2 3.6-2.8M13.4 9.8C14.4 8.2 15.5 7 17 7h3"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
   cambiar: '<path d="M7 4L4 7l3 3"/><path d="M4 7h12.5"/><path d="M17 14l3 3-3 3"/><path d="M20 17H7.5"/>',
+  bucle: '<path d="M17 3.5l3 3-3 3"/><path d="M20 6.5H8A4.5 4.5 0 0 0 3.5 11v1"/><path d="M7 20.5l-3-3 3-3"/><path d="M4 17.5h12a4.5 4.5 0 0 0 4.5-4.5v-1"/>',
+  lento: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3h5M12 3v3.5"/>',
   voz: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>',
   pitidos: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>',
   silencio: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
@@ -131,6 +133,47 @@ function buildFilters() {
   });
 }
 
+/* ---------- Búsqueda ---------- */
+
+// Lo que se compara de cada figura, ya sin acentos ni mayúsculas. De cada
+// nombre se guardan también sus finales pegados («doble hip key» → doblehipkey,
+// hipkey, key): así «hipkey», «foot lock» o «footlock» dan igual.
+const indice = new Map();
+const palabrasDe = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+function indiceDe(t) {
+  if (!indice.has(t.id)) {
+    const nombres = [t.nombre, t.alias, t.italiano || '', ...(t.otros || [])].filter(Boolean).map((n, i) => {
+      const palabras = palabrasDe(n);
+      return { palabras, pegadas: palabras.map((_, k) => palabras.slice(k).join('')), propio: i === 0 };
+    });
+    const ficha = norm([t.nombre, t.alias, t.italiano || '', ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : ''].join(' '));
+    indice.set(t.id, { nombres, ficha, todo: `${ficha} ${norm(t.pasos.join(' '))}` });
+  }
+  return indice.get(t.id);
+}
+
+// Cuánto se parece una figura a lo que buscas: 0 es que se llama justo así, y
+// cuanto más alto, menos. SOLO_PASOS: no está en ningún nombre suyo, pero sus
+// pasos lo mencionan. null: no tiene nada que ver.
+const SOLO_PASOS = 6;
+function parecido(t, q) {
+  const buscadas = palabrasDe(q), junto = buscadas.join('');
+  if (!junto) return 0;
+  const { nombres, ficha, todo } = indiceDe(t);
+  let mejor = Infinity;
+  for (const { palabras, pegadas, propio } of nombres) {
+    const p = pegadas[0] === junto ? 0
+      : pegadas[0].startsWith(junto) ? 1
+      : pegadas.some(x => x.startsWith(junto)) ? 2
+      : buscadas.every(w => palabras.some(x => x.startsWith(w))) ? 3
+      : Infinity;
+    mejor = Math.min(mejor, p + (propio ? 0 : .5));     // a igualdad, antes el nombre en español
+  }
+  if (mejor < Infinity) return mejor;
+  if (buscadas.every(w => ficha.includes(w))) return 4;
+  return buscadas.every(w => todo.includes(w)) ? SOLO_PASOS : null;
+}
+
 // El aparato no filtra aquí: render() pone primero las del tuyo y, si buscas,
 // también enseña las de los demás.
 function matches(t) {
@@ -138,9 +181,7 @@ function matches(t) {
   if (state.soloFavs && !favs.has(t.id)) return false;
   if (state.soloDinamicos && !t.dinamico) return false;
   if (state.soloAnimadas && !tieneAnimacion(t)) return false;
-  if (!state.q) return true;
-  const hay = norm([t.nombre, t.alias, t.italiano || '', ...(t.otros || []), APARATOS[t.aparato].nombre, t.dinamico ? 'dinámico' : '', ...t.pasos].join(' '));
-  return norm(state.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+  return parecido(t, state.q) !== null;
 }
 
 // El circulito con el triángulo de las figuras (y los combos) con animación.
@@ -238,15 +279,23 @@ function grupoFiguras(titulo, figuras, opciones, punto) {
 }
 
 // Con un aparato, sus figuras por nivel, de fácil a difícil. Si buscas, las de
-// tu aparato y después las de los demás. Con TODOS, por aparato.
+// tu aparato y después las de los demás, con las que más se parecen primero, y
+// al final, juntas, las que solo lo mencionan en sus pasos. Con TODOS, por
+// aparato.
 function render() {
-  const ap = state.aparato, buscando = !!state.q.trim();
-  const found = TRUCOS.filter(matches);
+  const ap = state.aparato, buscando = !!palabrasDe(state.q).length;
+  const nota = new Map(buscando ? TRUCOS.map(t => [t.id, parecido(t, state.q)]) : []);
+  const todas = TRUCOS.filter(matches);
+  // sort() respeta el orden de la lista entre las que se parecen igual.
+  const found = buscando ? todas.filter(t => nota.get(t.id) < SOLO_PASOS).sort((a, b) => nota.get(a.id) - nota.get(b.id)) : todas;
+  const enPasos = buscando ? todas.filter(t => nota.get(t.id) === SOLO_PASOS).sort((a, b) => (b.aparato === ap) - (a.aparato === ap)) : [];
   const aqui = ap ? found.filter(t => t.aparato === ap) : found;
   const fuera = ap && buscando ? found.filter(t => t.aparato !== ap) : [];
   const grupos = [];
   if (!ap) {
-    for (const k of Object.keys(APARATOS)) {
+    // Al buscar, primero el aparato de la que más se parece.
+    const orden = buscando ? [...new Set(aqui.map(t => t.aparato))] : Object.keys(APARATOS);
+    for (const k of orden) {
       const f = aqui.filter(t => t.aparato === k);
       if (f.length) grupos.push(grupoFiguras(APARATOS[k].nombre, f, {}, k));
     }
@@ -259,13 +308,15 @@ function render() {
       if (f.length) grupos.push(grupoFiguras(NIVELES[n], f, { conNivel: false }));
     }
   }
+  if (enPasos.length) grupos.push(grupoFiguras('Lo mencionan en sus pasos', enPasos, { conAparato: true }));
   els.list.replaceChildren(...grupos);
 
   const total = ap ? TRUCOS.filter(t => t.aparato === ap).length : TRUCOS.length;
   const marcadas = TRUCOS.filter(t => favs.has(t.id) && (!ap || t.aparato === ap)).length;
-  if (ap && buscando) {
-    els.count.textContent = [aqui.length && `${aqui.length} en ${APARATOS[ap].nombre.toLowerCase()}`,
-      fuera.length && `${fuera.length} en otros aparatos`].filter(Boolean).join(' · ');
+  if (buscando) {
+    els.count.textContent = [ap ? aqui.length && `${aqui.length} en ${APARATOS[ap].nombre.toLowerCase()}` : aqui.length && figurasTxt(aqui.length),
+      fuera.length && `${fuera.length} en otros aparatos`,
+      enPasos.length && `${enPasos.length} ${enPasos.length === 1 ? 'lo menciona' : 'lo mencionan'}`].filter(Boolean).join(' · ');
   } else {
     els.count.textContent = !aqui.length ? ''
       : (aqui.length < total ? `${aqui.length} de ${figurasTxt(total)}` : figurasTxt(total))
@@ -623,13 +674,28 @@ function miniFigura(t) {
 
 const movimientoReducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Dibujo con controles (anterior, siguiente, reproducir). Lo usan la ficha de
-// una figura y el combo entero.
+// Cómo se reproducen los dibujos: en bucle y a cámara lenta. Se recuerda de una
+// figura a otra y entre visitas.
+const DIBUJO_KEY = 'cuaderno-aereo:dibujo';
+const reproduccion = { bucle: false, lento: false };
+try {
+  const g = JSON.parse(localStorage.getItem(DIBUJO_KEY) || '{}');
+  for (const k in reproduccion) reproduccion[k] = g?.[k] === true;
+} catch (e) {}
+const guardarReproduccion = () => { try { localStorage.setItem(DIBUJO_KEY, JSON.stringify(reproduccion)); } catch (e) {} };
+
+// La figura que se está leyendo en voz alta, si hay alguna: { callar }.
+let lectura = null;
+const pararLectura = () => lectura?.callar();
+
+// Dibujo con controles (anterior, siguiente, reproducir, en bucle, lento y, si
+// hay `voz`, leer los pasos). Lo usan la ficha de una figura y el combo entero.
 //   texto(i)    → { corto, aria }: lo que se lee entre los botones y en el SVG.
 //   alMarcar(i) → para sincronizar listas al cambiar de fotograma.
 //   visible()   → si devuelve false, la animación se para.
+//   voz(i)      → lo que se dice en voz alta en ese fotograma.
 // Un fotograma puede llevar `suelo`; si no, vale el de la figura.
-function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 900 }) {
+function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 900, voz }) {
   const N = fig.fotogramas.length;
   const wrap = document.createElement('figure');
   wrap.className = 'dibujo';
@@ -652,7 +718,9 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
   etiqueta.className = 'dib-paso';
   etiqueta.setAttribute('aria-live', 'polite');
   ctrl.append(prev, etiqueta, next, play);
-  wrap.append(lienzo, ctrl);
+  const opciones = document.createElement('div');
+  opciones.className = 'dib-opciones';
+  wrap.append(lienzo, ctrl, opciones);
   // En las figuras por parejas, quién es quién: el portor va en el color del aparato.
   if (fig.fotogramas.some(f => f.portor)) {
     const leyenda = document.createElement('p');
@@ -705,7 +773,7 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     actual = j;
     marcar(j);
     if (!suave || movimientoReducido() || desde === j) { pintar(j, j, 1); fin(); return; }
-    const t0 = performance.now(), dur = 650;
+    const t0 = performance.now(), dur = reproduccion.lento ? 1900 : 650;
     const tick = ahora => {
       const k = Math.min(1, (ahora - t0) / dur);
       const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -720,28 +788,115 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     play.replaceChildren(icono('reproducir'));
     play.setAttribute('aria-label', 'Reproducir el movimiento');
   };
+  const esperar = (fn, ms) => { espera = setTimeout(fn, reproduccion.lento ? ms * 1.6 : ms); };
   const reproducir = () => {
+    callarPasos();
     parar();
     play.replaceChildren(icono('pausa'));
     play.setAttribute('aria-label', 'Pausar');
     ir(0, false);
     let i = 0;
     const siguiente = () => {
-      if (!visible() || i >= N - 1) return parar();
+      if (!visible()) return parar();
+      if (i >= N - 1) {                       // solo en bucle: otra vez desde el principio
+        i = 0;
+        ir(0, false);
+        return esperar(siguiente, pausa);
+      }
       i++;
       ir(i).then(() => {
         if (espera === null) return;          // se paró a mitad
-        if (i >= N - 1) parar(); else espera = setTimeout(siguiente, pausa);
+        if (i < N - 1) esperar(siguiente, pausa);
+        else if (reproduccion.bucle && N > 1) esperar(siguiente, pausa * 1.6);
+        else parar();
       });
     };
-    espera = setTimeout(siguiente, pausa);
+    esperar(siguiente, pausa);
   };
 
-  prev.addEventListener('click', () => { parar(); ir(Math.max(0, actual - 1)); });
-  next.addEventListener('click', () => { parar(); ir(Math.min(N - 1, actual + 1)); });
+  // Los dos ajustes valen para todos los dibujos. Al poner uno con el dibujo
+  // quieto, se reproduce, que es lo que quieres ver.
+  const alternar = (clave, ico, nombre, aria) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.append(icono(ico), nombre);
+    b.setAttribute('aria-label', aria);
+    b.setAttribute('aria-pressed', String(reproduccion[clave]));
+    b.addEventListener('click', () => {
+      reproduccion[clave] = !reproduccion[clave];
+      guardarReproduccion();
+      b.setAttribute('aria-pressed', String(reproduccion[clave]));
+      if (reproduccion[clave] && espera === null && !leyendo) reproducir();
+    });
+    return b;
+  };
+  opciones.append(alternar('bucle', 'bucle', 'En bucle', 'Repetir en bucle'), alternar('lento', 'lento', 'Lento', 'A cámara lenta'));
+
+  // Leer los pasos: el dibujo va a cada paso, la voz lo dice y, al acabar, deja
+  // un rato para hacerlo antes del siguiente (más, si está en lento). Mantiene
+  // la pantalla encendida. Usa la voz de las rutinas (rutinas.js).
+  let leyendo = false, turno = 0, descanso = null, leer = null;
+  const pintarLeer = () => {
+    leer.replaceChildren(icono(leyendo ? 'pausa' : 'voz'), leyendo ? 'Parar' : 'Leer');
+    leer.setAttribute('aria-label', leyendo ? 'Dejar de leer' : 'Leer los pasos en voz alta');
+    leer.classList.toggle('activo', leyendo);
+  };
+  const callarPasos = () => {
+    if (!leyendo) return;
+    leyendo = false;
+    lectura = null;
+    turno++;
+    clearTimeout(descanso);
+    callar();
+    if (!palmadas.boton) soltarPantalla();
+    pintarLeer();
+  };
+  // Lo primero que se dice tiene que ir dentro del toque (si no, Safari no habla).
+  const leerDesde = i => {
+    const mio = ++turno;
+    clearTimeout(descanso);
+    ir(i, i > 0 || actual < N - 1);           // del último al primero, de golpe
+    decirYSeguir(voz(i), { lento: reproduccion.lento }).then(() => {
+      if (mio !== turno) return;
+      if (!visible()) return callarPasos();
+      const ultimo = i >= N - 1;
+      if (ultimo && !reproduccion.bucle) return callarPasos();
+      descanso = setTimeout(() => {
+        if (mio === turno) visible() ? leerDesde(ultimo ? 0 : i + 1) : callarPasos();
+      }, (ultimo ? 2500 : 1200) * (reproduccion.lento ? 2.5 : 1));
+    });
+  };
+  if (voz && typeof decirYSeguir === 'function' && hayVoz) {
+    leer = document.createElement('button');
+    leer.type = 'button';
+    leer.className = 'chip dib-leer';
+    leer.addEventListener('click', () => {
+      if (leyendo) return callarPasos();
+      pararLectura();
+      pararPalmadas();
+      parar();
+      prepararSonido();
+      mantenerPantalla();
+      leyendo = true;
+      lectura = { callar: callarPasos };
+      pintarLeer();
+      leerDesde(actual >= N - 1 ? 0 : actual);
+    });
+    pintarLeer();
+    opciones.append(leer);
+  }
+
+  // A mano: si se está leyendo, sigue leyendo desde el paso al que vas.
+  const saltar = (j, suave) => {
+    parar();
+    if (leyendo) leerDesde(j); else return ir(j, suave);
+  };
+  prev.addEventListener('click', () => saltar(Math.max(0, actual - 1)));
+  next.addEventListener('click', () => saltar(Math.min(N - 1, actual + 1)));
   play.addEventListener('click', () => (espera !== null ? parar() : reproducir()));
 
-  return { wrap, reproducir, ir: (j, suave) => { parar(); return ir(j, suave); } };
+  return { wrap, reproducir, ir: saltar };
 }
 
 // Monta el dibujo de la ficha y lo sincroniza con la lista de pasos.
@@ -751,7 +906,8 @@ function montarDibujo(t, fig, olPasos) {
   const r = crearReproductor(fig, {
     texto: i => ({ corto: `Paso ${i + 1} de ${N}`, aria: `${t.nombre}: paso ${i + 1} de ${N}` }),
     alMarcar: i => [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i)),
-    visible: () => els.sheet.open && els.sheet.dataset.id === t.id
+    visible: () => els.sheet.open && els.sheet.dataset.id === t.id,
+    voz: i => `Paso ${i + 1}. ${t.pasos[i]}`
   });
   [...olPasos.children].forEach((li, n) => {
     if (n < N) li.addEventListener('click', () => r.ir(n));
@@ -828,6 +984,7 @@ function enIdioma(codigo, idioma, lang, texto) {
 }
 
 function openSheet(t) {
+  pararLectura();
   els.sheet.dataset.id = t.id;
   const b = els.sheetBody;
   b.replaceChildren();
@@ -1374,7 +1531,7 @@ function pararPalmadas(callarYa = true) {
 
 // La pantalla se suelta sola al salir de la app: al volver, se pide otra vez.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && palmadas.boton) mantenerPantalla();
+  if (document.visibilityState === 'visible' && (palmadas.boton || lectura)) mantenerPantalla();
 });
 
 // El combo que se ve en «Generar»: es el que guarda el botón Guardar.
@@ -1835,6 +1992,7 @@ for (const v of VISTAS) document.getElementById(`tab-${v}`).addEventListener('cl
 els.sheet.addEventListener('click', e => {
   if (e.target === els.sheet) els.sheet.close();
 });
+els.sheet.addEventListener('close', pararLectura);
 els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 if (state.aparato) combo.aparato = state.aparato;
