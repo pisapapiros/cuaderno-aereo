@@ -135,17 +135,30 @@ const Dibujo3D = (() => {
   // Un muñeco entero: las piezas de CUERPO y el tronco, que va de una pieza con
   // la espalda recta y en cuatro trozos si se arquea o se redondea (`arco` en
   // dibujos.js): la curva pasa por `espalda` a mitad de camino.
-  function piezas(P, color) {
-    const lista = CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color, borde: true }));
+  // Con `trozos`, brazos y piernas van en trozos cortos: así se ordenan bien con
+  // una tela que los rodea (ver «Telas»), que por un lado pasa por delante y por
+  // el otro por detrás.
+  function piezas(P, color, trozos = false) {
+    const lista = trozos ? CUERPO.flatMap(([a, b, ra, rb, sesgo]) => trocear(P[a], P[b], ra, rb, 6).map(t => ({ ...t, sesgo, color, contorno: 1.2 })))
+      : CUERPO.map(([a, b, ra, rb, sesgo]) => ({ a: P[a], b: P[b], ra, rb, sesgo, color, borde: true }));
     const centro = suma(P.cadera, resta(P.cuello, P.cadera), .5), desvio = resta(P.espalda, centro);
-    const n = Math.hypot(...desvio) > .5 ? 4 : 1;
+    const n = trozos ? 8 : Math.hypot(...desvio) > .5 ? 4 : 1;
     const en = t => suma(suma(P.cadera, resta(P.cuello, P.cadera), t), desvio, 4 * t * (1 - t));
     const radio = t => TRONCO[0] + (TRONCO[1] - TRONCO[0]) * t;
     for (let i = 0; i < n; i++) {
-      lista.push({ a: en(i / n), b: en((i + 1) / n), ra: radio(i / n), rb: radio((i + 1) / n), sesgo: 0, color, borde: true });
+      lista.push({ a: en(i / n), b: en((i + 1) / n), ra: radio(i / n), rb: radio((i + 1) / n), sesgo: 0, color, ...(trozos ? { contorno: 1.2 } : { borde: true }) });
     }
     return lista;
   }
+  // Una cápsula en trozos de `largo` como mucho.
+  function trocear(a, b, ra, rb, largo) {
+    const n = Math.max(1, Math.round(Math.hypot(...resta(b, a)) / largo)), v = resta(b, a);
+    return Array.from({ length: n }, (_, i) => ({ a: suma(a, v, i / n), b: suma(a, v, (i + 1) / n),
+      ra: ra + (rb - ra) * i / n, rb: ra + (rb - ra) * (i + 1) / n }));
+  }
+  // Cuánto va por detrás el contorno de un trozo: más si el trozo viene de frente,
+  // para no tapar a los que le siguen.
+  const trasero = dz => 1.4 + 2 * Math.abs(dz);
   const ATADAS = ['manoI', 'manoD', 'pieI', 'pieD', 'rodillaI', 'rodillaD', 'codoI', 'codoD',
     'cadera', 'cuello', 'hombroI', 'hombroD', 'cabeza'];
 
@@ -270,10 +283,184 @@ const Dibujo3D = (() => {
     return pts;
   }
 
+  // ---------- Telas que rodean el cuerpo ----------
+  //
+  // Una pieza ['tela', puntos] (o 'tela2', la otra tela) no es una línea recta:
+  // pasa por los puntos que se le den, pegada al cuerpo por el lado que digan
+  // (por fuera de la espinilla, por debajo de la planta, por la lumbar…). Los
+  // puntos están explicados al principio de dibujos.js. Con ellos se hace una
+  // curva suave, en 3D, que sirve para los dos dibujos: el 3D la pinta tal cual y
+  // el plano (`plano`, más abajo) la ve de frente.
+  const R_TELA = 1.8, TOBILLO = 35;
+  const SEGMENTOS = { muslo: ['cadera', 'rodilla', 4.3, 3.4], espinilla: ['rodilla', 'pie', 3.3, 2.4] };
+
+  // Por dónde cae cada lado del cuerpo. `delante` y `fuera` de una pierna son los de
+  // su hueso: al doblar la rodilla o abrir la cadera, giran con él. En los
+  // dibujos de frente, el lado I va siempre a la izquierda, también cabeza abajo, así
+  // que ahí la cuenta sale al revés (`signo`).
+  function lados(P, mira = 1) {
+    const T = unit(resta(P.cuello, P.cadera)), H = unit(resta(P.hombroI, P.hombroD));
+    const f = cruz(T, H), signo = (Math.abs(f[2]) > .5 && f[2] < 0 ? -1 : 1) * (mira < 0 ? -1 : 1);
+    const frente = unit(por(f, signo)), C = unit(resta(P.caderaI, P.caderaD));
+    const pierna = l => {
+      const s = {};
+      for (const parte in SEGMENTOS) {
+        const [a, b] = SEGMENTOS[parte], d = unit(resta(P[b + l], P[a + l]));
+        let del = suma(por(cruz(por(d, -1), C), signo), frente, .05);
+        del = unit(suma(del, d, -punto(del, d)));
+        s[parte] = { d, delante: del, fuera: por(cruz(d, del), signo * (l === 'I' ? 1 : -1)) };
+      }
+      return s;
+    };
+    return { T, H, frente, I: pierna('I'), D: pierna('D') };
+  }
+
+  // El pie sale del tobillo. `flexion` es el ángulo con la espinilla: 90, el pie
+  // en flex; 0, en punta. `cuanto` (de 0 a 1) lo hace crecer en las
+  // transiciones entre una figura que lleva pies y otra que no.
+  function ponerPies(P, L, { I = TOBILLO, D = TOBILLO } = {}, cuanto = 1) {
+    for (const [l, grados] of [['I', I], ['D', D]]) {
+      const e = L[l].espinilla, a = grados * RAD;
+      const d = suma(por(e.delante, Math.sin(a)), e.d, Math.cos(a));
+      L[l].pie = { d, delante: suma(por(e.delante, Math.cos(a)), e.d, -Math.sin(a)), fuera: e.fuera };
+      P['talon' + l] = suma(P['pie' + l], d, -3 * cuanto);
+      P['punta' + l] = suma(P['pie' + l], d, 15 * cuanto);
+    }
+  }
+
+  // Un punto pegado al cuerpo: [parte, t, lado, separación]. `lado` en grados: 0, por
+  // delante (en el pie, por el empeine); 90, por fuera; 180, por detrás (por la
+  // planta); 270, por dentro. En el tronco, 90 es el lado I y 270, el D.
+  function pegado(P, L, [parte, t, lado, sep = 0]) {
+    const a = lado * RAD, c = Math.cos(a), s = Math.sin(a);
+    if (parte === 'tronco') {
+      const desvio = resta(P.espalda, suma(P.cadera, resta(P.cuello, P.cadera), .5));
+      const o = suma(suma(P.cadera, resta(P.cuello, P.cadera), t), desvio, 4 * t * (1 - t));
+      // De ancho, la cadera y los hombros sobresalen del tronco.
+      const ancho = 6 + 4.4 * limitar(1 - t / .25, 0, 1) + 4 * limitar((t - .85) / .15, 0, 1), r = R_TELA + sep;
+      return suma(suma(o, L.frente, c * (5.4 + .8 * limitar(t, 0, 1) + r)), L.H, s * (ancho + r));
+    }
+    const l = parte.slice(-1), nombre = parte.slice(0, -1), e = L[l][nombre];
+    const [de, a2, ra, rb] = nombre === 'pie' ? ['talon', 'punta', 2.9, 2] : SEGMENTOS[nombre];
+    const o = suma(P[de + l], resta(P[a2 + l], P[de + l]), t), r = ra + (rb - ra) * limitar(t, 0, 1) + R_TELA + sep;
+    return suma(suma(o, e.delante, c * r), e.fuera, s * r);
+  }
+
+  // Los puntos de una tela en 3D, a una fracción k del camino entre los de un
+  // fotograma (A) y los del siguiente (B). Si los dos van por la misma parte del
+  // cuerpo, el punto resbala por ella; si no, va de uno a otro en línea recta.
+  function puntosTela(P, L, A, B, k) {
+    const sitio = (q, antes) => typeof q === 'string' ? P[q]
+      : typeof q[0] === 'number' ? de2D(q, q[2] || 0)
+      : q[0] === 'cae' ? [antes[0], 120 - q[1], antes[2]]
+      : q[0] === 'entre' ? suma(sitio(q[1]), resta(sitio(q[2]), sitio(q[1])), q[3])
+      : pegado(P, L, q);
+    let antes = null;
+    return A.map((a, i) => {
+      const b = B[i], misma = Array.isArray(a) && Array.isArray(b) && a[0] === b[0] && typeof a[0] === 'string' && a[0] !== 'entre';
+      const mezclar = (x, y) => (x || 0) + ((y || 0) - (x || 0)) * k;
+      const p = k >= 1 ? sitio(b, antes) : misma ? sitio([a[0], mezclar(a[1], b[1]), mezclar(a[2], b[2]), mezclar(a[3], b[3])], antes)
+        : suma(sitio(a, antes), resta(sitio(b, antes), sitio(a, antes)), k);
+      return (antes = p);
+    });
+  }
+
+  // Una curva suave por los puntos, en trozos cortos. Entre dos puntos lejanos va
+  // casi recta, como una tela tensa; entre los cercanos de una vuelta, redonda.
+  function curva(q) {
+    const largo = q.slice(1).map((p, i) => Math.hypot(...resta(p, q[i])));
+    const tangente = i => {
+      const a = q[Math.max(0, i - 1)], c = q[Math.min(q.length - 1, i + 1)], v = resta(c, a);
+      const m = Math.hypot(...v);
+      return m < 1e-6 ? [0, 0, 0] : por(v, Math.min(largo[i - 1] ?? largo[i], largo[i] ?? largo[i - 1]) / m);
+    };
+    const pts = [q[0]], indice = [0];        // indice: en qué trozo cae cada punto dado
+    for (let i = 0; i < q.length - 1; i++) {
+      const m1 = tangente(i), m2 = tangente(i + 1), n = Math.max(1, Math.ceil(largo[i] / 2.5));
+      for (let j = 1; j <= n; j++) {
+        const t = j / n, t2 = t * t, t3 = t2 * t;
+        pts.push([0, 1, 2].map(c => (2 * t3 - 3 * t2 + 1) * q[i][c] + (t3 - 2 * t2 + t) * m1[c]
+          + (3 * t2 - 2 * t3) * q[i + 1][c] + (t3 - t2) * m2[c]));
+      }
+      indice.push(pts.length - 1);
+    }
+    return { pts, indice };
+  }
+
+  // El cuerpo de una figura con telas: articulaciones, lados, pies y las curvas.
+  function conTelas(estado, profundidad) {
+    const P = levantar(estado.pose, profundidad), L = lados(P, estado.mira);
+    ponerPies(P, L, estado.flexion, estado.pies);
+    const telas = estado.aparato.filter(p => p[0] === 'tela' || p[0] === 'tela2')
+      .map(([tipo, A, B, k]) => {
+        // La cola, lo que cuelga del último punto pegado al cuerpo, va más oscura: en
+        // una envoltura hay que distinguirla de la tela que viene de arriba.
+        const ultimo = q => q.reduce((n, p, i) => Array.isArray(p) && typeof p[0] === 'string' && p[0] !== 'cae' && p[0] !== 'entre' ? i : n, -1);
+        const fin = Math.min(ultimo(A), ultimo(B));
+        const { pts, indice } = curva(puntosTela(P, L, A, B, k));
+        return { otra: tipo === 'tela2', pts, cola: fin < 0 ? Infinity : indice[fin] };
+      });
+    return { P, telas };
+  }
+
+  // Para el dibujo plano (svgDibujo, en app.js): las piezas del monigote y de las
+  // telas en 2D, de atrás adelante. Cada una lleva su clase de CSS. Con `cerca`, el
+  // primer plano: vistas desde el ángulo de `foco`, que queda en el centro, `medio`.
+  function plano(estado, cerca = false) {
+    const { P, telas } = conTelas(estado, cerca ? estado.profundidad : {});
+    let medio = null;
+    if (cerca) {
+      const { puntos: [a, b], k, giro, alto } = estado.foco;
+      const ver = v => rotar(rotar(v, [0, 1, 0], giro * RAD), [1, 0, 0], alto * RAD);
+      const centro = ver(suma(P[a], resta(P[b], P[a]), k));
+      for (const j in P) P[j] = ver(P[j]);
+      for (const t of telas) t.pts = t.pts.map(ver);
+      medio = [centro[0] + 100, 120 - centro[1]];
+    }
+    const lista = [], en = p => [p[0] + 100, 120 - p[1]];
+    const linea = (clase, a, b, largo = 8, sesgo = 0, borde = null) => {
+      for (const t of trocear(a, b, 0, 0, largo)) {
+        const z = (t.a[2] + t.b[2]) / 2 + sesgo;
+        lista.push({ z, clase, a: en(t.a), b: en(t.b) });
+        if (borde) lista.push({ z: z - trasero(t.a[2] - t.b[2]), clase: borde, a: en(t.a), b: en(t.b) });
+      }
+    };
+    for (const [l, capa] of [['D', 'lejos'], ['I', 'cerca']]) {
+      linea(`cuerpo ${capa}`, P.cadera, P['cadera' + l]);
+      linea(`cuerpo ${capa}`, P['cadera' + l], P['rodilla' + l]);
+      linea(`cuerpo ${capa}`, P['rodilla' + l], P['pie' + l]);
+      linea(`cuerpo brazo ${capa}`, P['pie' + l], P['punta' + l]);
+      linea(`cuerpo brazo ${capa}`, P['hombro' + l], P['codo' + l], 8, 0, l === 'I' ? 'contorno brazo' : null);
+      linea(`cuerpo brazo ${capa}`, P['codo' + l], P['mano' + l], 8, 0, l === 'I' ? 'contorno brazo' : null);
+      linea('cuerpo', P.centroHombros, P['hombro' + l]);
+    }
+    linea('cuerpo', P.cadera, P.espalda);
+    linea('cuerpo', P.espalda, P.cuello);
+    lista.push({ z: P.cabeza[2], cabeza: en(P.cabeza) });
+    for (const { otra, pts, cola } of telas) {
+      for (let i = 1; i < pts.length; i++) linea(`ap${otra ? ' otra' : ''}${i > cola ? ' cola' : ''}`, pts[i - 1], pts[i], 8, .5, 'contorno tela');
+    }
+    return { piezas: lista.sort((p, q) => p.z - q.z), medio };
+  }
+
   // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
-  function escena({ pose, aparato, mira, profundidad, portor, profundidadPortor, zPortor, portor2, profundidadPortor2, zPortor2 }) {
-    const P = levantar(pose, profundidad);
-    const cuerpo = piezas(P, 'cuerpo');
+  // La figura entera y su primer plano pintan el mismo estado: se calcula una vez.
+  const escenas = new WeakMap();
+  function escena(estado) {
+    if (!escenas.has(estado)) escenas.set(estado, calcularEscena(estado));
+    return escenas.get(estado);
+  }
+  function calcularEscena(estado) {
+    const { pose, aparato, mira, profundidad, portor, profundidadPortor, zPortor, portor2, profundidadPortor2, zPortor2 } = estado;
+    const pies = estado.pies || aparato.some(p => p[0] === 'tela' || p[0] === 'tela2');
+    const { P, telas } = pies ? conTelas(estado, profundidad) : { P: levantar(pose, profundidad), telas: [] };
+    const cuerpo = piezas(P, 'cuerpo', !!pies);
+    if (pies) {
+      for (const l of ['I', 'D']) {
+        cuerpo.push({ a: P['talon' + l], b: P['punta' + l], ra: 2.9, rb: 2, color: 'cuerpo', contorno: 1.2 },
+          { c: P['mano' + l], r: 2.9, color: 'cuerpo' });
+      }
+    }
     // La cabeza sin borde: el borde abriría una raya entre la cara y el pelo.
     cuerpo.push({ c: P.cabeza, r: CABEZA, color: 'cuerpo' }, ...pelo(P, mira));
     // Acroyoga y portes: el portor, otro muñeco igual, en el color del aparato y sin
@@ -293,6 +480,9 @@ const Dibujo3D = (() => {
       const n = Math.max(1, Math.ceil(Math.hypot(...resta(b, a)) / 9));
       for (let i = 0; i < n; i++) ap.push({ a: suma(a, resta(b, a), i / n), b: suma(a, resta(b, a), (i + 1) / n), ra: r, rb: r, color });
     };
+    for (const { otra, pts, cola } of telas) {
+      for (let i = 1; i < pts.length; i++) ap.push({ a: pts[i - 1], b: pts[i], ra: R_TELA, rb: R_TELA, color: (otra ? 'otra' : 'ap') + (i > cola ? 'Cola' : ''), sesgo: .5, contorno: 1 });
+    }
     const barrasPerfil = aparato.filter(p => p[0] === 'barra' && !p[2]).map(p => p[1]);
     const enBarra = q => barrasPerfil.some(b => dist2D(q, b) < .6);
     for (const [tipo, a, b] of aparato) {
@@ -349,10 +539,12 @@ const Dibujo3D = (() => {
     const st = getComputedStyle(el);
     const fondo = rgb(st.getPropertyValue('--surface-2'), '#1f232c');
     const luz = (fondo[0] * .3 + fondo[1] * .59 + fondo[2] * .11) / 255;
+    const ap = rgb(st.getPropertyValue('--ap'), '#e86a92'), otra = rgb(st.getPropertyValue('--tela-2'), '#4fb3e8');
+    const apagado = c => c.map((v, i) => v * .6 + fondo[i] * .4);
     return {
       fondo, claro: luz > .5,
       cuerpo: rgb(st.color, '#eef1f6'),
-      ap: rgb(st.getPropertyValue('--ap'), '#e86a92'),
+      ap, otra, apCola: apagado(ap), otraCola: apagado(otra),
       pelo: rgb(st.getPropertyValue('--pelo'), '#b07a4e'),
       anclaje: rgb(st.getPropertyValue('--muted'), '#9aa3b2'),
       linea: rgb(st.getPropertyValue('--line'), '#2b303b')
@@ -379,6 +571,15 @@ const Dibujo3D = (() => {
     };
   }
 
+  // Primer plano: la cámara de `foco` (ver dibujos.js), con la articulación en el
+  // centro. Lo que se gira o se amplía a mano se suma, y se sigue girando a su alrededor.
+  function enfocar({ pose, profundidad, foco }, lienzo, mano) {
+    const P = levantar(pose, profundidad), [a, b] = foco.puntos;
+    const v = { giro: foco.giro + mano.giro, alto: limitar(foco.alto + mano.alto, -80, 80), zoom: limitar(foco.zoom * mano.zoom, 1, ZOOM * 1.5), x: 0, y: 0 };
+    const centro = suma(P[a], resta(P[b], P[a]), foco.k), p = camara({ ...v, zoom: 1 }, 1, 1.2, lienzo)(centro);
+    return { ...v, centro, x: (.5 - p.x) * v.zoom, y: (.6 - p.y) * v.zoom };
+  }
+
   function trazarCapsula(ctx, a, b, ra, rb) {
     const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
     ctx.beginPath();
@@ -396,7 +597,7 @@ const Dibujo3D = (() => {
 
   // Tres tonos (luz, base, sombra) de un color, apagados hacia el fondo según la profundidad.
   function tonos(col, C, f) {
-    const niebla = limitar((10 - f) / 30, 0, 1) * .55;
+    const niebla = limitar((10 - f + (C.nitido || 0)) / 30, 0, 1) * .55;
     const base = C[col];
     return [mezcla(base, [255, 255, 255], .35), base, mezcla(base, [0, 0, 0], .38)].map(t => css(mezcla(t, C.fondo, niebla)));
   }
@@ -434,6 +635,12 @@ const Dibujo3D = (() => {
     g.addColorStop(.4, base);
     g.addColorStop(1, sombra);
     ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function pintarSilueta(ctx, p, C, px) {
+    trazarCapsula(ctx, p.a, p.b, p.ra * p.a.s + p.silueta * px, p.rb * p.b.s + p.silueta * px);
+    ctx.fillStyle = css(C.fondo);
     ctx.fill();
   }
 
@@ -480,7 +687,10 @@ const Dibujo3D = (() => {
     const [estado, suelo] = L.ultimo;
     const C = colores(cv);
     const lienzo = estado.alto || 240;
+    if (L.cerca && estado.foco) L.vista = enfocar(estado, lienzo, L.cerca);
     const proy = camara(L.vista, w, h, lienzo);
+    // De cerca, la niebla de lo lejano cuenta desde la envoltura, para que se vea siempre nítida.
+    if (L.cerca && estado.foco) C.nitido = Math.min(0, proy(L.vista.centro).f - 15);
     const px = w / (ANCHO * lienzo / 240) * L.vista.zoom;
     const { cuerpo, ap } = escena(estado);
     ctx.clearRect(0, 0, w, h);
@@ -497,7 +707,26 @@ const Dibujo3D = (() => {
     for (let z = -40; z <= 40; z += 20) linea([-medio, SUELO, z], [medio, SUELO, z]);
     ctx.stroke();
     ctx.restore();
-    const sombra = L.sombra;
+    if (!L.cerca) pintarSombra(L, cuerpo, proy, C);
+
+    // Cuerpo y aparato, de atrás adelante. En el primer plano, solo lo que se ve.
+    const dentro = (a, b, r) => !L.cerca || (Math.max(a.x, b.x) + r > 0 && Math.min(a.x, b.x) - r < w && Math.max(a.y, b.y) + r > 0 && Math.min(a.y, b.y) - r < h);
+    const piezas = [...cuerpo, ...ap].flatMap(p => {
+      if (p.c) { const c = proy(p.c); return dentro(c, c, p.r * c.s) ? { ...p, c, z: c.z } : []; }
+      const a = proy(p.a), b = proy(p.b), z = (a.z + b.z) / 2 + (p.sesgo || 0);
+      if (!dentro(a, b, p.ra * a.s + 3 * px)) return [];
+      const q = { ...p, a, b, z };
+      // El contorno de lo que va en trozos: la misma pieza, más gorda y del color del
+      // fondo, un poco por detrás. Así separa lo que se cruza sin marcar los trozos.
+      return p.contorno ? [{ ...q, z: z - trasero(a.z - b.z), silueta: p.contorno }, q] : q;
+    });
+    piezas.sort((p, q) => p.z - q.z);
+    for (const p of piezas) (p.c ? pintarEsfera : p.silueta ? pintarSilueta : pintarCapsula)(ctx, p, C, px);
+  }
+
+  // La sombra del cuerpo en el suelo, justo debajo.
+  function pintarSombra(L, cuerpo, proy, C) {
+    const { ctx, sombra } = L, { width: w, height: h } = L.cv;
     if (sombra.width !== w || sombra.height !== h) { sombra.width = w; sombra.height = h; }
     const sctx = sombra.getContext('2d');
     sctx.clearRect(0, 0, w, h);
@@ -513,27 +742,21 @@ const Dibujo3D = (() => {
     ctx.globalAlpha = C.claro ? .1 : .35;
     ctx.drawImage(sombra, 0, 0);
     ctx.restore();
-
-    // Cuerpo y aparato, de atrás adelante.
-    const piezas = [...cuerpo, ...ap].map(p => {
-      if (p.c) { const c = proy(p.c); return { ...p, c, z: c.z }; }
-      const a = proy(p.a), b = proy(p.b);
-      return { ...p, a, b, z: (a.z + b.z) / 2 + (p.sesgo || 0) };
-    });
-    piezas.sort((p, q) => p.z - q.z);
-    for (const p of piezas) (p.c ? pintarEsfera : pintarCapsula)(ctx, p, C, px);
   }
 
   // ---------- El lienzo ----------
 
   const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function crear() {
+  // Con `cerca`, el lienzo es el primer plano de la envoltura: la cámara va a lo que
+  // diga cada paso, y al arrastrar o pellizcar se gira y se amplía desde ahí.
+  function crear({ cerca = false } = {}) {
     const cv = document.createElement('canvas');
     cv.width = 460;
     cv.height = 552;
     cv.setAttribute('role', 'img');
-    const L = { cv, ctx: cv.getContext('2d'), sombra: document.createElement('canvas'), vista: { ...VISTA }, ultimo: null };
+    const L = { cv, ctx: cv.getContext('2d'), sombra: document.createElement('canvas'), vista: { ...VISTA }, ultimo: null,
+      cerca: cerca ? { giro: 0, alto: 0, zoom: 1 } : null };
     let arrastre = null, pinza = null, viaje = null;
     const dedos = new Map();
     const repintar = () => pintar(L);
@@ -561,6 +784,7 @@ const Dibujo3D = (() => {
     // Deja el punto del dibujo `q` (sin zoom) en `m`, con zoom `z`, sin dejar
     // huecos en los bordes: el dibujo ampliado siempre llena el lienzo.
     const encuadrar = (z, q, m) => {
+      if (L.cerca) { L.cerca.zoom = limitar(L.cerca.zoom * z / L.vista.zoom, .4, 2); repintar(); return; }
       z = limitar(z, 1, ZOOM);
       L.vista.zoom = z;
       L.vista.x = limitar(m[0] - q[0] * z, -(z - 1) * .5, (z - 1) * .5);
@@ -581,7 +805,7 @@ const Dibujo3D = (() => {
       dedos.set(e.pointerId, enLienzo(e));
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       if (dedos.size === 1) {
-        arrastre = { x: e.clientX, y: e.clientY, giro: L.vista.giro, alto: L.vista.alto, dedo: e.pointerType === 'touch' };
+        arrastre = { x: e.clientX, y: e.clientY, giro: (L.cerca || L.vista).giro, alto: (L.cerca || L.vista).alto, dedo: e.pointerType === 'touch' };
       } else if (dedos.size === 2) {
         // Hasta levantar todos los dedos, ya no se gira: así, al soltar uno, no da un salto.
         arrastre = null;
@@ -598,8 +822,9 @@ const Dibujo3D = (() => {
         return;
       }
       if (!arrastre) return;
-      L.vista.giro = arrastre.giro + (e.clientX - arrastre.x) * .6;
-      if (!arrastre.dedo) L.vista.alto = limitar(arrastre.alto + (e.clientY - arrastre.y) * .4, -5, 80);
+      const v = L.cerca || L.vista;
+      v.giro = arrastre.giro + (e.clientX - arrastre.x) * .6;
+      if (!arrastre.dedo) v.alto = limitar(arrastre.alto + (e.clientY - arrastre.y) * .4, L.cerca ? -80 : -5, 80);
       repintar();
     });
     const soltar = e => {
@@ -625,6 +850,7 @@ const Dibujo3D = (() => {
     // Doble toque: si hay zoom, lo quita; si no, vuelve a la vista de tres
     // cuartos (o a la del dibujo plano, si ya estaba).
     cv.addEventListener('dblclick', () => {
+      if (L.cerca) { L.cerca = { giro: 0, alto: 0, zoom: 1 }; repintar(); return; }
       if (L.vista.zoom > 1.01) { irA({ zoom: 1, x: 0, y: 0 }, 400); return; }
       const enTresCuartos = Math.abs(L.vista.giro - VISTA.giro) < 1 && Math.abs(L.vista.alto - VISTA.alto) < 1;
       irA(enTresCuartos ? { ...VISTA, giro: 0, alto: 0 } : VISTA);
@@ -645,6 +871,7 @@ const Dibujo3D = (() => {
 
   return {
     crear,
+    plano,
     activo: () => { try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } },
     recordar: si => { try { localStorage.setItem(CLAVE, si ? '1' : '0'); } catch (e) {} }
   };

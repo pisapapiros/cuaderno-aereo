@@ -29,6 +29,8 @@
 //   ['envoltura', p]    vuelta de tela alrededor del pie o de la pierna
 //   ['anclaje', p]      punto de anclaje
 //   ['dedos', p]        los dedos de la mano, cuando solo apoyan las yemas (van del color del cuerpo)
+//   ['tela', puntos]    tela que rodea el cuerpo, del techo a la cola (ver «Envolturas», más abajo)
+//   ['tela2', puntos]   la otra tela, cuando van separadas: se pinta de otro color
 //
 // Entre dos fotogramas, la animación interpola el ángulo de cada hueso, así
 // que brazos y piernas giran en vez de encogerse. El tronco gira por el lado
@@ -94,6 +96,43 @@
 // `alto` (en la figura) es para las que no caben en 240 de alto (el ágil de
 // pie en los hombros del portor): el lienzo se amplía hasta esa altura, con
 // el suelo siempre abajo, y el dibujo se ve más pequeño. Vale para el 3D.
+
+// ---------- Envolturas ----------
+//
+// En una llave, lo que hay que entender es por dónde pasa la tela: por delante
+// o por detrás, por dentro o por fuera. Por eso 'tela' no une articulaciones en
+// línea recta: lleva, en orden del techo a la cola, los puntos del cuerpo por
+// los que pasa, y el dibujo (en plano y en 3D) hace la curva y tapa lo que toca.
+// De momento la usan la llave de pie, la llave de cadera y la cruz de espalda
+// de telas. Cada punto es:
+//
+//   [x, y]                      un sitio fijo del dibujo
+//   'manoI'                     una articulación
+//   ['musloI', t, lado, sep]    pegada a una parte del cuerpo: `muslo`,
+//                               `espinilla` o `pie` con su lado, o `tronco`
+//   ['entre', p, q, t]          entre otros dos puntos
+//   ['cae', y]                  en vertical desde el punto anterior hasta esa altura
+//
+// `t` va de 0 (cadera, rodilla, talón) a 1 (rodilla, tobillo, dedos; en el
+// tronco, el cuello). `lado` son grados alrededor de esa parte: 0, por delante (en
+// el pie, por el empeine); 90, por fuera; 180, por detrás (en el pie, por la planta);
+// 270 o −90, por dentro. En el tronco, 90 es el costado I y −90, el D. `sep` (opcional)
+// la separa del cuerpo, para cruzar por encima de otra vuelta.
+// Si la tela tiene los mismos puntos en dos fotogramas seguidos, resbala por el
+// cuerpo de uno a otro: para dar la vuelta por detrás, de 90 a 270; por
+// delante, de 90 a −90. Con `espejo`, la tela sigue en la misma pierna, que
+// cambia de nombre.
+//
+// Estas figuras llevan pies, y en el fotograma:
+//   flexion: { I: 80, D: 30 }   el ángulo del pie con la espinilla: 0, en punta;
+//                               90, en flex (por defecto, 35).
+//   foco: ['pieI', 4, -28, 16]  el primer plano que sale al lado: en qué
+//                               articulación se centra, cuánto amplía, y el giro y la
+//                               altura de la cámara (150 es desde atrás). Tiene que
+//                               estar en todos los fotogramas.
+//
+// Antes de dibujar una envoltura, contrasta el recorrido con dos fuentes: un
+// cruce al revés es una llave que no sujeta.
 
 // ---------- Posturas ----------
 //
@@ -238,6 +277,100 @@ const LLAVE_CADERA_PASOS = [
   postura({ tronco: 18, en: [104, 96], brazoI: [[106, 104], 90], brazoD: [[106, 112], 90], piernaI: [-78, -12], piernaD: [145, 145], aparato: TELA_CADERA }),
   // 4. Con la llave comprobada, suelta las manos.
   postura({ tronco: 18, en: [104, 96], brazoI: [-25, -35], brazoD: [55, 50], piernaI: [-78, -12], piernaD: [145, 145], aparato: TELA_CADERA })
+];
+
+// ---------- Telas que rodean el cuerpo ----------
+
+// La llave de pie ya hecha, en el pie `l`, de donde llega la tela a la cola: por
+// dentro del pie, por debajo de la planta, sube por fuera, cruza por delante del
+// tobillo, le da la vuelta (por dentro, por detrás y por fuera) y vuelve a cruzar
+// por debajo de ese primer cruce; la cola cae por dentro.
+const vueltaPie = l => [[`pie${l}`, .5, -90, .5], [`pie${l}`, .5, -180], [`pie${l}`, .45, -270, .5], [`espinilla${l}`, .93, 0, 3.5],
+  [`espinilla${l}`, .86, -90, .5], [`espinilla${l}`, .86, -180], [`espinilla${l}`, .88, -270], [`pie${l}`, .18, 0, .5], [`pie${l}`, .3, -90, 3.5], ['cae', 240]];
+
+const ENTRE_MANOS = ['entre', 'manoI', 'manoD', .5];
+const COLGADA_LLAVE = { en: [92, 164], brazoI: [[116, 72], 90], brazoD: [[116, 86], 90], piernaI: [128, 40], profundidad: { brazoI: -10, brazoD: 10 } };
+const LLAVE_PIE_TELAS_PASOS = [
+  // 1. Colgada con la cadera separada de la tela y los pies delante. Una vuelta completa
+  // al tobillo: baja por dentro, por detrás, sale por fuera y cruza por delante.
+  postura({ ...COLGADA_LLAVE, piernaD: [104, 0], flexion: { I: 85, D: 45 }, foco: ['pieI', 3.6, -28, 16],
+    aparato: [['tela', [[116, 0], ENTRE_MANOS, ['entre', 'manoD', ['espinillaI', .86, -90], .4], ['entre', 'manoD', ['espinillaI', .86, -90], .55],
+      ['entre', 'manoD', ['espinillaI', .86, -90], .7], ['entre', 'manoD', ['espinillaI', .86, -90], .85], ...vueltaPie('I').slice(4)]]] }),
+  // 2. El pie libre engancha la tela de arriba y la lleva por delante de los dedos.
+  postura({ ...COLGADA_LLAVE, piernaD: [[154, 148], 180], flexion: { I: 85, D: 40 }, foco: ['pieI', 3.6, -28, 16],
+    aparato: [['tela', [[116, 0], ENTRE_MANOS, ['pieI', 1.35, -90, 2], ['pieI', 1.6, -180, 0], ['pieI', 1.3, -270, 1], ...vueltaPie('I').slice(3)]]] }),
+  // 3. Y por debajo de la planta.
+  postura({ ...COLGADA_LLAVE, piernaD: [[146, 178], 180], flexion: { I: 85, D: 60 }, foco: ['pieI', 4.4, -28, 16],
+    aparato: [['tela', [[116, 0], ENTRE_MANOS, ...vueltaPie('I')]]] }),
+  // 4. Mirando la envoltura antes de cargar peso.
+  postura({ ...COLGADA_LLAVE, cabeza: 150, piernaD: [[132, 182], 180], flexion: { I: 85, D: 60 }, foco: ['pieI', 4.6, -50, 12],
+    aparato: [['tela', [[116, 0], ENTRE_MANOS, ...vueltaPie('I')]]] }),
+  // 5. De pie sobre la llave, piernas estiradas.
+  postura({ en: [101, 112], brazoI: [[116, 18], 90], brazoD: [[116, 32], 90], piernaI: [3, 0], piernaD: [0, 1], profundidad: { brazoI: -10, brazoD: 10 }, flexion: { I: 80, D: 70 }, foco: ['pieI', 4.2, -28, 16],
+    aparato: [['tela', [[116, 0], ENTRE_MANOS, ...vueltaPie('I')]]] })
+];
+
+// La llave de cadera, con las dos telas juntas, de donde llega la tela a la cola: por
+// encima de la cadera de arriba (I), por delante de la pelvis, por fuera y por detrás
+// del otro muslo (D), entre las piernas hacia delante, por la ingle de arriba y otra
+// vez por encima de la cadera, cruzando sobre la tela que llega. `t`, a qué altura
+// del muslo: en la raíz, con la llave cerrada; en la rodilla, al engancharla.
+const vueltaCadera = (t, s = 0) => [['tronco', .12, 90, 1], ['tronco', -.02, 0, 0], ['musloD', t, 90, s], ['musloD', t + .06, 180, s], ['musloD', t, 270, s],
+  ['musloI', .04, -20, 1], ['tronco', .2, 70, 4.5], ['tronco', .16, 130, 4]];
+const LLAVE_CADERA_TELAS_PASOS = [
+  // 1. Invertida de frente, con la tela por fuera de una cadera (I) y por detrás de la
+  // rodilla de la otra pierna (D).
+  postura({ frente: true, tronco: 0, en: [112, 96], brazoI: [[100, 128], -90], brazoD: [[100, 116], 20], piernaI: [176, 176], piernaD: [120, 15], flexion: { I: 20, D: 30 },
+    profundidad: { piernaI: 8, piernaD: 30, brazoI: 15, brazoD: 25 }, foco: ['cadera', 2, -25, 18],
+    aparato: [['tela', [[100, 0], ...vueltaCadera(.88), ENTRE_MANOS, ['cae', 240]]]] }),
+  // 2. La otra pierna sube y la enganchada baja: la tela resbala hasta la ingle.
+  postura({ giro: -40, frente: true, tronco: -40, en: [106, 96], brazoI: [[100, 138], -90], brazoD: [[100, 126], 20], piernaI: [160, 170], piernaD: [95, 70], flexion: { I: 20, D: 20 },
+    profundidad: { piernaI: 25, piernaD: 10, brazoI: 15, brazoD: 25 }, foco: ['cadera', 2.3, -25, 18],
+    aparato: [['tela', [[102, 0], ...vueltaCadera(.4), ENTRE_MANOS, ['cae', 240]]]] }),
+  // 3. De lado: una cadera encima de la otra, la pierna de abajo estirada.
+  postura({ frente: true, tronco: -62, en: [104, 96], brazoI: [[98, 136], -90], brazoD: [[98, 148], 20], piernaI: [125, 50, .75, .9], piernaD: [88, 88], flexion: { I: 20, D: 10 },
+    profundidad: { brazoI: 15, brazoD: 25 }, foco: ['cadera', 2.6, -25, 18],
+    aparato: [['tela', [[104, 0], ...vueltaCadera(.14), ENTRE_MANOS, ['cae', 240]]]] }),
+  // 4. Comprobada la llave, suelta las manos.
+  postura({ frente: true, tronco: -62, en: [104, 96], brazoI: [-50, -35], brazoD: [5, 0], piernaI: [125, 50, .75, .9], piernaD: [88, 88], flexion: { I: 20, D: 10 },
+    profundidad: { brazoI: 10, brazoD: 10 }, foco: ['cadera', 2.6, -25, 18],
+    aparato: [['tela', [[104, 0], ...vueltaCadera(.14), ['tronco', .16, 170, 4], ['cae', 240]]]] })
+];
+
+// La cruz de espalda: cada tela baja de una mano, por debajo de la axila, a la espalda,
+// donde se cruza con la otra; sale por la cadera contraria y sigue por esa pierna hasta
+// su llave de pie. `pie` es el lado de esa llave ('I' o 'D'), `arriba`, los puntos de
+// antes del cuerpo, y `torso`, los del cuerpo, [altura, lado, separación], como si el
+// pie fuera el I: el lado cambia de signo con el D.
+const telaCruz = (tipo, pie, arriba, torso) => [tipo, [...arriba, ...torso.map(([t, lado, sep]) => ['tronco', t, pie === 'I' ? lado : -lado, sep]),
+  [`muslo${pie}`, .4, 45, 1], [`espinilla${pie}`, .35, -20, 1], ...vueltaPie(pie)]];
+// Con las telas aún por delante, y con la X en el glúteo y en la lumbar.
+const SIN_CRUZAR = [[.9, 50, 4], [.65, 50, 4], [.35, 50, 3], [0, 60, 2]];
+const CRUZ_GLUTEO = [[.84, 290, 1], [.55, 255, 1], [.04, 180, 0], [-.02, 110, 1]];
+const CRUZ_LUMBAR = [[.84, 290, 1], [.62, 255, .5], [.28, 180, 0], [.04, 105, .5]];
+const CRUZ_INVERTIDA = [[.16, 305, 1], [.34, 255, 1], [.24, 180, 0], [.02, 105, 1]];
+const cruzadas = (lado, arribaI, arribaD, torso) => [telaCruz('tela', lado, arribaI, torso), telaCruz('tela2', lado === 'I' ? 'D' : 'I', arribaD, torso)];
+const CRUZ_ESPALDA_PASOS = [
+  // 1. De frente, de pie en la doble llave de pie, con una tela en cada mano.
+  postura({ frente: true, en: [100, 124], brazoI: [[82, 34], -90], brazoD: [[118, 34], 90], piernaI: [-10, -10], piernaD: [10, 10], flexion: { I: 70, D: 70 },
+    profundidad: { brazoI: 12, brazoD: 12, piernaI: 5, piernaD: 5 }, foco: ['cadera', 1.7, 150, 12],
+    aparato: cruzadas('I', [[96, 0], 'manoI'], [[104, 0], 'manoD'], SIN_CRUZAR) }),
+  // 2. Las manos y los hombros pasan entre las telas: se cruzan en X por detrás.
+  postura({ frente: true, en: [100, 124], brazoI: [[82, 34], -90], brazoD: [[118, 34], 90], piernaI: [-10, -10], piernaD: [10, 10], flexion: { I: 70, D: 70 },
+    profundidad: { brazoI: 6, brazoD: 6, piernaI: 10, piernaD: 10 }, foco: ['cadera', 2, 150, 12],
+    aparato: cruzadas('I', [[104, 0], 'manoD'], [[96, 0], 'manoI'], CRUZ_GLUTEO) }),
+  // 3. Piernas abiertas y rectas, pies delante y cadera atrás: la X sube a la lumbar.
+  postura({ frente: true, en: [100, 122], brazoI: [[82, 34], -90], brazoD: [[118, 34], 90], piernaI: [-28, -28], piernaD: [28, 28], flexion: { I: 70, D: 70 },
+    profundidad: { brazoI: 12, brazoD: 12, piernaI: 35, piernaD: 35 }, foco: ['espalda', 2, 150, 12],
+    aparato: cruzadas('I', [[104, 0], 'manoD'], [[96, 0], 'manoI'], CRUZ_LUMBAR) }),
+  // 4. Invierte en straddle, empujando las telas hacia delante.
+  postura({ giro: 180, espejo: true, frente: true, tronco: 0, en: [100, 100], brazoI: [[90, 101], -90], brazoD: [[110, 101], 90], piernaI: [232, 232], piernaD: [128, 128], flexion: { I: 50, D: 50 },
+    profundidad: { piernaI: 22, piernaD: 22, brazoI: 18, brazoD: 18 }, foco: ['cadera', 2, 150, 8],
+    aparato: cruzadas('D', [[96, 0], ['tronco', -.02, 30, 8]], [[104, 0], ['tronco', -.02, -30, 8]], CRUZ_INVERTIDA) }),
+  // 5. Con la X firme en la lumbar, suelta las manos.
+  postura({ frente: true, tronco: 0, en: [100, 100], brazoI: [-50, -45], brazoD: [50, 45], piernaI: [236, 236], piernaD: [124, 124], flexion: { I: 45, D: 45 },
+    profundidad: { piernaI: 22, piernaD: 22, brazoI: -15, brazoD: -15 }, foco: ['cadera', 2, 150, 8],
+    aparato: cruzadas('D', [[96, 0], ['tronco', -.1, 25, 5]], [[104, 0], ['tronco', -.1, -25, 5]], CRUZ_INVERTIDA) })
 ];
 
 const RODADAS_PASOS = [
@@ -670,8 +803,7 @@ const DIBUJOS = {
   },
 
   'tel-llave-pie': {
-    aparato: LLAVE_PIE,
-    fotogramas: LLAVE_PIE_PASOS
+    fotogramas: LLAVE_PIE_TELAS_PASOS
   },
 
   'tel-recostada': {
@@ -767,7 +899,7 @@ const DIBUJOS = {
   },
 
   'tel-llave-cadera': {
-    fotogramas: LLAVE_CADERA_PASOS
+    fotogramas: LLAVE_CADERA_TELAS_PASOS
   },
 
   'tel-arabesque': {
@@ -788,19 +920,7 @@ const DIBUJOS = {
   },
 
   'tel-cruz-espalda': {
-    fotogramas: [
-      // 1. De frente, invertida en straddle; las telas se cruzan por detrás de la espalda.
-      postura({ frente: true, tronco: 0, en: [100, 92], brazoI: [[86, 98], -90], brazoD: [[114, 98], 90], piernaI: [196, 196], piernaD: [164, 164], profundidad: { piernaI: 10, piernaD: 10 },
-        aparato: [['linea', [86, 0], 'cadera'], ['linea', [114, 0], 'cadera'], ['linea', 'cadera', [116, 240]], ['linea', 'cadera', [84, 240]]] }),
-      // 2. Cada tela da una vuelta a un muslo, de dentro a fuera.
-      postura({ frente: true, tronco: 0, en: [100, 92], brazoI: [[86, 98], -90], brazoD: [[114, 98], 90], piernaI: [200, 200], piernaD: [160, 160], profundidad: { piernaI: 10, piernaD: 10 },
-        aparato: [['linea', [86, 0], 'cadera'], ['linea', [114, 0], 'cadera'], ['linea', 'cadera', 'rodillaI'], ['envoltura', 'rodillaI'],
-                  ['linea', 'cadera', 'rodillaD'], ['envoltura', 'rodillaD'], ['linea', 'rodillaI', [70, 240]], ['linea', 'rodillaD', [130, 240]]] }),
-      // 3. Straddle abierto y manos sueltas.
-      postura({ frente: true, tronco: 0, en: [100, 96], brazoI: [-45, -40], brazoD: [45, 40], piernaI: [235, 235], piernaD: [125, 125], profundidad: { piernaI: 18, piernaD: 18, brazoI: -15, brazoD: -15 },
-        aparato: [['linea', [86, 0], 'cadera'], ['linea', [114, 0], 'cadera'], ['linea', 'cadera', 'rodillaI'], ['envoltura', 'rodillaI'],
-                  ['linea', 'cadera', 'rodillaD'], ['envoltura', 'rodillaD'], ['linea', 'rodillaI', [56, 240]], ['linea', 'rodillaD', [144, 240]]] })
-    ]
+    fotogramas: CRUZ_ESPALDA_PASOS
   },
 
   'tel-angel': {
