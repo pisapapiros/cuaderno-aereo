@@ -246,6 +246,66 @@ for (const { archivo, ref } of locales) {
   else if (assets && !assets.map(a => a.replace(/^\.\//, '')).includes(f)) error(archivo, `Usa «${f}», que no está en ASSETS de sw.js.`, ref);
 }
 
+// --- Nombres globales repetidos ---------------------------------------------------
+
+// Los scripts de index.html comparten el ámbito global: si dos declaran el mismo
+// nombre, el segundo no se ejecuta y la app no carga (o, con dos `function`, una
+// pisa a la otra). La sintaxis se mira archivo por archivo y no lo ve.
+const scripts = !existe('index.html') ? [] : [...new Set(
+  [...leer('index.html').matchAll(/<script\b([^>]*)>/gi)]
+    .filter(m => !/\stype="module"/i.test(m[1])) // los módulos tienen su propio ámbito
+    .map(m => (m[1].match(/\ssrc="([^"]+)"/i) || [])[1])
+    .filter(src => src && !/^[a-z]+:|^\/\//i.test(src))
+    .map(src => src.split(/[?#]/)[0].replace(/^\.\//, ''))
+)].filter(f => existe(f) && !sintaxisRota.has(f));
+
+const sePuedeDeclarar = n => {
+  try { new vm.Script(`let ${n};`); return true; } catch (e) { return false; }
+};
+
+// Cuáles de esos nombres declara el archivo en el primer nivel, y en qué línea. Se
+// lo dice el propio motor: con un `let` delante, compilar (sin ejecutar) falla en
+// el primero que ya exista; se apunta, se quita y se repite. Así no confunden los
+// textos, los comentarios ni lo que se declara dentro de una función.
+const declarados = (f, nombres) => {
+  const quedan = new Set(nombres);
+  const lineas = new Map();
+  while (quedan.size) {
+    try {
+      new vm.Script(`let ${[...quedan].join(', ')};\n${leer(f)}`, { filename: f, lineOffset: -1 });
+      break;
+    } catch (e) {
+      const repetido = (e.message.match(/^Identifier '(.+)' has already been declared$/) || [])[1];
+      if (!quedan.delete(repetido)) {
+        error(f, `No se pudo mirar si repite nombres de otro script: ${e.message}`);
+        break;
+      }
+      const linea = String(e.stack).split('\n')[0].match(/:(\d+)$/);
+      lineas.set(repetido, linea ? Number(linea[1]) : 0);
+    }
+  }
+  return lineas;
+};
+
+// Solo pueden chocar las palabras que salen en más de un archivo.
+const enCuantos = new Map();
+for (const f of scripts) {
+  for (const n of new Set(leer(f).match(/[\p{ID_Start}$_][\p{ID_Continue}$]*/gu))) enCuantos.set(n, (enCuantos.get(n) || 0) + 1);
+}
+const candidatos = [...enCuantos.keys()].filter(n => enCuantos.get(n) > 1 && sePuedeDeclarar(n));
+
+const globales = new Map(); // nombre → «archivo:línea» donde se declara antes
+for (const f of scripts) {
+  for (const [n, linea] of declarados(f, candidatos)) {
+    const antes = globales.get(n) || [];
+    if (antes.length) {
+      error(f, `\`${n}\` ya se declara en ${antes.join(' y en ')}. Los scripts de index.html comparten el ámbito global: la app no carga o uno pisa al otro. Cambia uno de los nombres.`);
+      errores[errores.length - 1].linea = linea;
+    }
+    globales.set(n, [...antes, linea ? `${f}:${linea}` : f]);
+  }
+}
+
 // --- Resultado -----------------------------------------------------------------
 
 const enActions = !!process.env.GITHUB_ACTIONS;
