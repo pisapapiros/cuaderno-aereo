@@ -270,7 +270,10 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dibujo .lejos.portor{stroke:var(--ap);stroke:color-mix(in srgb, var(--ap) 55%, var(--surface-2))}
 .dibujo .cabeza.portor{fill:var(--ap);stroke:none}
 .dib-leyenda{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:var(--t-xs);color:var(--muted)}
+:not(.con-maniqui)>.dib-leyenda.solo-maniqui{display:none}
 .dib-leyenda .punto{width:10px;height:10px;border-radius:50%;background:var(--text)}
+/* El maniquí es de madera, no del color del texto */
+.con-maniqui>.dib-leyenda .punto:first-child:not(.tela){background:#d99a56}
 .dib-leyenda .punto.portor{margin-left:8px;background:var(--ap)}
 .dib-leyenda .punto.tela{background:var(--ap)}
 .dib-leyenda .punto.cola{margin-left:8px;background:color-mix(in srgb, var(--ap) 60%, var(--surface-2))}
@@ -286,7 +289,13 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dib-doble .dib-lienzo + .dib-lienzo :is(svg,canvas){max-width:none}
 .dib-lienzo canvas{display:block;width:100%;max-width:230px;height:auto;touch-action:pan-y;cursor:grab}
 .dib-lienzo canvas:active{cursor:grabbing}
+/* El maniquí (maniqui.js) trae su propio fondo: más grande y con esquinas redondas */
+.con-maniqui .dib-lienzo canvas{max-width:340px;border-radius:10px}
 .dib-modo{position:absolute;top:10px;right:10px;font:inherit;font-size:var(--t-xs);font-weight:700;letter-spacing:.4px}
+.dib-modos{display:flex;gap:2px;margin-bottom:10px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.dib-modos button{min-width:64px;min-height:44px;padding:0 14px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:var(--t-s);font-weight:600;cursor:pointer}
+.dib-modos button[aria-pressed=true]{background:var(--surface-2);color:var(--ap)}
+.dib-modos ~ .dib-doble{margin-top:0}
 .en-3d .dib-modo{color:var(--ap);border-color:var(--ap)}
 .dib-btn{
   width:44px; height:44px; display:grid; place-items:center; padding:0;

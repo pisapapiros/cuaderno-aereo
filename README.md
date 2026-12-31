@@ -343,6 +343,27 @@ En los dibujos:
   según hacia dónde mira la figura; si una figura de perfil mira al revés del
   convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
   El color del pelo es `--pelo` en `styles.css`.
+- **Maniquí de madera**: todas las figuras se ven de tres maneras, que se eligen encima del
+  dibujo: 2D, 3D (el de siempre) y maniquí, un muñeco de madera articulado con manos que
+  agarran y sombra en la pared. Se recuerda la última elegida
+  (`cuaderno-aereo-dibujo`). Usa las mismas poses, y como abulta más que el monigote, se
+  aparta de lo que toca: el cuerpo se apoya en la barra y las cuerdas y telas se desvían
+  («Contactos», en `dibujo3d.js`). Si en una postura no queda bien, se retoca con el
+  campo `maniqui` del fotograma (explicado al principio de `dibujos.js`), sin tocar los otros
+  dos dibujos. Se pinta en `maniqui.js` (WebGL 2, sin librerías); si el navegador no lo
+  tiene, sale el 3D de siempre. En los combos y en las rutinas aún no sale.
+- **Suelo y portores del maniquí**: las figuras con `suelo` tienen suelo de verdad: el cuerpo
+  descansa en él, y los pies y las palmas se apoyan planos. Los portores son otro maniquí, teñido
+  del color del aparato; las manos y los pies que coinciden en el dibujo se agarran o se apoyan
+  solos («El suelo y los portores», en `dibujo3d.js`). Hacia dónde mira un portor se deduce de
+  sus rodillas. Una figura nueva sale con el maniquí sin tener que añadirle nada.
+- **Telas del maniquí**: en `dibujos-maniqui.js` está, por `id` y paso a paso, por dónde
+  rodea la tela el cuerpo en cada figura de telas, y la postura cuando la del plano no vale
+  en 3D. Ocho de cuerda usan los mismos recorridos; en las demás, la vuelta de la cuerda es
+  aproximada: sale sola de las piezas `envoltura` del plano. Si cambias los pasos de una
+  figura de telas en `dibujos.js`, cambia también estos: tiene que haber uno por
+  fotograma (`null`, si no cambia nada). Todos los pasos de una figura llevan las
+  mismas telas y en el mismo orden, y una mano que agarra se nombra en el recorrido.
 - **Envolturas en telas**: en la llave de pie, la llave de cadera y la cruz de
   espalda de telas, la tela no es una línea con un aro: sigue su recorrido real
   alrededor del cuerpo (pieza `tela`, o `tela2` para la otra tela, en otro color), la
@@ -351,7 +372,7 @@ En los dibujos:
   se gira y se amplía. El formato está explicado en «Envolturas», al principio de
   `dibujos.js`, y las cuentas están en `dibujo3d.js`, que aquí hace falta también para el
   dibujo plano. El segundo color es `--tela-2` en `styles.css`. Las demás
-  figuras de telas y las de cuerda siguen con el dibujo de antes.
+  figuras de telas y las de cuerda, en plano y en 3D, siguen con el dibujo de antes.
 - **Straps**: las correas no cambian de largo, así que en cada figura la mano
   que agarra se queda en el mismo punto y el cuerpo se mueve a su alrededor
   (sube al apoyo, rueda, cae del pino). Colgando quieta, el centro del cuerpo
