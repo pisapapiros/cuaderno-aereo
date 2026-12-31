@@ -215,15 +215,16 @@ const PASOS_MANIQUI = (() => {
       { aparato: [tela([106, 0], ...DOS_CORVAS_JUNTAS, COLA)] }
     ],
     // Los dos equilibrios: la tela llega al costado de la cadera y la mano de abajo la sujeta ahí.
+    // La de arriba la agarra en un punto fijo, para que al soltarla no se la lleve.
     'tel-equilibrio-frontal': [
       { profundidad: { brazoI: -10 }, aparato: [tela([106, 0], 'manoI', 'manoD', COLA)] },
-      { profundidad: { brazoI: -10 }, aparato: [tela([106, 0], 'manoI', ...ASIENTO, 'manoD', COLA)] },
-      { aparato: [tela([106, 0], ...ASIENTO, 'manoI', COLA)] }
+      { agarran: 'ID', aparato: [tela([106, 0], [106, 84], ...ASIENTO, 'manoD', COLA)] },
+      { aparato: [tela([106, 0], [106, 84], ...ASIENTO, 'manoD', COLA)] }
     ],
     'tel-back-balance': [
       { aparato: [tela([106, 0], ...corva('I'), 'manoI', 'manoD', COLA)] },
-      { aparato: [tela([106, 0], 'manoD', ...SOBRE_CADERA, 'manoI', COLA)] },
-      { aparato: [tela([106, 0], ...SOBRE_CADERA, 'manoI', COLA)] }
+      { agarran: 'ID', aparato: [tela([106, 0], [106, 74], ...SOBRE_CADERA, 'manoI', COLA)] },
+      { aparato: [tela([106, 0], [106, 74], ...SOBRE_CADERA, 'manoI', COLA)] }
     ],
 
     'tel-stag': [
