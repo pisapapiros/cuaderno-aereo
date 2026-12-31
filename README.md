@@ -6,7 +6,7 @@ acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 209 figuras (59 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 214 figuras (64 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
 - La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
@@ -220,6 +220,33 @@ sitio que una mano, un pie o un hombro del portor en los dos fotogramas, en la
 transición el brazo o la pierna se dobla para seguir ahí (con la misma cinemática
 inversa que mantiene quietos los apoyos en el suelo), en vez de separarse a mitad de
 camino.
+
+### Icarians
+
+Los *icarians* (juegos icarios, o *Risley* en el circo) son los lanzamientos de acroyoga: el
+portor lanza al ágil con los pies y lo recibe con los pies. Están el pop de avión, el de
+trono, los dos que pasan de uno a otro y el mortal atrás de trono a trono. En los pops las
+manos siguen cogidas; soltarse del todo es el último escalón de su `progresion`, salvo en el
+pop de trono y en el mortal, que ya van sueltos. Acaban en avión o en trono, así que en los
+combos se encadenan entre ellos y con las figuras que salen de ahí.
+
+De dónde salen:
+
+- La técnica y los escalones de los pops, de los tutoriales de Acrodemy (*Pop
+  fundamentals*, *Bird to bird*, *Bird to throne* y *Throne to bird*, en acrodemy.eu). El de
+  trono no tiene tutorial propio: está sacado de esos tres. Los consejos de recibir cediendo
+  y no buscar altura, también de Acro Umbrella.
+- Los nombres italianos, de la convocatoria de la Italian Acro Convention 2025 (*chair to
+  chair*, *bird to bird*, *chair to bird*, *bird to chair*): allí al trono lo llaman *chair* o
+  *american*.
+- Del mortal no ha salido ninguna fuente escrita con la técnica. Qué es, lo que hay que saber antes
+  y que se aprende con loncha viene del taller *Icarian Backtuck* de Acronia 2024; cuándo
+  agrupar y cuándo abrir, de los mortales de banquina del manual de la FEDEC. **Falta que lo
+  revise alguien que enseñe icarians.**
+
+En los dibujos, `portorIcarian(plie, manos)` da el portor con las piernas más o menos
+dobladas, y `avionIcarian` y `tronoIcarian`, el ágil encima. El paso del vuelo no lleva
+`apoyo`, y es la `portada`.
 
 ### Banquina
 

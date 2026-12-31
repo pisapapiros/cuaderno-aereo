@@ -650,6 +650,20 @@ const portorCuclillasIzq = (x, r) => postura(aLaIzquierda({ fijo: ['pieI', [x, 2
 const portorAntebrazos = r => portorTumbado({ piernaI: [[140, 236], 180], piernaD: [[142, 236], 180],
   brazoI: [90, 180, .4, 1], brazoD: [92, 182, .4, 1], ...r });
 
+// Icarians: el portor lanza y recoge con los pies. Con las piernas en vertical, sus
+// tobillos quedan en (116, 155); `plie` (0 a 1) las dobla sin mover la cadera. Los pies bajan
+// y se acercan un poco al pecho: así la espinilla no se tumba y las plantas (en el maniquí)
+// siguen planas contra el ágil. `manos` es el punto donde coge las manos (o los
+// tobillos) del ágil; sin él, los brazos van sueltos, listos para recoger.
+const portorIcarian = (plie, manos, r) => portorTumbado({
+  ...(plie && { piernaI: [[116 - 14 * plie, 155 + 16 * plie], -90], piernaD: [[117 - 14 * plie, 156 + 16 * plie], -90] }),
+  ...(manos && { brazoI: [manos, 90], brazoD: [[manos[0] + 2, manos[1] + 2], 90] }), ...r });
+// El ágil en avión y cogido de las manos, sobre los pies del portor, y sentado en trono.
+const avionIcarian = (plie, manos, r) => postura({ en: [126 - 14 * plie, 149 + 16 * plie], tronco: -90, cabeza: -98, arco: -4,
+  brazoI: [manos, -90], brazoD: [[manos[0] + 2, manos[1] + 2], -90], piernaI: [94, 94], piernaD: [92, 92], portor: portorIcarian(plie, manos), ...r });
+const tronoIcarian = (plie, r) => postura({ en: [116 - 14 * plie, 148 + 16 * plie], tronco: 180, cabeza: 182,
+  brazoI: [-50, -62], brazoD: [-44, -56], piernaI: [-92, 0], piernaD: [-90, 2], portor: portorIcarian(plie, [82 - 14 * plie, 184 + 16 * plie]), ...r });
+
 // ---------- Banquina ----------
 //
 // Los dos portores, de perfil y frente a frente, y el ágil de frente entre
@@ -2653,6 +2667,103 @@ const DIBUJOS = {
         portor: portorTumbado({ piernaI: [[102, 176], -90], piernaD: [[104, 177], -90], brazoI: [[104, 206], 180], brazoD: [[105, 207], 180] }) }),
       // 4. Estira las piernas hacia el techo, y el portor estira las suyas debajo.
       pinoPerfil({ fijo: ['manoI', [116, 153]], cabeza: 10, portor: portorTumbado({}) })
+    ]
+  },
+
+  // Icarians. La miniatura es el paso en el que el ágil está en el aire. Entre lanzar y
+  // recibir no hay `apoyo`: cada uno va por su lado.
+  'ayo-pop-avion': {
+    suelo: true,
+    miraAlOtroLado: true,
+    portada: 2,
+    fotogramas: [
+      // 1. En el avión, cogidos de las manos.
+      avionIcarian(0, [75, 188]),
+      // 2. El portor dobla las piernas; el ágil baja con él y deja caer un poco las suyas.
+      avionIcarian(.9, [69, 195], { apoyo: ['cadera', 'pieI'], piernaI: [76, 76], piernaD: [74, 74] }),
+      // 3. El portor estira las piernas: la cadera se despega de sus pies, en plancha.
+      avionIcarian(0, [75, 173], { en: [126, 121], piernaI: [95, 95], piernaD: [93, 93] }),
+      // 4. Lo recibe en los huesos de la cadera, cediendo con las piernas.
+      avionIcarian(.6, [72, 191]),
+      // 5. Estira las piernas: otra vez en el avión.
+      avionIcarian(0, [75, 188], { apoyo: ['cadera', 'pieI'] })
+    ]
+  },
+
+  'ayo-pop-trono': {
+    suelo: true,
+    miraAlOtroLado: true,
+    portada: 2,
+    fotogramas: [
+      // 1. En el trono, con el portor agarrándole los tobillos.
+      tronoIcarian(0),
+      // 2. El portor dobla las piernas y el ágil baja sentado con él.
+      tronoIcarian(.9, { apoyo: ['cadera', 'pieI'] }),
+      // 3. Lanza y suelta los tobillos: el ágil sube sentado, con los brazos arriba.
+      tronoIcarian(0, { en: [116, 112], brazoI: [-165, -170], brazoD: [-158, -164], portor: portorIcarian(0) }),
+      // 4. Lo recibe bajo los glúteos, cediendo con las piernas.
+      tronoIcarian(.6, { portor: portorIcarian(.6) }),
+      // 5. Le agarra los tobillos y estira las piernas: el trono.
+      tronoIcarian(0, { apoyo: ['cadera', 'pieI'] })
+    ]
+  },
+
+  'ayo-avion-trono': {
+    suelo: true,
+    miraAlOtroLado: true,
+    portada: 2,
+    fotogramas: [
+      // 1. En el avión, cogidos de las manos.
+      avionIcarian(0, [75, 188]),
+      // 2. El portor dobla las piernas; el ágil baja con él y deja caer un poco las suyas.
+      avionIcarian(.9, [69, 195], { apoyo: ['cadera', 'pieI'], piernaI: [76, 76], piernaD: [74, 74] }),
+      // 3. En el aire, el ágil se dobla por la cadera y trae las rodillas hacia el pecho.
+      avionIcarian(0, [75, 173], { en: [122, 113], tronco: -78, cabeza: -84, arco: 6, piernaI: [-32, 52], piernaD: [-28, 56] }),
+      // 4. Los pies del portor pasan debajo de los glúteos y lo recibe, casi sentado.
+      avionIcarian(.6, [72, 174], { en: [107.6, 157.6], tronco: 222, cabeza: 214, arco: 3, piernaI: [-80, 14], piernaD: [-77, 17] }),
+      // 5. Le agarra los tobillos y estira las piernas: el trono, con los brazos abiertos.
+      tronoIcarian(0, { apoyo: ['cadera', 'pieI'], brazoI: [-135, -128], brazoD: [135, 128], profundidad: { brazoI: 40, brazoD: -40 } })
+    ]
+  },
+
+  'ayo-trono-avion': {
+    suelo: true,
+    miraAlOtroLado: true,
+    portada: 2,
+    fotogramas: [
+      // 1. En el trono, el ágil se inclina y el portor dobla un poco las piernas: se cogen de las manos.
+      avionIcarian(.6, [72, 175], { en: [107.6, 157.6], tronco: 225, cabeza: 216, arco: 0, piernaI: [-88, 6], piernaD: [-86, 8] }),
+      // 2. Dobla las piernas un poco más y el ágil baja con él.
+      avionIcarian(1, [69, 183], { apoyo: ['cadera', 'pieI'], en: [102, 164], tronco: 230, cabeza: 222, arco: 0, piernaI: [-88, 8], piernaD: [-86, 10] }),
+      // 3. En el aire, abre la cadera y lleva las piernas hacia atrás.
+      avionIcarian(0, [75, 173], { en: [125, 119], tronco: -88, arco: 0, piernaI: [58, 84], piernaD: [54, 80] }),
+      // 4. Llega en plancha: los pies del portor, en los huesos de la cadera, cediendo.
+      avionIcarian(.6, [72, 191]),
+      // 5. Estira las piernas hasta el avión.
+      avionIcarian(0, [75, 188], { apoyo: ['cadera', 'pieI'] })
+    ]
+  },
+
+  // El ágil mira a la izquierda, así que el mortal atrás gira hacia la derecha: la vuelta
+  // entera son los dos `giro`.
+  'ayo-mortal-trono': {
+    suelo: true,
+    alto: 290,
+    miraAlOtroLado: true,
+    portada: 3,
+    fotogramas: [
+      // 1. En el trono, con los tobillos sueltos.
+      tronoIcarian(0, { portor: portorIcarian(0) }),
+      // 2. El portor dobla las piernas, más que en el pop, y el ágil baja sentado con él.
+      tronoIcarian(1, { apoyo: ['cadera', 'pieI'], portor: portorIcarian(1) }),
+      // 3. Lanza: el ágil sube recto, con los brazos arriba, sin girar todavía.
+      tronoIcarian(0, { en: [116, 92], brazoI: [-176, -178], brazoD: [-170, -172], piernaI: [-66, -10], piernaD: [-62, -6], portor: portorIcarian(0) }),
+      // 4. Arriba, agrupa y gira hacia atrás.
+      agrupado({ izquierda: true, giro: 200, en: [120, 28], tronco: -20, portor: portorIcarian(0) }),
+      // 5. Abre sentado y el portor lo recibe bajo los glúteos, cediendo con las piernas.
+      tronoIcarian(.6, { giro: 160, portor: portorIcarian(.6) }),
+      // 6. Le agarra los tobillos y estira las piernas: el trono.
+      tronoIcarian(0, { apoyo: ['cadera', 'pieI'] })
     ]
   },
 
