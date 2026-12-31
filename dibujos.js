@@ -579,6 +579,9 @@ const invertidaAgrupada = (x, y, resto) => postura({ en: [x + 3, y + 6], tronco:
 const TRAPECIO_CRUZADO = y => [['anclaje', [60, 10]], ['anclaje', [140, 10]], ['linea', [60, 10], [140, y]],
   ['linea', [140, 10], [60, y]], ['barra', [54, y], [146, y]]];
 
+// Pino encima de la barra, de frente, con las manos a la anchura de los hombros y la barra en 206.
+const pinoTrapecio = r => postura({ frente: true, en: [100, 101], tronco: 0, brazoI: [[87, 206], -90], brazoD: [[113, 206], 90], ...r });
+
 // Aro de unos 95 cm, con la barra de abajo en (x, y). De perfil (`giro` 90) se ve de canto.
 const RADIO_ARO = 42;
 const ARO = (y, x = 100, giro = 90) => {
@@ -1941,6 +1944,19 @@ const DIBUJOS = {
       postura({ frente: true, fijo: ['pieD', [108, 200]], brazoI: [[61, 32], -90], brazoD: [[139, 32], 90], piernaI: [[61, 158], 180], piernaD: [4, 4] }),
       // 3. Pisa la otra: brazos y piernas en X, empujando las cuerdas hacia fuera.
       postura({ frente: true, en: [100, 116], brazoI: [[61, 26], -90], brazoD: [[139, 26], 90], piernaI: [[61, 176], -90], piernaD: [[139, 176], 90] })
+    ]
+  },
+
+  'tra-pino': {
+    // De frente y ya con la cadera arriba: la entrada está por completar, y así se ve cada pie en su cuerda.
+    aparato: TRAPECIO_FRENTE(206),
+    fotogramas: [
+      // 1. Las manos en la barra, los brazos estirados y la cadera encima, con las piernas dobladas hacia el pecho.
+      pinoTrapecio({ piernaI: [-50, 178, .55, .95], piernaD: [50, -178, .55, .95] }),
+      // 2. Abre las piernas: un pie en cada cuerda, con las rodillas aún un poco dobladas.
+      pinoTrapecio({ piernaI: [[61, 52], -90], piernaD: [[139, 52], 90] }),
+      // 3. Empuja la barra y estira las piernas, con los pies en las cuerdas.
+      pinoTrapecio({ piernaI: [[61, 42], -90], piernaD: [[139, 42], 90] })
     ]
   },
 
