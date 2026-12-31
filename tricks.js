@@ -401,7 +401,7 @@ const TRUCOS = [
     errores:['Perder la tensión de la estrella mientras ruedas.','Soltar antes de tener la cuerda por delante.'],
     seguridad:'Es la caída más pequeña del catcher, pero sigue siendo una caída: colchoneta, poca altura y tu profe delante.' },
 
-  { id:'cue-equilibrio-frontal', nombre:'Equilibrio frontal en cuerda', alias:'Front balance', italiano:'Front balance', aparato:'cuerda', nivel:2, desde:['cue-trepada','cue-trepada-rusa','cue-llave-pie'],
+  { id:'cue-equilibrio-frontal', nombre:'Equilibrio frontal en cuerda', alias:'Front balance', italiano:'Front balance', otros:['Ball'], aparato:'cuerda', nivel:2, desde:['cue-trepada','cue-trepada-rusa','cue-llave-pie'],
     pasos:['De pie en la cuerda, baja rápido la mano de abajo hasta debajo de la cadera, para hacerte un asiento con la cuerda.','A la vez, lleva las dos piernas a un lado de la cuerda.','Dóblate por la mitad rápido y suelta enseguida la mano de arriba.'],
     requisitos:['Trepada o llave de pie cómodas.','Fuerza de abdomen.'],
     errores:['Hacer el asiento despacio: la cuerda se escapa de la cadera.','Quedarte con la mano de arriba agarrada: el equilibrio no llega.'] },
@@ -429,7 +429,7 @@ const TRUCOS = [
     errores:['Enganchar con la corva demasiado abierta.','Cadera echada atrás: empújala hacia delante para que las corvas agarren bien la barra.'],
     seguridad:'Baja siempre el tronco con las manos en las cuerdas, nunca soltándote de golpe.' },
 
-  { id:'tra-nido', nombre:'Nido', alias:"Bird's nest", italiano:'Nido', otros:['Nido de pájaro','Nest'], aparato:'trapecio', nivel:2, desde:['tra-batidos'],
+  { id:'tra-nido', nombre:'Nido', alias:"Bird's nest", italiano:'Nido', otros:['Nido de pájaro','Nest','Basket'], aparato:'trapecio', nivel:2, desde:['tra-batidos'],
     pasos:['Colgada de la barra con las manos, sube las piernas agrupadas hasta quedar cabeza abajo.','Engancha los empeines en las cuerdas, uno en cada una, por encima de las manos.','Empuja la cadera hacia delante y arquea la espalda: tripa hacia el suelo, pecho al frente y una curva continua de los hombros a la cadera.'],
     requisitos:['Colgada activa de la barra.','Subir las piernas agrupadas colgada de las manos.','Movilidad de espalda.'],
     progresion:['Primero con las manos en la barra.','Cuando la postura sea cómoda, con las manos en las cuerdas.'],
@@ -464,7 +464,7 @@ const TRUCOS = [
     progresion:['Primero con la otra mano en la cuerda, de apoyo.','Cuando la postura sea estable, suéltala y estira el brazo libre.'],
     errores:['Dejar que la cuerda suba hacia la garganta en vez de quedar entre el cuello y el hombro.'] },
 
-  { id:'tra-molinillo', nombre:'Molinillo', alias:'Mill circle', italiano:'Mulinello', otros:['Molino','Stride circle'], aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante','tra-subida-corvas'], dinamico:true,
+  { id:'tra-molinillo', nombre:'Molinillo', alias:'Mill circle', italiano:'Mulinello', otros:['Molino','Stride circle','Mill wheels'], aparato:'trapecio', nivel:2, desde:['tra-sentada','tra-skinners','tra-voltereta-adelante','tra-subida-corvas'], dinamico:true,
     pasos:['Desde sentada, pasa una pierna por detrás de la barra: quedas a horcajadas, con una pierna delante y otra detrás.','Agarra la barra con las dos manos, a los lados del cuerpo, estira los brazos y abre las piernas: la barra queda en la ingle.','Lánzate hacia delante con el pecho alto y gira alrededor de la barra, con las piernas abiertas en tijera.','Vuelve arriba, otra vez apoyada a horcajadas, y frena con los brazos estirados.'],
     requisitos:['Sentada estable.','Apoyo en la barra con los brazos estirados.'],
     errores:['Cerrar la tijera durante el giro.','Dejar que la barra resbale de la ingle hacia la rodilla.','Agarrarse a las cuerdas: se enrollan con el giro.'],
@@ -744,7 +744,7 @@ const TRUCOS = [
     errores:['Cadera caída.','Doblar los codos.','Abrir mucho los brazos: el ángulo entre los brazos y el tronco, pequeño.'],
     seguridad:'Carga alta en hombro y bíceps. Progresa con la versión agrupada antes de estirar las piernas.' },
 
-  { id:'str-dislocacion', nombre:'Dislocación', alias:'Dislocate', italiano:'Dislocazione', otros:['Straight arm dislocate'], aparato:'straps', nivel:3, desde:DESDE_INVERTIDA_STR, final:true, dinamico:true,
+  { id:'str-dislocacion', nombre:'Dislocación', alias:'Dislocate', italiano:'Dislocazione', otros:['Straight arm dislocate','Dislock'], aparato:'straps', nivel:3, desde:DESDE_INVERTIDA_STR, final:true, dinamico:true,
     pasos:['Desde invertida, extiende el cuerpo hacia arriba con las piernas juntas.','Abre los brazos hacia los lados mientras el cuerpo pasa por delante.','Gira por los hombros con los brazos estirados hasta volver a colgada.','Recibe el final del giro con los hombros activos, sin quedarte colgando de las articulaciones.'],
     requisitos:['Colgada alemana sin molestias.','Mucha fuerza y movilidad de hombro.','Supervisión de tu profe.'],
     errores:['Doblar los codos durante el giro.','Recibir el final con los hombros pasivos.'],
@@ -786,7 +786,7 @@ const TRUCOS = [
     progresion:['Desde el balanceo en apoyo: en el balanceo de atrás, cierra las manos y pasa a la bandera.','Con el aparato girando: de la bandera al pino a un brazo, al meat hook o al pino abierto (avanzado).'],
     errores:['Pasar el peso al otro lado sin haber vuelto a poner la mano libre bajo la pelvis.','Cerrar la pelvis o los hombros: la bandera va abierta, en arco.'] },
 
-  { id:'str-equilibrio-dorsal', nombre:'Equilibrio dorsal en apoyo', alias:'Back balance', italiano:'Back balance', aparato:'straps', nivel:2, desde:DESDE_APOYO_STR,
+  { id:'str-equilibrio-dorsal', nombre:'Equilibrio dorsal en apoyo', alias:'Back balance', italiano:'Back balance', otros:['Coffee table'], aparato:'straps', nivel:2, desde:DESDE_APOYO_STR,
     pasos:['En apoyo, con el agarre bloqueado.','Dobla los brazos y aprieta el dorso de las manos contra los glúteos, con los hombros un poco abiertos.','Inclínate hacia atrás hasta la horizontal, boca arriba y con el cuerpo recto, mirándote los pies.','Busca el equilibrio abriendo o cerrando un poco las piernas.'],
     requisitos:['Subida al apoyo.','Balanceo en apoyo.'],
     progresion:['Con los straps cerca del suelo y con ayuda.','Desde el balanceo en apoyo: en el balanceo hacia delante, cierra las manos y pasa al equilibrio.'],
