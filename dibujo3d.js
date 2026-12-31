@@ -178,11 +178,13 @@ const Dibujo3D = (() => {
 
   // ---------- Pelo ----------
   //
-  // Media melena ondulada, hasta los hombros y sin flequillo. Cada mechón sale
+  // De salida, media melena ondulada, hasta los hombros y sin flequillo; en los
+  // ajustes de la app (ajustes.js) se cambia con `peinar()`. Cada mechón sale
   // de un punto del cuero cabelludo, baja pegado a la cabeza hasta donde la
   // cabeza deja de estar debajo y desde ahí cuelga recto: el pelo cae siempre
   // hacia el suelo, también cabeza abajo. Los rizos son bolitas en espiral a lo
-  // largo del mechón, que se abre un poco hacia las puntas.
+  // largo del mechón, que se abre un poco hacia las puntas; el pelo liso y el
+  // recogido van en cápsulas seguidas, sin onda.
   //
   // Para dejar la cara despejada hay que saber hacia dónde mira la cabeza. Los
   // dibujos no lo dicen, pero siguen un convenio: de perfil miran hacia donde
@@ -196,35 +198,80 @@ const Dibujo3D = (() => {
   // `miraAlOtroLado` en dibujos.js, y llega aquí como `mira` (1 o −1, y entre
   // medias al pasar de una a otra en un combo: la cabeza gira poco a poco).
 
-  const CABEZA = 10.5, CAPA = CABEZA + .9;      // el pelo, pegado a la cabeza
+  const CABEZA = 10.5;
   const azar = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
   const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const horizontal = v => [v[0], 0, v[2]];
   const por = (v, k) => v.map(c => c * k);
   const ABAJO = [0, -1, 0];
 
+  // El peinado, y lo que hace cada opción. Las mismas claves están en
+  // `OPCIONES_PELO` (ajustes.js), con su nombre.
+  let peinado = { forma: 'suelto', largo: 'media', textura: 'ondulado', volumen: 'normal', flequillo: 'no' };
+  // Suelto: hasta dónde baja la punta en la nuca, desde el centro de la cabeza con
+  // la cabeza derecha, y cuánto se acorta a los lados, en lo alto y al azar.
+  // `cola` es lo que mide la coleta o la trenza.
+  const LARGOS = {
+    corto: { nuca: 10, lados: 3, capas: 3, varia: 1.6, cola: 17 },
+    media: { nuca: 19.5, lados: 8.5, capas: 5.5, varia: 2.4, cola: 28 },
+    largo: { nuca: 38, lados: 13, capas: 9, varia: 4, cola: 44 }
+  };
+  // Cuánto se aparta la onda del mechón (en 0, liso), cada cuánto da la vuelta y
+  // cada cuánto va una bolita.
+  const TEXTURAS = {
+    liso: { onda: 0, vuelta: 10, paso: 3 },
+    ondulado: { onda: 1, vuelta: 10, paso: 2.4 },
+    rizado: { onda: 2.6, vuelta: 7, paso: 1.9 }
+  };
+  // Cuánto se separa el pelo de la cabeza, cuánto se abre hacia las puntas y lo gordo que va.
+  const VOLUMENES = {
+    poco: { capa: .2, abre: .2, grosor: .85 },
+    normal: { capa: .9, abre: 1.2, grosor: 1 },
+    mucho: { capa: 2.4, abre: 4, grosor: 1.2 }
+  };
+  // Dónde se recoge: hacia arriba y hacia delante (negativo, hacia la nuca).
+  const NUDOS = { coleta: [.5, -.87], trenza: [-.05, -1], mono: [.8, -.6] };
+  // El nacimiento del pelo recogido y del rapado: un círculo alrededor de la
+  // coronilla que pasa por la frente, por encima de las orejas y por la nuca. El eje
+  // va echado hacia atrás, y ABERTURA es lo que se abre a su alrededor.
+  const CORONILLA = [.77, -.64], ABERTURA = 80 * RAD;
+
   // Las raíces, repartidas por la cabeza (en sus propios ejes: arriba, delante,
   // lado). Sin flequillo: por delante solo salen de lo alto de la cabeza, y
-  // esos mechones se peinan hacia atrás. `cuelga` es hasta dónde baja la punta,
-  // desde el centro de la cabeza, con la cabeza derecha. El corte va en V: en
-  // el centro de la nuca roza los hombros (que quedan a 19) y se acorta en
-  // línea recta hacia los lados. Y a capas: cuanto más alta sale la raíz, más
-  // arriba acaba, y cada mechón varía un poco, para que el borde no sea recto.
-  const MECHONES = (() => {
+  // esos mechones se peinan hacia atrás. `cuelga` es hasta dónde baja la punta.
+  // El corte va en V: en el centro de la nuca la media melena roza los hombros
+  // (que quedan a 19) y se acorta en línea recta hacia los lados. Y a capas:
+  // cuanto más alta sale la raíz, más arriba acaba, y cada mechón varía un
+  // poco, para que el borde no sea recto.
+  function raices({ forma, largo, volumen }) {
+    if (forma !== 'suelto') return nacimiento(forma === 'rapado');
+    const capa = CABEZA + VOLUMENES[volumen].capa, { nuca, lados, capas, varia } = LARGOS[largo];
     const lista = [], N = 52, oro = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < N; i++) {
       const arriba = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - arriba * arriba);
       const delante = r * Math.cos(i * oro), lado = r * Math.sin(i * oro);
       if (!(arriba > .85 || (delante < .15 && arriba > -.35))) continue;
       const v = delante <= 0 ? Math.abs(lado) / (Math.hypot(lado, delante) || 1) : 1;   // 0 en la nuca, 1 a los lados
-      const cuelga = 19.5 - 8.5 * v - 5.5 * Math.max(0, arriba) + 2.4 * (azar(i, 1) - .5);
-      const largo = CAPA * Math.asin(Math.max(0, arriba)) + cuelga - Math.max(0, -arriba) * CAPA;
-      lista.push({ arriba, delante, lado, largo, fase: azar(i, 2) * 2 * Math.PI, gordo: azar(i, 3) });
+      const cuelga = nuca - lados * v - capas * Math.max(0, arriba) + varia * (azar(i, 1) - .5);
+      const mide = capa * Math.asin(Math.max(0, arriba)) + cuelga - Math.max(0, -arriba) * capa;
+      lista.push({ arriba, delante, lado, largo: mide, fase: azar(i, 2) * 2 * Math.PI, gordo: azar(i, 3) });
     }
     return lista;
-  })();
+  }
+  // Recogido, las raíces van en fila por el nacimiento: de ahí al nudo, los
+  // mechones ya cubren la cabeza. Rapado, llenan todo lo de dentro.
+  function nacimiento(lleno) {
+    const [a, d] = CORONILLA, n = lleno ? 300 : 48, oro = Math.PI * (3 - Math.sqrt(5));
+    return Array.from({ length: n }, (_, i) => {
+      const t = lleno ? Math.acos(1 - (1 - Math.cos(ABERTURA)) * (i + .5) / n) : ABERTURA, g = lleno ? i * oro : i / n * 2 * Math.PI;
+      const c = Math.cos(t), s = Math.sin(t) * Math.cos(g);
+      return { arriba: a * c - d * s, delante: d * c + a * s, lado: Math.sin(t) * Math.sin(g) };
+    });
+  }
+  let mechones = raices(peinado);
 
   function pelo(P, mira = 1) {
+    const { forma, flequillo } = peinado, vol = VOLUMENES[peinado.volumen], capa = CABEZA + vol.capa;
     const H = P.cabeza, arriba = unit(resta(P.cabeza, P.cuello));
     const f = cruz(resta(P.cuello, P.cadera), resta(P.hombroI, P.hombroD));
     f[2] = Math.abs(f[2]);              // nunca de espaldas a quien mira (ver arriba)
@@ -236,39 +283,120 @@ const Dibujo3D = (() => {
       delante = unit(suma(por(delante, Math.cos(a)), cruz(arriba, delante), Math.sin(a)));
     }
     const lado = cruz(arriba, delante), haciaDelante = horizontal(delante);
-    const bolas = [];
-    MECHONES.forEach(m => {
-      const d = unit(suma(suma(por(arriba, m.arriba), delante, m.delante), lado, m.lado));
-      // Si la raíz mira hacia arriba, el mechón baja pegado a la cabeza hasta su
-      // «ecuador» (el de la gravedad) y de ahí cuelga; los de delante se apartan
-      // hacia atrás para no taparle la cara.
+    const hacia = (a, d, l = 0) => unit(suma(suma(por(arriba, a), delante, d), lado, l));
+    const pelos = [];
+
+    // Por dónde cae un mechón que sale hacia `d`, a `radio` del centro de la
+    // cabeza. Si la raíz mira hacia arriba, baja pegado a la cabeza hasta su
+    // «ecuador» (el de la gravedad) y de ahí cuelga; los de delante (`frente`) se
+    // apartan hacia atrás para no taparle la cara. Al llegar al suelo, se
+    // extiende por él. `en(s, onda)` es el punto a una distancia s de la raíz.
+    const caida = (d, radio, frente = 0) => {
       let e = null, arco = 0;
       if (d[1] > 0) {
-        let h = suma(horizontal(d), haciaDelante, -1.2 * Math.max(0, m.delante));
+        let h = suma(horizontal(d), haciaDelante, -1.2 * Math.max(0, frente));
         if (Math.hypot(...h) < .05) h = por(haciaDelante, -1);
         if (Math.hypot(...h) < .05) h = [1, 0, 0];
         e = unit(h);
-        arco = CAPA * Math.acos(limitar(punto(d, e), -1, 1));
+        arco = radio * Math.acos(limitar(punto(d, e), -1, 1));
       }
       const fuera = e || (Math.hypot(...horizontal(d)) > .05 ? unit(horizontal(d)) : [0, 0, 0]);
-      const inicio = e ? suma(H, e, CAPA) : suma(H, d, CAPA);
-      // Ondas amplias y suaves (una vuelta cada 10), con poco volumen.
-      for (let s = 0; s <= m.largo; s += 2.4) {
-        const k = s / m.largo, giro = m.fase + s * 2 * Math.PI / 10;
-        let c;
-        if (s < arco) {
-          const n = unit(suma(por(d, 1 - s / arco), e, s / arco));
-          c = suma(H, n, CAPA + .3 * Math.sin(giro));
-        } else {
-          const t = s - arco, amp = .25 + .6 * k;
-          c = suma(suma(inicio, ABAJO, t), fuera, 1.2 * Math.min(1, t / 20));
-          c = [c[0] + amp * Math.cos(giro), c[1], c[2] + amp * Math.sin(giro)];
-        }
-        // Las puntas, más finas: así el borde se deshilacha en vez de acabar en bloque.
-        bolas.push({ c, r: (2.9 + .4 * m.gordo) * (1 - .45 * k ** 1.5), color: 'pelo', rizo: true });
+      const inicio = suma(H, e || d, radio);
+      return { arco, fuera, en: (s, abre = 0, onda = 0) => {
+        if (s < arco) return suma(H, unit(suma(por(d, 1 - s / arco), e, s / arco)), radio + onda);
+        const t = s - arco, c = suma(suma(inicio, ABAJO, t), fuera, abre * Math.min(1, t / 20));
+        const sobra = SUELO + 2 - c[1];
+        return sobra > 0 ? suma([c[0], SUELO + 2, c[2]], fuera, sobra) : c;
+      } };
+    };
+    // Un mechón liso: cápsulas seguidas por los puntos, con el radio que diga `r(k)`. Con
+    // `bulto` va sombreado, para que se distingan los que se cruzan (la trenza, el moño).
+    const hebra = (pts, r, bulto = false) => {
+      for (let i = 1; i < pts.length; i++)
+        pelos.push({ a: pts[i - 1], b: pts[i], ra: r((i - 1) / (pts.length - 1)), rb: r(i / (pts.length - 1)), color: 'pelo', pelo: !bulto });
+    };
+    const tramos = (n, en) => Array.from({ length: n + 1 }, (_, i) => en(i / n));
+    // Un mechón suelto o de la coleta, con la textura elegida: `en(s, giro, k)` es
+    // el punto a una distancia s, y `giro`, por dónde va la onda.
+    const mechon = (largo, fase, grosor, en) => {
+      const { onda, vuelta, paso } = TEXTURAS[peinado.textura];
+      // Las puntas, más finas: así el borde se deshilacha en vez de acabar en bloque.
+      const r = k => grosor * (1 - .45 * k ** 1.5);
+      if (!onda) { hebra(tramos(Math.max(2, Math.ceil(largo / paso)), k => en(k * largo, 0, k)), r); return; }
+      for (let s = 0; s <= largo; s += paso)
+        pelos.push({ c: en(s, fase + s * 2 * Math.PI / vuelta, s / largo), r: r(s / largo), color: 'pelo', rizo: true });
+    };
+    const { onda } = TEXTURAS[peinado.textura];
+    const ondular = (c, giro, k, cuanto = 1) => {
+      const amp = onda * (.25 + .6 * k) * cuanto;
+      return [c[0] + amp * Math.cos(giro), c[1], c[2] + amp * Math.sin(giro)];
+    };
+
+    if (forma === 'rapado') {
+      // Al uno: motas pegadas al cuero cabelludo.
+      for (const m of mechones) pelos.push({ c: suma(H, hacia(m.arriba, m.delante, m.lado), CABEZA - .6), r: 1.5, color: 'pelo', pelo: true });
+      return pelos;
+    }
+
+    if (forma === 'suelto') {
+      for (const m of mechones) {
+        const { arco, en } = caida(hacia(m.arriba, m.delante, m.lado), capa, m.delante);
+        // Ondas amplias y suaves, con poco volumen.
+        mechon(m.largo, m.fase, (2.9 + .4 * m.gordo) * vol.grosor, (s, giro, k) =>
+          s < arco ? en(s, 0, .3 * onda * Math.sin(giro)) : ondular(en(s, vol.abre), giro, k));
       }
-    });
-    return bolas;
+    } else {
+      // Recogido: el pelo va tirante, pegado a la cabeza, de la raíz al nudo.
+      const nudo = hacia(...NUDOS[forma]);
+      for (const m of mechones) {
+        const d = hacia(m.arriba, m.delante, m.lado), a = Math.acos(limitar(punto(d, nudo), -1, 1));
+        const eje = cruz(d, nudo);
+        if (Math.hypot(...eje) < 1e-3) continue;
+        const e = unit(eje);
+        hebra(tramos(Math.max(2, Math.ceil(a * capa / 3)), k => suma(H, rotar(d, e, a * k), CABEZA - .3 + vol.capa * .6 + k)), k => (1.5 + .8 * k) * vol.grosor);
+      }
+      if (forma === 'mono') {
+        // El moño: el pelo enrollado, en tres vueltas cada vez más cerradas.
+        const g = vol.grosor ** 2;
+        for (const [alto, r, gordo] of [[1.4, 3.9, 2.5], [4, 3.1, 2.3], [6, 1.2, 2.1]])
+          hebra(aro(suma(H, nudo, capa + alto * g), nudo, r * g), () => gordo * g, true);
+      } else {
+        // La cola sale del nudo, se despega de la cabeza y cuelga.
+        const { cola } = LARGOS[peinado.largo], { fuera, arco } = caida(nudo, capa + 3.4);
+        const ancho = Math.hypot(...fuera) > .5 ? unit(cruz(fuera, ABAJO)) : lado;
+        const centro = s => caida(nudo, capa + .6 + 2.8 * Math.min(1, s / 5)).en(s, vol.abre);
+        if (forma === 'trenza') {
+          // Tres cabos que se cruzan, y las puntas sueltas por debajo de la goma.
+          const g = vol.grosor, fin = cola - 5;
+          for (const cabo of [0, 1, 2]) {
+            hebra(tramos(Math.ceil(fin / 1.6), k => {
+              const s = k * fin, giro = s * 2 * Math.PI / 13 + cabo * 2 * Math.PI / 3, abre = Math.min(1, s / 4) * (1 - .35 * k) * g;
+              return suma(suma(centro(s), ancho, 2.5 * abre * Math.sin(giro)), fuera, 1.5 * abre * Math.sin(2 * giro));
+            }), k => (2.4 - .8 * k) * g, true);
+          }
+          for (const l of [-1, 0, 1]) hebra(tramos(3, k => suma(centro(fin + k * 5), ancho, l * k * 1.6)), k => (1.7 - .9 * k) * g);
+        } else {
+          for (let i = 0; i < 8; i++) {
+            const t = i * 2.4, r = i ? 1.2 + 1.5 * azar(i, 5) : 0;
+            mechon(cola * (1 - .22 * azar(i, 4)), t * 3, 2.5 * vol.grosor, (s, giro, k) => {
+              const abre = r * vol.grosor * Math.min(1, s / 9) * (1 - .3 * k);
+              const c = suma(suma(centro(s), ancho, abre * Math.cos(t)), fuera, abre * Math.sin(t));
+              return s < arco ? c : ondular(c, giro, k);
+            });
+          }
+        }
+      }
+    }
+
+    // El flequillo cae por la frente, pegado a la cabeza también boca abajo.
+    if (flequillo === 'si') {
+      for (let i = 0; i < 9; i++) {
+        const x = i / 4 - 1, de = hacia(.86, .5, x * .5), a = hacia(.4 - .16 * Math.abs(x) + .1 * (azar(i, 6) - .5), .9, x * .85);
+        const largo = capa * Math.acos(limitar(punto(de, a), -1, 1)), eje = unit(cruz(de, a));
+        mechon(largo, i, 2.4 * vol.grosor, (s, giro, k) => suma(H, rotar(de, eje, s / capa), CABEZA + .5 * vol.capa + .25 * onda * Math.sin(giro)));
+      }
+    }
+    return pelos;
   }
 
   // Un aro alrededor de un eje (lazo en la muñeca, vuelta de tela en el pie…).
@@ -445,7 +573,7 @@ const Dibujo3D = (() => {
 
   // Todo lo que hay que pintar, en 3D: piezas (cápsulas) y esferas.
   // La figura entera y su primer plano pintan el mismo estado: se calcula una vez.
-  const escenas = new WeakMap();
+  let escenas = new WeakMap();             // `peinar` las tira: llevan el pelo
   function escena(estado) {
     if (!escenas.has(estado)) escenas.set(estado, calcularEscena(estado));
     return escenas.get(estado);
@@ -605,6 +733,25 @@ const Dibujo3D = (() => {
   function pintarCapsula(ctx, p, C, px) {
     const { a, b } = p, ra = p.ra * a.s, rb = p.rb * b.s;
     const [luz, base, sombra] = tonos(p.color, C, (a.f + b.f) / 2);
+    if (p.pelo) {
+      // Un mechón liso: sin sombreado, para que se funda con los de al lado, y con un
+      // brillo fino a lo largo, por el lado de la luz.
+      trazarCapsula(ctx, a, b, ra, rb);
+      ctx.fillStyle = base;
+      ctx.fill();
+      const L = Math.hypot(b.x - a.x, b.y - a.y);
+      if (L < .01) return;
+      let nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L;
+      if (nx + ny > 0) { nx = -nx; ny = -ny; }
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * ra * .35, a.y + ny * ra * .35);
+      ctx.lineTo(b.x + nx * rb * .35, b.y + ny * rb * .35);
+      ctx.strokeStyle = luz;
+      ctx.lineWidth = (ra + rb) * .09;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      return;
+    }
     // El borde (del color del fondo) va por los lados y no llega a las puntas,
     // para no morder la pieza contigua (como el contorno del brazo en el plano).
     const forma = trazarCapsula(ctx, a, b, ra, rb);
@@ -647,6 +794,13 @@ const Dibujo3D = (() => {
   function pintarEsfera(ctx, p, C, px) {
     const { c } = p, r = p.r * c.s;
     const [luz, base, sombra] = tonos(p.color, C, c.f);
+    if (p.pelo) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r, 0, 2 * Math.PI);
+      ctx.fillStyle = base;
+      ctx.fill();
+      return;
+    }
     if (p.rizo) {
       // Un rizo: bola lisa (las de al lado se funden con ella en una sola
       // melena) con una onda clara encima.
@@ -682,7 +836,8 @@ const Dibujo3D = (() => {
     if (!L.ultimo) return;
     const { cv, ctx } = L;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const w = Math.round((cv.clientWidth || 230) * dpr), h = Math.round(w * 1.2);
+    L.ancho = cv.clientWidth || L.ancho || 230;     // oculto no mide nada: se queda con lo último
+    const w = Math.round(L.ancho * dpr), h = Math.round(w * 1.2);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const [estado, suelo] = L.ultimo;
     const C = colores(cv);
@@ -748,6 +903,15 @@ const Dibujo3D = (() => {
 
   const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Cambia el peinado (una parte, o entero) y repinta los lienzos que estén puestos.
+  const alPeinar = new WeakMap();          // lienzo → cómo repintarlo
+  function peinar(cambios) {
+    peinado = { ...peinado, ...cambios };
+    mechones = raices(peinado);
+    escenas = new WeakMap();
+    for (const cv of document.querySelectorAll('canvas')) alPeinar.get(cv)?.();
+  }
+
   // Con `cerca`, el lienzo es el primer plano de la envoltura: la cámara va a lo que
   // diga cada paso, y al arrastrar o pellizcar se gira y se amplía desde ahí.
   function crear({ cerca = false } = {}) {
@@ -760,6 +924,7 @@ const Dibujo3D = (() => {
     let arrastre = null, pinza = null, viaje = null;
     const dedos = new Map();
     const repintar = () => pintar(L);
+    alPeinar.set(cv, repintar);
     // Lleva la cámara a otra vista poco a poco.
     const irA = (hacia, dur = 700) => {
       cancelAnimationFrame(viaje);
@@ -870,6 +1035,8 @@ const Dibujo3D = (() => {
   }
 
   return {
+    peinar,
+    peinado: () => ({ ...peinado }),
     crear,
     plano,
     activo: () => { try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } },

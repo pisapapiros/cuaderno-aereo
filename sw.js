@@ -1,7 +1,7 @@
 // Al publicar, publicar.yml cambia 'dev' por el commit publicado: así cada
 // versión estrena caché y se borra la anterior. No la cambies a mano.
 const CACHE = 'cuaderno-aereo-dev';
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'tricks.js', 'dibujos.js', 'dibujo3d.js', 'ejercicios.js', 'rutinas.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'tricks.js', 'dibujos.js', 'dibujo3d.js', 'ejercicios.js', 'rutinas.js', 'ajustes.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
