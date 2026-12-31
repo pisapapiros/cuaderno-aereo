@@ -4,6 +4,7 @@ const APARATOS = {
   telas:  { nombre: 'Telas',       corto: 'TEL', grupo: 'aereo', muestra: 'tel-bandera' },
   cuerda: { nombre: 'Cuerda lisa', corto: 'CUE', breve: 'Cuerda', grupo: 'aereo', muestra: 'cue-sirena' },
   trapecio:{ nombre: 'Trapecio',   corto: 'TRA', grupo: 'aereo', muestra: 'tra-media-luna' },
+  aro:    { nombre: 'Aro',         corto: 'ARO', grupo: 'aereo', muestra: 'aro-sirena' },
   straps: { nombre: 'Straps',      corto: 'STR', grupo: 'aereo', muestra: 'str-straddle',
     consejoCombo: 'Alterna figuras colgada y en apoyo, y a uno y a dos brazos, para repartir la carga de los hombros, y trabaja los dos lados. Encadena solo lo que ya aguantas quieta; el balanceo y el giro, después.' },
   // En el suelo y por parejas: `deSuelo` quita del calentamiento lo de colgarse.
@@ -36,6 +37,10 @@ const progresionLlaveCadera = tela => [
   `Colgada, con la ${tela} por detrás de la rodilla de arriba: sube la pierna de abajo mientras bajas la de arriba y gira hacia la ${tela}, para que quede en la ingle y no enrollada en la pierna. Dóblate rápido y suelta la mano de arriba.`,
   'Desde la invertida, sin tocar el suelo.'
 ];
+
+// Aro: las figuras que acaban sentada en la barra de abajo o que se deshacen volviendo a la
+// sentada, de las que salen las mismas.
+const DESDE_SENTADA_ARO = ['aro-subida-straddle', 'aro-molinillo', 'aro-sirena', 'aro-gacela'];
 
 // Straps: las figuras que acaban cabeza abajo (con los brazos pegados al
 // cuerpo) o en apoyo, de las que salen las mismas.
@@ -628,6 +633,73 @@ const TRUCOS = [
     requisitos:['Subida a la barra.','Colgada activa.'],
     errores:['Rodar de golpe y que las manos se suelten.','Abrir la cadera antes de tiempo y salir balanceándose.'],
     seguridad:'Rueda despacio y con las manos bien cerradas: es la vuelta de la subida, hecha al revés.' },
+
+  // Aro. De dónde sale la técnica de cada una está en el README, «Contenido»: lo que ninguna
+  // fuente explica va como «Por completar con mi profe».
+  { id:'aro-subida-straddle', nombre:'Subida en straddle', alias:'Straddle mount', otros:['Straddle up'], aparato:'aro', nivel:1, inicio:true, desde:['aro-nido'], dinamico:true,
+    pasos:['De pie debajo del aro, agarra la barra de abajo con las dos manos juntas, en el centro.','Sube la cadera y abre las piernas, una por fuera de cada mano, hasta quedar cabeza abajo en straddle.','Pasa las piernas por encima de la barra y dóblalas: la barra queda en las corvas.','Con las corvas firmes, sube las manos por los lados del aro, agarrándolo por fuera, hasta media altura o más.','Estira las piernas: la pelvis queda abajo y los pies arriba, como en un balancín.','Empuja las piernas hacia abajo contra la barra para subir la pelvis y deslízate hasta quedar sentada.'],
+    requisitos:['Colgada activa de la barra.','Straddle cabeza abajo.','Colgada de las dos corvas.'],
+    progresion:['Primero el straddle solo: súbelo, aguántalo y bájalo despacio.','Después, engancha las corvas y vuelve al suelo por el straddle.','Para sentarte, prueba primero estirando las dos piernas a la vez, para notar cómo pasa el peso; con una sola, después.'],
+    errores:['Saltar para llegar al straddle: súbelo con fuerza.','Subir a la sentada a tirones de brazos: suben las piernas, empujando la barra.'],
+    seguridad:'Quien ayuda pone una mano en la parte alta de la espalda y la cabeza, y la otra en la cadera.' },
+
+  { id:'aro-corvas', nombre:'Colgada de corvas en aro', alias:'Double knee hang', italiano:'Knee hang', otros:['Double leg hocks','Hocks'], aparato:'aro', nivel:1, desde:DESDE_SENTADA_ARO,
+    pasos:['Sentada en la barra de abajo, con una mano a cada lado del aro, échate atrás hasta tener la barra en las corvas.','Baja el tronco con control, deslizando las manos por los lados del aro.','Con el enganche firme y los glúteos activos, suelta las manos y cuelga cabeza abajo.'],
+    requisitos:['Sentada estable en el aro.'],
+    progresion:['Primero sin soltar las manos del aro.','Suelta una mano y luego la otra, con alguien al lado.'],
+    errores:['Soltarte de golpe.','Estirar las piernas: sin las rodillas dobladas no hay enganche.','Arquear la espalda de golpe.'],
+    seguridad:'No sueltes las manos por primera vez sin tu profe o alguien que te ayude al lado. Al principio, lleva cubierta la parte de atrás de las rodillas: el aro roza la piel.' },
+
+  { id:'aro-nido', nombre:'Nido en aro', alias:"Bird's nest", italiano:'Birds nest', aparato:'aro', nivel:2, desde:['aro-corvas'], inicio:true,
+    pasos:['Colgada de la barra de abajo con las manos, sube las piernas agrupadas hasta quedar cabeza abajo.','Engancha los pies o los tobillos en el aro, uno a cada lado, por fuera de las manos.','Estira brazos y piernas y arquea la espalda: cuelgas con la tripa hacia el suelo.'],
+    requisitos:['Colgada activa de la barra.','Subir las piernas agrupadas colgada de las manos.','Movilidad de espalda.'],
+    errores:['Doblar las rodillas o los codos: brazos y piernas van estirados.'],
+    seguridad:'Con colchoneta y con tu profe al lado. Por completar con mi profe: cómo se sale.' },
+
+  { id:'aro-vela', nombre:'Vela en aro', alias:'Candlestick', italiano:'Candlestick', aparato:'aro', nivel:2, desde:['aro-nido'], inicio:true,
+    pasos:['Colgada de la barra de abajo, de lado, sube las piernas y pásalas por encima del aro, una por cada cara: el aro queda entre las dos.','Tira de los brazos hasta que puedas cruzar los tobillos alrededor del lateral del aro, con la cadera lo más cerca posible de la barra.','Estira las piernas y los brazos, con las manos en la barra, y cuelga cabeza abajo.'],
+    requisitos:['Colgada de corvas en aro cómoda.','Straddle cabeza abajo.'],
+    progresion:['Primero, siempre con las manos en el aro.','Sin manos es otra figura, más difícil: solo si te sientes estable y con tu profe.'],
+    errores:['Dejar la cadera lejos de la barra.','Doblar las rodillas: las piernas van estiradas.'],
+    seguridad:'Cuidado con las rodillas: la autora de «The Aerial Hoop Manual» se lesionó una aquí, al soltar las manos sin verlo claro. Si dudas, no sueltes. Por completar con mi profe: cómo se sale.' },
+
+  { id:'aro-sirena', nombre:'Sirena en aro', alias:'Mermaid', italiano:'Mermaid', otros:['Inside mermaid'], aparato:'aro', nivel:2, desde:DESDE_SENTADA_ARO.filter(d => d !== 'aro-sirena'),
+    pasos:['Sentada en la barra de abajo, agarra el aro por un lado con las dos manos: la de ese lado a media altura, con los nudillos hacia ti, y la otra más arriba, con las yemas hacia ti.','Inclínate de lado, pasando las manos por el aro hasta estirar los brazos: el peso va de los isquiones al muslo de abajo.','Suelta la mano de abajo y alarga ese brazo lejos del aro, con las piernas juntas y estiradas.'],
+    requisitos:['Sentada estable en el aro.','Inclinarte desde sentada con los dos brazos en el aro.'],
+    progresion:['Primero así, por dentro: el cuerpo va paralelo al aro y la parte de delante mira hacia él.','Por fuera, después: el cuerpo rueda hacia fuera sobre un muslo y arquea la parte alta de la espalda. Solo te sujetan el muslo y una mano, y el aro se mueve mucho: con alguien al lado.'],
+    errores:['Separar las piernas: van apretadas, como una cola.'],
+    seguridad:'Para salir, acerca el tronco al aro, dobla la cadera y baja la pelvis hasta quedar sentada.' },
+
+  { id:'aro-gacela', nombre:'Gacela en aro', alias:'Gazelle', italiano:'Gazelle', aparato:'aro', nivel:2, desde:DESDE_SENTADA_ARO.filter(d => d !== 'aro-gacela'),
+    pasos:['Siéntate de lado en la barra de abajo, con las piernas estiradas a lo largo del aro y una mano a cada lado.','Dobla la pierna de abajo hacia el pecho y échate atrás, pasando las manos por el aro, hasta que el cuerpo quede a un lado y la rodilla doblada al otro.','Mueve la pelvis hasta que el sacro quede centrado en la barra. Abraza la rodilla doblada y aprieta la pierna estirada contra el otro lado del aro.','Sin soltar la rodilla, suelta la otra mano y baja el tronco por debajo de la barra.','Si el sacro sigue centrado y te sientes segura, suelta las dos manos.'],
+    requisitos:['Sentada de lado en el aro.','Mejor si ya haces la gacela en trapecio: el aro es curvo y al principio se hace raro.'],
+    errores:['Dejar que el sacro se vaya del centro de la barra.','Aflojar la pierna estirada: su presión contra el aro es la que te sujeta.'],
+    seguridad:'Quien ayuda sujeta la espalda y el hombro al soltar los brazos. Para salir, vuelve por el mismo camino, trepando por el aro mano sobre mano.' },
+
+  { id:'aro-amazona', nombre:'Amazona en aro', alias:'Front amazon', italiano:'Front amazon', otros:['Amazon'], aparato:'aro', nivel:2, desde:DESDE_SENTADA_ARO,
+    pasos:['Sentada en la barra de abajo, agarra el aro con una mano arriba, a un lado, y la otra abajo, en el lado contrario.','Levanta la cadera y deslízate fuera de la barra, por delante: el aro queda detrás de la espalda y debajo de la axila del brazo de arriba.','Estira ese brazo hacia fuera, con la axila cerrada sobre el aro. La otra mano sigue agarrada, con el brazo estirado, y las piernas cuelgan libres.'],
+    requisitos:['Sentada estable en el aro.','Hombros estables.'],
+    progresion:['Dobla la pierna de abajo, como variante.'],
+    errores:['Soltar la mano que agarra: te sujetan la axila, la espalda y esa mano.'],
+    seguridad:'Con colchoneta y con tu profe al lado hasta que la axila sujete de verdad. Por completar con mi profe: la bajada desde la sentada con detalle y cómo se sale.' },
+
+  { id:'aro-molinillo', nombre:'Molinillo en aro', alias:'Mill circle', otros:['Mill wheel','Forward roll'], aparato:'aro', nivel:2, desde:DESDE_SENTADA_ARO.filter(d => d !== 'aro-molinillo'), dinamico:true,
+    pasos:['Desde sentada, pasa una pierna por detrás de la barra de abajo: quedas a horcajadas, con el aro entre las piernas.','Agarra la barra con las dos manos, a los lados del cuerpo, y abre las piernas estiradas: la barra queda en la ingle.','Lánzate hacia delante y gira alrededor de la barra, con las piernas abiertas en tijera.','Vuelve arriba, otra vez a horcajadas, y frena.'],
+    requisitos:['Sentada estable en el aro.','Molinillo en trapecio o en barra baja.'],
+    errores:['Cerrar la tijera durante el giro.'],
+    seguridad:'Pasas de cabeza por debajo de la barra: apréndelo con el aro bajo y con tu profe acompañando el giro. Por completar con mi profe: dónde van las manos en el aro y cómo se frena. Los pasos son los del trapecio.' },
+
+  { id:'aro-equilibrio-frontal', nombre:'Equilibrio frontal en aro', alias:'Front balance', italiano:'Front balance', otros:['Front hip balance'], aparato:'aro', nivel:2, desde:DESDE_SENTADA_ARO, inicio:true,
+    pasos:['Con las dos manos en la barra de abajo, sube hasta tener la barra en el pliegue de la cadera.','Alarga el pecho hacia delante y las piernas hacia atrás a la vez, con abdomen y glúteos activos.','Cuando encuentres el equilibrio, suelta una mano, luego la otra, y alarga los brazos.'],
+    requisitos:['Apoyo en la barra con los brazos estirados.','Superman en el suelo.'],
+    errores:['Apoyar demasiado arriba: te doblas sobre la barra. Demasiado abajo: te vuelcas.','Dejar caer el pecho o las piernas.','Seguir agarrada a la barra: así no encuentras el equilibrio.'],
+    seguridad:'Si pierdes el equilibrio, te vas de cabeza hacia delante: con colchoneta y con las manos cerca de la barra.' },
+
+  { id:'aro-equilibrio-espalda', nombre:'Equilibrio de espalda en aro', alias:'Back balance', italiano:'Back balance', aparato:'aro', nivel:3, desde:DESDE_SENTADA_ARO,
+    pasos:['Desde sentada, con una mano a cada lado del aro, desliza la cadera hacia delante.','Baja el tronco por detrás de la barra, sin soltar las manos, hasta que la barra quede en la zona lumbar.','Estira las piernas juntas, algo por debajo de la barra, y suelta las manos cuando estés en equilibrio, con la espalda arqueada.'],
+    requisitos:['Sentada estable en el aro.','Movilidad de espalda.','Equilibrio frontal en aro.'],
+    errores:['Apoyar la barra debajo de los omóplatos: va en la zona lumbar.','Echar la cabeza muy atrás: la barbilla, algo recogida.','Dejar caer las piernas.','Aguantar la respiración.'],
+    seguridad:'Si pierdes el equilibrio, caes hacia atrás, de cabeza: con colchoneta y con tu profe al lado hasta que lo encuentres siempre.' },
 
   // Straps. Muchas figuras, sus correcciones y sus progresiones vienen del
   // capítulo 3 del manual de la FEDEC, «Aerial Straps». Las que acaban cabeza

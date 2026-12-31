@@ -497,13 +497,21 @@ function telaEntre([tipo, a], [, b], k, espejo) {
   return [tipo, a, b, k];
 }
 
-// 1 si en ese fotograma la mano está en una cuerda, una barra o una tela; si no, 0.
+// El aro tal como se ve en el dibujo plano: una elipse, más estrecha cuanto más girado
+// (`giro`: 0, de frente; 90, de canto). Lo que hay de `p` al punto más cercano.
+const distanciaAro = (p, [cx, cy], r, giro) => {
+  const rx = r * Math.cos(giro * Math.PI / 180);
+  return Math.min(...Array.from({ length: 72 }, (_, n) => distancia(p, [cx + rx * Math.cos(n * Math.PI / 36), cy + r * Math.sin(n * Math.PI / 36)])));
+};
+
+// 1 si en ese fotograma la mano está en una cuerda, una barra, un aro o una tela; si no, 0.
 function agarraAlgo(f, piezas, mano) {
   if (f.agarran !== undefined) return f.agarran.includes(mano.slice(-1)) ? 1 : 0;
   const nombra = p => p === mano || (Array.isArray(p) && p.some(nombra)), m = f[mano];
   return piezas.some(([tipo, ...pts]) => {
     if (nombra(pts)) return true;
     if (esTela([tipo]) || ['anclaje', 'pared', 'dedos'].includes(tipo)) return false;
+    if (tipo === 'aro') return distanciaAro(m, ...pts) < 6;
     const [a, b = a] = pts.map(p => typeof p === 'string' ? f[p] : p);
     const v = [b[0] - a[0], b[1] - a[1]], q = [m[0] - a[0], m[1] - a[1]];
     const t = Math.min(1, Math.max(0, (q[0] * v[0] + q[1] * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1)));
@@ -547,6 +555,7 @@ function estadoDibujo(fig, i, j, k) {
     // Los puntos atados al cuerpo siguen a la pose; los fijos se interpolan.
     aparato = piezasB.map((pieza, n) => esTela(pieza) ? telaEntre(piezasA[n], pieza, k, espejo) : [pieza[0], ...pieza.slice(1).map((pb, m) => {
       const pa = piezasA[n][m + 1];
+      if (typeof pb === 'number') return lerp(pa, pb, k);   // el radio y el giro del aro
       // Un punto que pasa de fijo a ir atado al cuerpo (un lazo que se agarra) viaja hasta él.
       if (typeof pb === 'string') return typeof pa === 'string' ? pose[pb] : lerpPunto(pa, pose[pb], k);
       return lerpPunto(typeof pa === 'string' ? A[pa] : pa, pb, k);
@@ -680,11 +689,21 @@ function svgDibujo(suelo, estado, etiqueta, cerca = false) {
   const { pose, aparato, portor, portor2, portorDelante, alto = 240 } = estado;
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
-  for (const [tipo, a, b] of aparato) {
+  for (const pieza of aparato) {
+    const [tipo, a, b] = pieza;
     if (tipo === 'linea') detras.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
     else if (tipo === 'cuerda') delante.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
     else if (tipo === 'barra' && b) detras.push(`<path class="barra" d="M${P(a)} L${P(b)}"/>`);
     else if (tipo === 'barra') detras.push(`<circle class="barra-perfil" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="5.5"/>`);
+    else if (tipo === 'aro') {
+      // De canto no llega a ser una línea, para que se vea que es un aro: la mitad que
+      // queda hacia quien mira pasa por delante del cuerpo, y la otra, por detrás.
+      const [cx, cy] = a, [, , r, giro] = pieza, rx = Math.max(r * Math.cos(giro * Math.PI / 180), 5);
+      const mitad = s => `<path class="aro" d="M${P([cx, cy - r])} A${rx.toFixed(1)} ${r} 0 0 ${s} ${P([cx, cy + r])}"/>`;
+      const cerca = giro > 0 ? 1 : 0;
+      detras.push(mitad(1 - cerca));
+      (Math.abs(giro) > 30 ? delante : detras).push(mitad(cerca));
+    }
     else if (tipo === 'anclaje') detras.push(`<circle class="anclaje" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
     else if (tipo === 'lazo') delante.push(`<ellipse class="ap" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" rx="6" ry="9"/>`);
     else if (tipo === 'envoltura') delante.push(`<path class="ap" d="M${(a[0] - 8).toFixed(1)} ${(a[1] + 1).toFixed(1)} q8 -8 16 0 q-8 8 -16 0"/>`);
@@ -1553,7 +1572,7 @@ const RETOS = [
     texto: 'Reparte el combo en tres alturas: lo más arriba que llegas, a media altura y lo más cerca del suelo. Decide en qué altura va cada figura y cómo subes o bajas de una a otra, sin quedarte siempre en la misma.' },
   { titulo: 'Con otra calidad',
     texto: 'Haz el combo varias veces, cada una con una calidad distinta: suspendida (como si flotaras arriba), con impulso, con ataque (seco y rápido), con rebote, ligera o pesada. Usa la respiración para marcar cada una.' },
-  { titulo: 'Tocar, rodar, deslizar', aparatos: ['telas', 'cuerda', 'trapecio', 'straps', 'acrobacias', 'verticales'],
+  { titulo: 'Tocar, rodar, deslizar', aparatos: ['telas', 'cuerda', 'trapecio', 'aro', 'straps', 'acrobacias', 'verticales'],
     texto: 'En los enlaces, que no solo trabajen las manos y los pies: busca que otras partes del cuerpo (la espalda, la cadera, la cabeza, los brazos) toquen, rueden o se deslicen por el aparato o por el suelo.' },
   { titulo: 'Relevo', aparatos: ['telas', 'cuerda'],
     texto: 'En pareja: una hace el combo arriba y la otra sube a relevarla. El relevo es un diálogo entre las dos: os tocáis, os apoyáis, os pasáis el peso… En grupo, cada una releva a la anterior.',

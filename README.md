@@ -1,12 +1,12 @@
 # Cuaderno Aéreo
 
-Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio y straps), de
+Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio, aro y straps), de
 acroyoga y portes (por parejas, en el suelo), de banquina (un ágil y dos portores), de
 acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales (pino,
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 230 figuras (66 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 240 figuras (68 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
 - La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
@@ -180,6 +180,8 @@ detrás, estrella, planchas, bajadas…) sigue la progresión de la
 Algunos nombres alternativos en inglés (*ball*, *basket*, *mill wheels*, *coffee table*,
 *dislock*) vienen de [The Circus Dictionary](http://thecircusdictionary.com/moves/).
 
+El aro es un aparato aparte, con diez figuras: de dónde sale cada cosa está en «Aro», más abajo.
+
 Las figuras por parejas y en grupo, las verticales nuevas (pino de cabeza en carpa,
 subidas agrupada y en carpa, cocodrilo, mexicano, saltitos) y muchos consejos, errores y
 progresiones de las que ya estaban vienen del capítulo 6 del mismo manual de la FEDEC,
@@ -203,6 +205,34 @@ sentado y los pliés del calentamiento salen del libro de P. H. Paulinetti *The 
 Science of Single Hand Balancing and Hand-to-Hand Balancing* (1931), igual que los consejos
 de agarre y de apoyo de las que ya estaban. Como es un libro de hace casi un siglo, la
 técnica y la seguridad van al día, y no están las del ágil encima de la cabeza del portor.
+
+### Aro
+
+El aro (`aparato:'aro'`, con `aro-`) tiene la subida en straddle, la colgada de corvas, el nido,
+la vela, la sirena, la gacela, la amazona, el molinillo y los equilibrios frontal y de espalda.
+Las que ya estaban en trapecio llevan «en aro» en el nombre para distinguirlas al buscar.
+
+De dónde salen:
+
+- Qué figuras poner, sus nombres en inglés y el nivel, a modo orientativo, de
+  [The Circus Dictionary](http://thecircusdictionary.com/moves/).
+- El final de la subida (de corvas a sentada), la sirena y la gacela, del avance gratuito de
+  *The Aerial Hoop Manual*, vol. 1, de Rebekah Leach con Julianna Hane.
+- Dónde toca el cuerpo en el nido, la vela, la gacela, la amazona y el equilibrio de espalda,
+  del código de puntos de aro de la IPSF (2021-2023). Los nombres italianos, de su versión en
+  italiano, que los deja en inglés.
+- El principio de la subida, de aerialhoop.blogspot.com; las corvas y los equilibrios, de Aerial
+  Hoop Flow; la amazona, de Aerial Practice; y la entrada de la vela, de Aerial Notes.
+- Del molinillo no ha salido ninguna fuente propia de aro: los pasos son los del trapecio.
+
+La salida del nido y la de la vela, la bajada y la salida de la amazona, y las manos y la frenada
+del molinillo están en la ficha como «Por completar con mi profe». La subida y el molinillo van
+sin `italiano`. **Falta que las revise alguien que enseñe aro.**
+
+En los dibujos, la pieza `aro` lleva el centro, el radio y cuánto está girado: 0, de frente; 90,
+de canto. `ARO` y `ARO_FRENTE` lo dan ya colgado, con la barra de abajo a la altura que digas.
+Visto de canto, `enAro` y `pieEnAro` llevan una mano o un pie a los lados del aro, que quedan
+fuera del plano del dibujo.
 
 ### Acroyoga y portes
 
