@@ -163,10 +163,15 @@ técnica. La técnica viene de otras fuentes: el manual de la FEDEC (trepada de 
 rusa, corvas, equilibrios, colgada de un pie, medio ángel, colgada de empeines y catcher; en
 straps, la invertida en carpa); *Straddle Climb* y *Split Knee Climb* de Aerial Arts Anthology
 (las trepadas de corvas); y la lista de posturas de *Static trapeze* en la Wikipedia inglesa
-(sirena, medio ángel, spagat, vuelta de cadera adelante y catcher). Lo que no sale en ninguna
-está en la ficha como «por completar con mi profe»: la entrada de la colgada de empeines, la
-salida de la colgada de un pie, llegar al catcher sin caída y los escalones de la vuelta de
-cadera adelante. **Falta que las revise alguien que enseñe aéreos.**
+(sirena, medio ángel, spagat, vuelta de cadera adelante y catcher).
+
+De los vídeos de ese mismo catálogo, vistos en imágenes sueltas y contados con palabras propias,
+salen la entrada y la salida de la colgada de empeines, la salida de la colgada de un pie, cómo
+llegar al catcher sin caída y salir de él, y las rodillas dobladas en la vuelta de cadera adelante:
+van en la ficha como «por confirmar con mi profe». La forma del equilibrio frontal y del de espalda,
+en telas y en cuerda, está contrastada con esos vídeos y con las fotos del manual (pág. 20). Los
+escalones de la vuelta de cadera adelante no salen en ninguna fuente y siguen «por completar con mi
+profe». **Falta que las revise alguien que enseñe aéreos.**
 
 El pino en trapecio sale de esa misma lista de la Wikipedia, que solo dice que se hace encima de la
 barra y casi siempre con los pies en las cuerdas; el manual de la FEDEC no lo trae. La colocación
