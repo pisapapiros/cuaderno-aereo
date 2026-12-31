@@ -166,6 +166,9 @@ Parte del repertorio de trapecio fijo (subida por corvas, de pie en la barra, cr
 detrás, estrella, planchas, bajadas…) sigue la progresión de la
 *Méthodologie trapézoïdale* de Yvette Challande. Los textos y los dibujos son propios.
 
+Algunos nombres alternativos en inglés (*ball*, *basket*, *mill wheels*, *coffee table*,
+*dislock*) vienen de [The Circus Dictionary](http://thecircusdictionary.com/moves/).
+
 Las figuras por parejas y en grupo, las verticales nuevas (pino de cabeza en carpa,
 subidas agrupada y en carpa, cocodrilo, mexicano, saltitos) y muchos consejos, errores y
 progresiones de las que ya estaban vienen del capítulo 6 del mismo manual de la FEDEC,
