@@ -8,9 +8,12 @@
 //
 // Los recorridos salen de dos sitios, y del texto de los `pasos` de tricks.js:
 // - El capítulo 2 del manual de la FEDEC («Rope and silk skills»), con fotos: trepadas,
-//   amazona, llave de pie, enrollada, catcher, stag, back balance, paracaídas y spagat.
+//   amazona, llave de pie, enrollada, catcher, stag, corvas, front y back balance, paracaídas y
+//   spagat.
 // - aerialartsanthology.com, paso a paso: trepadas, enrollada, catcher (y la vuelta a la tripa
 //   de la caída de estrella) y llave de cadera.
+// La colgada de un pie no está aquí: solo hay fotos del enganche en el manual, sin una segunda
+// fuente, así que lleva la vuelta de siempre, sin enseñar un recorrido.
 
 const PASOS_MANIQUI = (() => {
   const COLA = ['cae', 240];
@@ -104,6 +107,12 @@ const PASOS_MANIQUI = (() => {
     return [...corva(l), ...[['tronco', .06, 80 * s, .5], ['tronco', .14, 180 * s, .5], ['tronco', .08, 280 * s, .5],
       [`muslo${o}`, .3, 0, .5], [`muslo${o}`, .65, -70, .5], [`muslo${o}`, .95, -165, 1], [`espinilla${o}`, .14, -250, .5]].slice(0, hasta)];
   };
+  // La corva sola (trepada de corvas) y las dos a la vez, una al lado de la otra.
+  const enCorva = l => corva(l).slice(0, 3);
+  const DOS_CORVAS_JUNTAS = [...corva('I').slice(0, 2), ['espinillaD', .1, 190, .5], ['musloD', .82, 92, .5]];
+  // Equilibrios: por el costado hasta debajo de la cadera, y por encima de la cadera.
+  const ASIENTO = [['tronco', .12, 90, 1], ['musloI', .1, 140, 1]];
+  const SOBRE_CADERA = [['tronco', .06, -70, 1], ['tronco', .04, 0, 1], ['tronco', .04, 70, 1]];
   const DOBLADAS = { piernaI: [194, 98], piernaD: [194, 98] };
   // Al incorporarse (stag), la primera pierna sale de la tela: queda la espalda y la otra corva.
   const stag = arriba => [...arriba, ['tronco', .9, -42, 1.5], ['tronco', .6, -88, .5], ['tronco', .3, -130, .5], ['tronco', .12, 180, .5], ['tronco', .05, 95, .5],
@@ -182,6 +191,39 @@ const PASOS_MANIQUI = (() => {
         aparato: [tela([106, 0], ...catcher('I', 3), ENTRE_MANOS, COLA)] }),
       postura({ tronco: 0, en: [115, 90], brazoI: [-6, 6], brazoD: [4, 14], ...DOBLADAS, profundidad: { piernaI: 4, piernaD: -4 }, agarran: '',
         aparato: [tela([106, 0], ...catcher('I'), COLA)] })
+    ],
+
+    // Solo con la corva: la tela entra por fuera de la rodilla y sale por dentro.
+    'tel-trepada-corvas': [
+      { profundidad: { brazoI: -10, brazoD: 10 }, aparato: [tela([106, 0], ENTRE_MANOS, COLA)] },
+      { profundidad: { brazoI: -10, brazoD: 10 }, aparato: [tela([106, 0], ...enCorva('I'), ENTRE_MANOS, COLA)] },
+      { aparato: [tela([106, 0], 'manoI', ...enCorva('I'), 'manoD', COLA)] },
+      { profundidad: { brazoI: -10, brazoD: 10 }, aparato: [tela([106, 0], ENTRE_MANOS, ...enCorva('I'), COLA)] },
+      { profundidad: { brazoI: -10, brazoD: 10 }, aparato: [tela([106, 0], ...enCorva('D'), ENTRE_MANOS, COLA)] }
+    ],
+    'tel-trepada-corvas-abiertas': [
+      { aparato: [tela([106, 0], 'manoI', COLA), tela2([110, 0], 'manoD', COLA)] },
+      { aparato: [tela([106, 0], ...enCorva('I'), 'manoI', COLA), tela2([110, 0], ...enCorva('D'), 'manoD', COLA)] },
+      { aparato: [tela([106, 0], ...enCorva('I'), 'manoI', COLA), tela2([110, 0], ...enCorva('D'), 'manoD', COLA)] },
+      { aparato: [tela([106, 0], 'manoI', ...enCorva('I'), COLA), tela2([110, 0], 'manoD', ...enCorva('D'), COLA)] },
+      { aparato: [tela([106, 0], 'manoI', COLA), tela2([110, 0], 'manoD', COLA)] }
+    ],
+    'tel-colgada-corvas': [
+      { profundidad: { brazoI: -10, brazoD: 10 }, aparato: [tela([106, 0], ENTRE_MANOS, ...enCorva('I'), COLA)] },
+      { aparato: [tela([106, 0], 'manoI', ...DOS_CORVAS_JUNTAS, 'manoD', COLA)] },
+      { aparato: [tela([106, 0], ...DOS_CORVAS_JUNTAS, ENTRE_MANOS, COLA)] },
+      { aparato: [tela([106, 0], ...DOS_CORVAS_JUNTAS, COLA)] }
+    ],
+    // Los dos equilibrios: la tela llega al costado de la cadera y la mano de abajo la sujeta ahí.
+    'tel-equilibrio-frontal': [
+      { profundidad: { brazoI: -10 }, aparato: [tela([106, 0], 'manoI', 'manoD', COLA)] },
+      { profundidad: { brazoI: -10 }, aparato: [tela([106, 0], 'manoI', ...ASIENTO, 'manoD', COLA)] },
+      { aparato: [tela([106, 0], ...ASIENTO, 'manoI', COLA)] }
+    ],
+    'tel-back-balance': [
+      { aparato: [tela([106, 0], ...corva('I'), 'manoI', 'manoD', COLA)] },
+      { aparato: [tela([106, 0], 'manoD', ...SOBRE_CADERA, 'manoI', COLA)] },
+      { aparato: [tela([106, 0], ...SOBRE_CADERA, 'manoI', COLA)] }
     ],
 
     'tel-stag': [
@@ -322,7 +364,7 @@ const PASOS_MANIQUI = (() => {
 })();
 
 // Las de cuerda que son la misma figura, paso a paso, llevan el mismo recorrido.
-for (const [cuerda, telas, pasos] of [['trepada', 'trepada-francesa'], ['amazona', 'amazona'], ['invertida', 'invertida'], ['rodadas-cadera', 'rodadas-cadera'],
+for (const [cuerda, telas, pasos] of [['trepada', 'trepada-francesa'], ['trepada-rusa', 'trepada-rusa'], ['amazona', 'amazona'], ['invertida', 'invertida'], ['rodadas-cadera', 'rodadas-cadera'],
   ['catcher', 'catcher'], ['stag', 'stag'], ['llave-cadera', 'llave-cadera', [1, 2, 3]], ['sirena', 'sirena', [1, 1, 2]]]) {
   const de = PASOS_MANIQUI['tel-' + telas];
   PASOS_MANIQUI['cue-' + cuerda] = pasos ? pasos.map(n => de[n]) : de;
