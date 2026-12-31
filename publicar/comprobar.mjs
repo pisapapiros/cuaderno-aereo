@@ -60,17 +60,17 @@ for (const f of js) {
 
 // --- Datos: figuras, dibujos y ejercicios ------------------------------------
 
-const DATOS = ['tricks.js', 'dibujos.js', 'ejercicios.js'];
+const DATOS = ['tricks.js', 'dibujos.js', 'dibujos-maniqui.js', 'ejercicios.js'];
 let datos = null;
 if (!DATOS.some(f => sintaxisRota.has(f))) {
   try {
     // Se cargan juntos, como en el navegador, que los comparte en el ámbito global.
-    const codigo = DATOS.map(leer).join('\n;\n') + '\n;globalThis.__datos = { APARATOS, TRUCOS, DIBUJOS, EJERCICIOS };';
+    const codigo = DATOS.map(leer).join('\n;\n') + '\n;globalThis.__datos = { APARATOS, TRUCOS, DIBUJOS, PASOS_MANIQUI, EJERCICIOS };';
     const ctx = vm.createContext({});
     vm.runInContext(codigo, ctx, { filename: 'datos' });
     datos = ctx.__datos;
   } catch (e) {
-    error('tricks.js', `No se pudieron cargar tricks.js, dibujos.js y ejercicios.js fuera del navegador: ${e.message}`);
+    error('tricks.js', `No se pudieron cargar tricks.js, dibujos.js, dibujos-maniqui.js y ejercicios.js fuera del navegador: ${e.message}`);
   }
 }
 
@@ -81,7 +81,7 @@ const CAMPOS_FIGURA = new Set(['id', 'nombre', 'alias', 'italiano', 'otros', 'ap
   'errores', 'desde', 'seguridad', 'progresion', 'dinamico', 'inicio', 'final']);
 
 if (datos) {
-  const { APARATOS, TRUCOS, DIBUJOS, EJERCICIOS } = datos;
+  const { APARATOS, TRUCOS, DIBUJOS, PASOS_MANIQUI, EJERCICIOS } = datos;
   const ids = new Set();
 
   if (!Array.isArray(TRUCOS) || !TRUCOS.length) error('tricks.js', 'TRUCOS tiene que ser una lista con figuras.', 'const TRUCOS');
@@ -142,6 +142,11 @@ if (datos) {
       if (ids.size && !ids.has(id)) error('dibujos.js', `Hay dibujo para «${id}», que no es ninguna figura.`, `'${id}'`);
       if (!d || !Array.isArray(d.fotogramas) || !d.fotogramas.length) error('dibujos.js', `${id}: el dibujo no tiene fotogramas.`, `'${id}'`);
       else if (d.portada !== undefined && !d.fotogramas[d.portada]) error('dibujos.js', `${id}: la portada ${d.portada} no existe (se cuentan desde 0).`, `'${id}'`);
+    }
+    // El maniquí lleva lo suyo aparte, un paso por fotograma.
+    for (const [id, pasos] of Object.entries(PASOS_MANIQUI)) {
+      const n = DIBUJOS[id].fotogramas.length;
+      if (pasos.length !== n) error('dibujos-maniqui.js', `${id}: lleva ${pasos.length} pasos, y el dibujo tiene ${n} fotogramas.`, `'${id}'`);
     }
   }
 

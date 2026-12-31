@@ -60,6 +60,18 @@
 // cuerpo, y de frente, que mira hacia ti. Si una figura de perfil mira al otro
 // lado (p. ej. la gacela, sentada de lado en la barra mirando a la izquierda),
 // lleva esto para que el pelo no le tape la cara.
+// Además del plano y del 3D, todas las figuras se ven con el maniquí de madera (maniqui.js), y
+// la ficha abre con él. Lo activa dibujos-maniqui.js, que también lleva los recorridos de las telas.
+// `maniqui: { … }` (opcional, en un fotograma): lo que cambia ahí solo para el maniquí, que
+// abulta más que el monigote y enseña por dónde pasa la tela. Puede llevar cualquier campo del
+// fotograma: `aparato` (con 'tela', ver «Envolturas»), `flexion`, `profundidad` (se suma a la que
+// ya hay)… o una postura entera, con `postura()`, si la del plano no vale en 3D. Y dos suyos:
+// `mueve: [x, y, z]` desplaza el cuerpo antes de apoyarlo (y hacia arriba, z hacia quien mira), y
+// `agarran: 'I'` dice qué manos se cierran ('ID', las dos; '', ninguna), si no son las que en el
+// dibujo coinciden con una cuerda o las que nombra la tela. `rota: { I: 80 }` gira la pierna
+// hacia fuera sobre su eje. Y `vuelta: 1` (o -1) es para las figuras de frente que se ponen de
+// espaldas (`frente: 'al reves'` y `miraAlOtroLado: true`) o vuelven: el cuerpo gira sobre sí
+// mismo, con el lado I pasando por delante (o por detrás) del otro.
 // `profundidad` (opcional, en un fotograma) también es solo para el 3D: los
 // grados que sale del plano del dibujo cada extremidad, girando en el hombro o
 // la cadera, o el tronco con la cabeza y los brazos, girando en la cadera:
@@ -103,8 +115,8 @@
 // o por detrás, por dentro o por fuera. Por eso 'tela' no une articulaciones en
 // línea recta: lleva, en orden del techo a la cola, los puntos del cuerpo por
 // los que pasa, y el dibujo (en plano y en 3D) hace la curva y tapa lo que toca.
-// De momento la usan la llave de pie, la llave de cadera y la cruz de espalda
-// de telas. Cada punto es:
+// En el plano la usan la llave de pie, la llave de cadera y la cruz de espalda de
+// telas; en el maniquí, todas las de telas y ocho de cuerda (dibujos-maniqui.js). Cada punto es:
 //
 //   [x, y]                      un sitio fijo del dibujo
 //   'manoI'                     una articulación
@@ -454,6 +466,11 @@ const TRAPECIO = (y, x = 100) => [['anclaje', [x, 6]], ['linea', [x, 6], [x, y]]
 // Trapecio de frente, para las figuras de lado sobre la barra.
 const TRAPECIO_FRENTE = y => [['anclaje', [60, 10]], ['anclaje', [140, 10]], ['linea', [60, 10], [60, y]],
   ['linea', [140, 10], [140, y]], ['barra', [54, y], [146, y]]];
+
+// Para el maniquí, de perfil: las piernas se abren hasta poner un pie en cada cuerda.
+const PIES_EN_CUERDAS = { piernaI: 17, piernaD: -17 };
+// Para el maniquí, cabeza abajo de frente: la barra queda por delante de la cadera.
+const DETRAS = { mueve: [0, 0, -11] };
 
 // Apoyo: encima de la barra, con la barra en la parte alta de los muslos y los brazos estirados.
 const apoyo = (y, resto) => postura({ en: [96, y - 8], tronco: 155, brazoI: [[101, y], -90], brazoD: [[101, y], -90],
@@ -1422,11 +1439,11 @@ const DIBUJOS = {
       // 1. Colgada de la barra con las manos, sube las piernas agrupadas: cabeza abajo.
       postura({ en: [106, 104], tronco: 0, brazoI: [[100, 100], 90], brazoD: [[100, 100], 90], piernaI: [-40, 180], piernaD: [-36, 176] }),
       // 2. Engancha los empeines en las cuerdas, por encima de las manos.
-      postura({ en: [106, 108], tronco: 0, brazoI: [[100, 100], 90], brazoD: [[100, 100], 90], piernaI: [[100, 62], -90], piernaD: [[100, 66], -90] }),
+      postura({ en: [106, 108], tronco: 0, brazoI: [[100, 100], 90], brazoD: [[100, 100], 90], piernaI: [[100, 62], -90], piernaD: [[100, 66], -90], maniqui: { profundidad: PIES_EN_CUERDAS } }),
       // 3. Empuja la cadera y arquea: tripa hacia el suelo, pecho al frente, el cuerpo forma un aro con el trapecio.
       // La cadera va hacia delante (a la izquierda, adonde mira cabeza abajo), con manos y pies detrás.
       postura({ en: [45, 124], tronco: 69, cabeza: 110, arco: 8, brazoI: [[100, 100], -90], brazoD: [[100, 100], -90],
-        piernaI: [[98, 74], -90], piernaD: [[96, 76], -90] })
+        piernaI: [[98, 74], -90], piernaD: [[96, 76], -90], maniqui: { profundidad: PIES_EN_CUERDAS } })
     ]
   },
 
@@ -1435,10 +1452,10 @@ const DIBUJOS = {
     fotogramas: [
       // 1. De frente, sentada: la pierna derecha pasa por fuera de la cuerda.
       postura({ frente: true, en: [118, 128], brazoI: [[98, 129], -90], brazoD: [[140, 92], 90], piernaI: [-4, 0, 0.3, 1], piernaD: [125, 30], profundidad: { piernaD: 15 } }),
-      // 2. Engancha la corva en la cuerda y deja caer el tronco hacia el otro lado.
-      postura({ frente: true, tronco: 250, en: [118, 128], brazoI: [250, 250], brazoD: [242, 242], piernaI: [-30, -10, 0.6, 1], piernaD: [125, 30], profundidad: { piernaD: 15 } }),
+      // 2. Engancha la corva en la cuerda y deja caer el tronco hacia el otro lado, por delante de la otra cuerda.
+      postura({ frente: true, tronco: 250, en: [118, 128], brazoI: [250, 250], brazoD: [242, 242], piernaI: [-30, -10, 0.6, 1], piernaD: [125, 30], profundidad: { piernaD: 15 }, maniqui: { profundidad: { tronco: 13 } } }),
       // 3. Estira la pierna libre y los brazos: el cuerpo forma una media luna.
-      postura({ frente: true, tronco: 245, cabeza: 235, en: [118, 128], brazoI: [244, 244], brazoD: [236, 236], piernaI: [-52, -52], piernaD: [125, 30], profundidad: { piernaI: 10, piernaD: 15 } })
+      postura({ frente: true, tronco: 245, cabeza: 235, en: [118, 128], brazoI: [244, 244], brazoD: [236, 236], piernaI: [-52, -52], piernaD: [125, 30], profundidad: { piernaI: 10, piernaD: 15 }, maniqui: { profundidad: { tronco: 13 } } })
     ]
   },
 
@@ -1500,12 +1517,12 @@ const DIBUJOS = {
     fotogramas: [
       // 1. Desde el nido (con la cadera por delante de la barra), baja los pies por las cuerdas hacia la barra.
       postura({ en: [64, 108], tronco: 95, cabeza: 120, brazoI: [[100, 60], -90], brazoD: [[100, 60], -90],
-        piernaI: [[99, 48], 90], piernaD: [[97, 50], 90] }),
+        piernaI: [[99, 48], 90], piernaD: [[97, 50], 90], maniqui: { profundidad: PIES_EN_CUERDAS } }),
       // 2. La barra queda detrás de los tobillos, un pie en cada cuerda; pies en flexión y piernas estiradas.
       postura({ en: [48, 108], tronco: 88, cabeza: 115, brazoI: [[100, 60], -90], brazoD: [[100, 60], -90],
-        piernaI: [[97, 58], 90], piernaD: [[95, 60], 90] }),
+        piernaI: [[97, 58], 90], piernaD: [[95, 60], 90], maniqui: { profundidad: PIES_EN_CUERDAS } }),
       // 3. Suelta las manos y baja el tronco con control: colgada de los tobillos.
-      postura({ giro: 88, fijo: ['pieI', [97, 58]], tronco: 0, brazoI: [4, 0], brazoD: [-4, 0], piernaI: [180, 180], piernaD: [182, 182] })
+      postura({ giro: 88, fijo: ['pieI', [97, 58]], tronco: 0, brazoI: [4, 0], brazoD: [-4, 0], piernaI: [180, 180], piernaD: [182, 182], maniqui: { profundidad: { piernaI: 7, piernaD: -7 } } })
     ]
   },
 
@@ -1586,7 +1603,7 @@ const DIBUJOS = {
       // 2. Rodillas arriba y abdomen apretado.
       postura({ en: [95, 126], tronco: 204, brazoI: [[100, 98], 0], brazoD: [[100, 104], 0], piernaI: [140, 20], piernaD: [136, 16] }),
       // 3. Manos sueltas y piernas estiradas: la V en equilibrio.
-      postura({ en: [95, 126], tronco: 210, cabeza: 196, brazoI: [150, 150], brazoD: [140, 140], piernaI: [132, 132], piernaD: [128, 128] })
+      postura({ en: [95, 126], tronco: 210, cabeza: 196, brazoI: [150, 150], brazoD: [140, 140], piernaI: [132, 132], piernaD: [128, 128], maniqui: { agarran: '' } })
     ]
   },
 
@@ -1681,13 +1698,13 @@ const DIBUJOS = {
     fotogramas: [
       // 1. Cabeza abajo, con la cadera junto a la barra y las piernas juntas hacia el techo.
       postura({ frente: true, tronco: 0, en: [100, 102], brazoI: [[82, 100], 90], brazoD: [[118, 100], -90],
-        piernaI: [-177, -177], piernaD: [177, 177] }),
+        piernaI: [-177, -177], piernaD: [177, 177], maniqui: DETRAS }),
       // 2. Abre las piernas por fuera de los brazos y las estira hacia el techo, en V.
       postura({ frente: true, tronco: 0, en: [100, 102], brazoI: [[82, 100], 90], brazoD: [[118, 100], -90],
-        piernaI: [-152, -152], piernaD: [152, 152], profundidad: { piernaI: 10, piernaD: 10 } }),
+        piernaI: [-152, -152], piernaD: [152, 152], profundidad: { piernaI: 10, piernaD: 10 }, maniqui: DETRAS }),
       // 3. Las baja abiertas hasta la horizontal, a la altura de la barra.
       postura({ frente: true, tronco: 0, en: [100, 102], brazoI: [[82, 100], 90], brazoD: [[118, 100], -90],
-        piernaI: [-100, -100], piernaD: [100, 100], profundidad: { piernaI: 12, piernaD: 12 } })
+        piernaI: [-100, -100], piernaD: [100, 100], profundidad: { piernaI: 12, piernaD: 12 }, maniqui: DETRAS })
     ]
   },
 

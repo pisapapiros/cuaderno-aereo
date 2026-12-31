@@ -480,11 +480,34 @@ const telaEnEspejo = puntos => puntos.map(p => typeof p === 'string' ? otroLado(
   : typeof p[0] === 'string' ? [otroLado(p[0]), ...p.slice(1)] : p);
 const otroLado = j => j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ? j.slice(0, -1) + 'I' : j;
 
+// Una figura como la ve el maniquí: lo que cada fotograma lleva en `maniqui` (ver dibujos.js),
+// encima de lo demás. Si trae su propia postura, no hereda ni la espalda ni la profundidad.
+function paraManiqui(fig) {
+  const fotogramas = fig.fotogramas.map(({ maniqui: m, ...f }) => !m ? f : m.cadera
+    ? { ...f, espalda: undefined, profundidad: undefined, ...m }
+    : { ...f, ...m, profundidad: { ...f.profundidad, ...m.profundidad } });
+  return { ...fig, fotogramas };
+}
+
 function telaEntre([tipo, a], [, b], k, espejo) {
   if (espejo && k >= .5) a = telaEnEspejo(a); else if (espejo) b = telaEnEspejo(b);
   // En espejo, los ángulos del tronco cambian de signo: que resbale por el lado corto.
-  if (espejo) a = a.map((p, i) => p[0] === 'tronco' && b[i][0] === 'tronco' ? [p[0], p[1], b[i][2] + alCorto(p[2] - b[i][2]), p[3]] : p);
+  if (espejo) a = a.map((p, i) => p[0] === 'tronco' && b[i]?.[0] === 'tronco' ? [p[0], p[1], b[i][2] + alCorto(p[2] - b[i][2]), p[3]] : p);
   return [tipo, a, b, k];
+}
+
+// 1 si en ese fotograma la mano está en una cuerda, una barra o una tela; si no, 0.
+function agarraAlgo(f, piezas, mano) {
+  if (f.agarran !== undefined) return f.agarran.includes(mano.slice(-1)) ? 1 : 0;
+  const nombra = p => p === mano || (Array.isArray(p) && p.some(nombra)), m = f[mano];
+  return piezas.some(([tipo, ...pts]) => {
+    if (nombra(pts)) return true;
+    if (esTela([tipo]) || ['anclaje', 'pared', 'dedos'].includes(tipo)) return false;
+    const [a, b = a] = pts.map(p => typeof p === 'string' ? f[p] : p);
+    const v = [b[0] - a[0], b[1] - a[1]], q = [m[0] - a[0], m[1] - a[1]];
+    const t = Math.min(1, Math.max(0, (q[0] * v[0] + q[1] * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1)));
+    return distancia(m, [a[0] + v[0] * t, a[1] + v[1] * t]) < 5;
+  }) ? 1 : 0;
 }
 
 // Estado del dibujo a una fracción k del camino entre el fotograma i y el j.
@@ -516,7 +539,8 @@ function estadoDibujo(fig, i, j, k) {
   }
   const espejo = !!giroEntre(fig, i, j) && !!conGiro.espejo;
   const mismaForma = piezasA.length === piezasB.length
-    && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length && (!esTela(p) || p[1].length === piezasB[n][1].length));
+    && piezasA.every((p, n) => p[0] === piezasB[n][0] && p.length === piezasB[n].length
+      && (!esTela(p) || fig.maniqui || p[1].length === piezasB[n][1].length));
   let aparato;
   if (mismaForma) {
     // Los puntos atados al cuerpo siguen a la pose; los fijos se interpolan.
@@ -538,10 +562,24 @@ function estadoDibujo(fig, i, j, k) {
   // Las figuras con telas que rodean el cuerpo llevan pies (`flexion`, su ángulo); al
   // pasar en un combo a una que no, encogen. `foco` es adónde mira el primer plano.
   estado.pies = lerp(piezasA.some(esTela) ? 1 : 0, piezasB.some(esTela) ? 1 : 0, k);
-  if (estado.pies) {
+  if (estado.pies || fig.maniqui) {
     const flexion = (f, l) => f.flexion?.[l] ?? 35;
     estado.flexion = { I: lerp(flexion(A, espejo && k >= .5 ? 'D' : 'I'), flexion(B, espejo && k < .5 ? 'D' : 'I'), k),
       D: lerp(flexion(A, espejo && k >= .5 ? 'I' : 'D'), flexion(B, espejo && k < .5 ? 'I' : 'D'), k) };
+  }
+  // El maniquí cierra las manos: solo si agarran algo en uno de los dos pasos, no
+  // porque una pase al lado de una cuerda a mitad de camino.
+  if (fig.maniqui) {
+    const agarra = l => lerp(agarraAlgo(A, piezasA, 'mano' + (espejo && k >= .5 ? otroLado(l) : l)),
+      agarraAlgo(B, piezasB, 'mano' + (espejo && k < .5 ? otroLado(l) : l)), k);
+    estado.agarra = { I: agarra('I'), D: agarra('D') };
+    estado.tramo = { fig, i, j, k };
+    estado.espejo = espejo;
+    const [a, b] = [A, B].map(f => f.mueve || [0, 0, 0]);
+    estado.mueve = a.map((v, c) => lerp(v, b[c], k));
+    estado.rota = profundidadEntre(A.rota, B.rota, k, espejo);
+    estado.vuelta = i === j ? 0 : conGiro.vuelta || 0;
+    estado.suelo = (k < .5 ? A : B).suelo ?? !!fig.suelo;
   }
   if (A.foco && B.foco) {
     const [pa, za, ga, ha] = A.foco, [pb, zb, gb, hb] = B.foco;
@@ -759,8 +797,9 @@ const pararLectura = () => lectura?.callar();
 //   alMarcar(i) → para sincronizar listas al cambiar de fotograma.
 //   visible()   → si devuelve false, la animación se para.
 //   voz(i)      → lo que se dice en voz alta en ese fotograma.
+//   arriba      → cómo se llama en la leyenda lo que baja del techo, si rodea el cuerpo.
 // Un fotograma puede llevar `suelo`; si no, vale el de la figura.
-function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 900, voz }) {
+function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 900, voz, arriba = 'Tela de arriba' }) {
   const N = fig.fotogramas.length;
   const wrap = document.createElement('figure');
   wrap.className = 'dibujo';
@@ -803,21 +842,26 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     leyenda.innerHTML = `<span class="punto"></span>Ágil <span class="punto portor"></span>${portores}`;
     wrap.append(leyenda);
   }
-  // En las telas que rodean el cuerpo, cuál es la de arriba y cuál la cola.
-  if (fig.fotogramas.every(f => (f.aparato || fig.aparato || []).some(esTela))) {
+  // En las telas que rodean el cuerpo, cuál es la de arriba y cuál la cola. En las que solo lo
+  // rodean en el maniquí, sale solo con él.
+  const rodea = f => (f.aparato || fig.aparato || []).some(esTela);
+  if (fig.fotogramas.every(f => rodea(f) || f.maniqui?.aparato?.some(esTela))) {
     const leyenda = document.createElement('p');
-    leyenda.className = 'dib-leyenda';
-    leyenda.innerHTML = '<span class="punto tela"></span>Tela de arriba <span class="punto cola"></span>Cola';
+    leyenda.className = 'dib-leyenda' + (fig.fotogramas.every(rodea) ? '' : ' solo-maniqui');
+    leyenda.innerHTML = `<span class="punto tela"></span>${arriba} <span class="punto cola"></span>Cola`;
     wrap.append(leyenda);
   }
 
   let actual = N - 1, frame = null, espera = null;
   const sueloDe = i => fig.fotogramas[i].suelo ?? !!fig.suelo;
   // Prueba 3D (dibujo3d.js): el mismo estado se pinta en un canvas.
+  // Con `maniqui`, la figura se ve de tres maneras (plano, 3D y el maniquí de maniqui.js).
+  const maniqui = fig.maniqui ? paraManiqui(fig) : null;
+  let conManiqui = false;
   let en3D = false, lienzo3D = null, cerca3D = null, ultimo = [N - 1, N - 1, 1];
   const pintar = (i, j, k) => {
     ultimo = [i, j, k];
-    const estado = estadoDibujo(fig, i, j, k), suelo = sueloDe(k < .5 ? i : j);
+    const estado = estadoDibujo(conManiqui ? maniqui : fig, i, j, k), suelo = sueloDe(k < .5 ? i : j);
     if (en3D) lienzo3D.pintar(estado, suelo, texto(j).aria);
     else lienzo.innerHTML = svgDibujo(suelo, estado, texto(j).aria);
     if (!cerca) return;
@@ -826,29 +870,58 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     else cerca.innerHTML = svgDibujo(suelo, estado, aria, true);
   };
   if (typeof Dibujo3D !== 'undefined') {
-    const modo = document.createElement('button');
-    modo.type = 'button';
-    modo.className = 'dib-btn dib-modo';
-    const poner = (activo, animar) => {
-      en3D = activo;
-      modo.textContent = activo ? '2D' : '3D';
-      modo.setAttribute('aria-label', activo ? 'Ver el dibujo plano' : 'Ver en 3D');
-      wrap.classList.toggle('en-3d', activo);
-      if (activo) {
-        lienzo3D ||= Dibujo3D.crear();
+    const lienzos = {};                       // los de cada muñeco, que se crean al usarlos
+    const poner = (dibujo, animar) => {
+      const venia3D = en3D;
+      en3D = dibujo !== 'plano';
+      conManiqui = dibujo === 'maniqui';
+      wrap.classList.toggle('en-3d', en3D);
+      wrap.classList.toggle('con-maniqui', conManiqui);
+      if (en3D) {
+        const opciones = { maniqui: conManiqui ? maniqui : null };
+        const l = lienzos[dibujo] ||= { entero: Dibujo3D.crear(opciones), cerca: cerca && Dibujo3D.crear({ ...opciones, cerca: true }) };
+        lienzo3D = l.entero;
         lienzo.replaceChildren(lienzo3D.el);
         if (cerca) {
-          cerca3D ||= Dibujo3D.crear({ cerca: true });
+          cerca3D = l.cerca;
           cerca.replaceChildren(cerca3D.el);
         }
       }
       pintar(...ultimo);
-      if (activo && animar) lienzo3D.entrar();
+      if (en3D && animar && !venia3D) lienzo3D.entrar();
     };
-    modo.addEventListener('click', () => { poner(!en3D, true); Dibujo3D.recordar(en3D); });
-    wrap.append(modo);
-    if (Dibujo3D.activo()) poner(true, false);
-    else { modo.textContent = '3D'; modo.setAttribute('aria-label', 'Ver en 3D'); }
+    if (maniqui) {
+      const modos = document.createElement('div');
+      modos.className = 'dib-modos';
+      modos.setAttribute('role', 'group');
+      modos.setAttribute('aria-label', 'Tipo de dibujo');
+      const elegir = (dibujo, animar) => {
+        poner(dibujo, animar);
+        for (const b of modos.children) b.setAttribute('aria-pressed', b.dataset.dibujo === dibujo);
+      };
+      for (const [dibujo, nombre] of [['plano', '2D'], ['clasico', '3D'], ['maniqui', 'Maniquí']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.dibujo = dibujo;
+        b.textContent = nombre;
+        b.addEventListener('click', () => { elegir(dibujo, true); Dibujo3D.recordarDibujo(dibujo); });
+        modos.append(b);
+      }
+      wrap.prepend(modos);
+      elegir(Dibujo3D.dibujo(), false);
+    } else {
+      const modo = document.createElement('button');
+      modo.type = 'button';
+      modo.className = 'dib-btn dib-modo';
+      const alternar = (activo, animar) => {
+        poner(activo ? 'clasico' : 'plano', animar);
+        modo.textContent = activo ? '2D' : '3D';
+        modo.setAttribute('aria-label', activo ? 'Ver el dibujo plano' : 'Ver en 3D');
+      };
+      modo.addEventListener('click', () => { alternar(!en3D, true); Dibujo3D.recordar(en3D); });
+      wrap.append(modo);
+      alternar(Dibujo3D.activo(), false);
+    }
   }
   const marcar = i => {
     etiqueta.textContent = texto(i).corto;
@@ -862,7 +935,7 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     actual = j;
     marcar(j);
     if (!suave || movimientoReducido() || desde === j) { pintar(j, j, 1); fin(); return; }
-    const t0 = performance.now(), dur = reproduccion.lento ? 1900 : 650;
+    const t0 = performance.now(), dur = (reproduccion.lento ? 1900 : 650) * (conManiqui ? 1.7 : 1);
     const tick = ahora => {
       const k = Math.min(1, (ahora - t0) / dur);
       const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -996,7 +1069,8 @@ function montarDibujo(t, fig, olPasos) {
     texto: i => ({ corto: `Paso ${i + 1} de ${N}`, aria: `${t.nombre}: paso ${i + 1} de ${N}` }),
     alMarcar: i => [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i)),
     visible: () => els.sheet.open && els.sheet.dataset.id === t.id,
-    voz: i => `Paso ${i + 1}. ${t.pasos[i]}`
+    voz: i => `Paso ${i + 1}. ${t.pasos[i]}`,
+    ...(t.aparato === 'cuerda' && { arriba: 'Cuerda de arriba' })
   });
   [...olPasos.children].forEach((li, n) => {
     if (n < N) li.addEventListener('click', () => r.ir(n));
