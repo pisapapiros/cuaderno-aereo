@@ -6,7 +6,7 @@ acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 214 figuras (64 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 230 figuras (66 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
 - La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
@@ -156,6 +156,17 @@ cadera) están al principio del archivo.
 Muchas figuras de trapecio, cuerda y telas, sus correcciones técnicas y las progresiones
 vienen del capítulo 2 del manual de la FEDEC (la federación europea de escuelas de circo),
 *Manual for Static Trapeze, Rope and Silks*.
+
+Las que faltaban en estos aparatos se eligieron con el catálogo de The Circus Dictionary
+(thecircusdictionary.com), que da nombres, alias, disciplina y nivel orientativo, pero no la
+técnica. La técnica viene de otras fuentes: el manual de la FEDEC (trepada de corvas, trepada
+rusa, corvas, equilibrios, colgada de un pie, medio ángel, colgada de empeines y catcher; en
+straps, la invertida en carpa); *Straddle Climb* y *Split Knee Climb* de Aerial Arts Anthology
+(las trepadas de corvas); y la lista de posturas de *Static trapeze* en la Wikipedia inglesa
+(sirena, medio ángel, spagat, vuelta de cadera adelante y catcher). Lo que no sale en ninguna
+está en la ficha como «por completar con mi profe»: la entrada de la colgada de empeines, la
+salida de la colgada de un pie, llegar al catcher sin caída y los escalones de la vuelta de
+cadera adelante. **Falta que las revise alguien que enseñe aéreos.**
 
 El recorrido de la tela en las tres envolturas está contrastado con dos fuentes cada una: la
 llave de pie, con ese manual (pág. 15) y «Single Foot Lock» de Aerial Physique; la llave de
@@ -407,7 +418,7 @@ En los dibujos:
   sus rodillas. Una figura nueva sale con el maniquí sin tener que añadirle nada.
 - **Telas del maniquí**: en `dibujos-maniqui.js` está, por `id` y paso a paso, por dónde
   rodea la tela el cuerpo en cada figura de telas, y la postura cuando la del plano no vale
-  en 3D. Ocho de cuerda usan los mismos recorridos; en las demás, la vuelta de la cuerda es
+  en 3D. Nueve de cuerda usan los mismos recorridos; en las demás, la vuelta de la cuerda es
   aproximada: sale sola de las piezas `envoltura` del plano. Si cambias los pasos de una
   figura de telas en `dibujos.js`, cambia también estos: tiene que haber uno por
   fotograma (`null`, si no cambia nada). Todos los pasos de una figura llevan las
