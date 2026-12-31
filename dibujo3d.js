@@ -423,12 +423,12 @@ const Dibujo3D = (() => {
   }
 
   // Un aro alrededor de un eje (lazo en la muñeca, vuelta de tela en el pie…).
-  function aro(centro, eje, r) {
+  function aro(centro, eje, r, trozos = 16) {
     const e = unit(eje);
     const u = unit(cruz(e, Math.abs(e[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), w = cruz(e, u);
     const pts = [];
-    for (let n = 0; n <= 16; n++) {
-      const t = n / 16 * 2 * Math.PI;
+    for (let n = 0; n <= trozos; n++) {
+      const t = n / trozos * 2 * Math.PI;
       pts.push(suma(suma(centro, u, Math.cos(t) * r), w, Math.sin(t) * r));
     }
     return pts;
@@ -658,6 +658,10 @@ const Dibujo3D = (() => {
     return { cuerpo, ap };
   }
 
+  // El aro: `giro` en grados desde el plano del dibujo (0, de frente; 90, de canto). Si es
+  // positivo, la mitad derecha queda hacia quien mira.
+  const ejeAro = giro => [-Math.sin(giro * RAD), 0, Math.cos(giro * RAD)];
+
   // Las piezas del aparato (menos las telas que rodean el cuerpo). `ancho`: de la
   // cuerda del trapecio al centro de la barra, de perfil.
   function piezasAparato(aparato, pose, P, ancho = TRAPECIO, trozo = 9) {
@@ -669,7 +673,7 @@ const Dibujo3D = (() => {
     };
     const barrasPerfil = aparato.filter(p => p[0] === 'barra' && !p[2]).map(p => p[1]);
     const enBarra = q => barrasPerfil.some(b => dist2D(q, b) < .6);
-    for (const [tipo, a, b] of aparato) {
+    for (const [tipo, a, b, giro] of aparato) {
       if (tipo === 'linea' || tipo === 'cuerda') {
         if (barrasPerfil.length && (enBarra(a) || enBarra(b))) {
           // Las dos cuerdas del trapecio, una a cada lado de la barra.
@@ -685,6 +689,9 @@ const Dibujo3D = (() => {
         tramo(de2D(a), de2D(b), 3.2);
       } else if (tipo === 'barra') {
         tramo(de2D(a, -ancho - 3), de2D(a, ancho + 3), 3.2);
+      } else if (tipo === 'aro') {
+        const pts = aro(de2D(a), ejeAro(giro), b, 36);
+        for (let n = 0; n < 36; n++) ap.push({ a: pts[n], b: pts[n + 1], ra: 2.6, rb: 2.6, color: 'ap' });
       } else if (tipo === 'anclaje') {
         for (const z of barrasPerfil.length ? [ancho, -ancho] : [0]) ap.push({ c: de2D(a, z), r: 3.4, color: 'anclaje' });
       } else if (tipo === 'dedos') {
@@ -754,10 +761,11 @@ const Dibujo3D = (() => {
     });
   }
 
-  // Donde no hay ni barras ni telas, lo brusco puede estar en cualquier parte: un pie que se gira al
+  // Donde no hay ni barras (ni aro) ni telas, lo brusco puede estar en cualquier parte: un pie que se gira al
   // llegar al suelo, una mano que coge al otro. Se suaviza cada articulación de cada cuerpo.
   const enteros = new WeakMap();
-  const seSuavizaEntero = ({ tramo, espejo, aparato }) => tramo && !espejo && !aparato.some(p => p[0] === 'barra' || esPiezaTela(p));
+  const esBarra = p => p[0] === 'barra' || p[0] === 'aro';
+  const seSuavizaEntero = ({ tramo, espejo, aparato }) => tramo && !espejo && !aparato.some(p => esBarra(p) || esPiezaTela(p));
   function alisar(mundo, estado) {
     const { fig, i, j, k } = estado.tramo;
     if (i === j) return;
@@ -789,15 +797,19 @@ const Dibujo3D = (() => {
     // Los anclajes no se dibujan: las cuerdas y las telas siguen hacia arriba, fuera del cuadro.
     const anclajes = aparato.filter(p => p[0] === 'anclaje').map(p => p[1]);
     const lejos = (a, b) => [a[0] + (a[0] - b[0]) * 3, a[1] + (a[1] - b[1]) * 3];
-    const alto = aparato.map(([tipo, a, b]) => tipo === 'linea' && (anclajes.some(q => dist2D(q, a) < 1) || a[1] < 1)
-      ? [tipo, lejos(a, b), b] : [tipo, a, b]);
+    const alto = aparato.map(([tipo, a, b, ...resto]) => tipo === 'linea' && (anclajes.some(q => dist2D(q, a) < 1) || a[1] < 1)
+      ? [tipo, lejos(a, b), b] : [tipo, a, b, ...resto]);
     // Sin barra, las cuerdas que pasan por el cuerpo van aparte, de una pieza y dándole la vuelta.
-    const enrolladas = alto.some(p => p[0] === 'barra') ? [] : cadenasDelCuerpo(alto, sueltas.envoltura, pose, P);
+    const enrolladas = alto.some(esBarra) ? [] : cadenasDelCuerpo(alto, sueltas.envoltura, pose, P);
     const [baja, sube] = [1, 2].map(n => alto.find(p => p[0] === 'linea' && dist2D(p[n], pose.cuello) < .6));
     const tubos = [];
     const deUnaPieza = new Set(enrolladas.flatMap(c => c.piezas));
-    for (const p of piezasAparato(alto.filter(p => p[0] !== 'anclaje' && !esPiezaTela(p) && !deUnaPieza.has(p) && !(baja && sube && (p === baja || p === sube))), pose, P, TRAPECIO_M, 1e3)) {
+    for (const p of piezasAparato(alto.filter(p => p[0] !== 'anclaje' && p[0] !== 'aro' && !esPiezaTela(p) && !deUnaPieza.has(p) && !(baja && sube && (p === baja || p === sube))), pose, P, TRAPECIO_M, 1e3)) {
       if (p.a) tubos.push({ pts: [p.a, p.b], r: p.ra > 3 ? 2.4 : 1.5, barra: p.ra > 3, color: p.ra > 3 ? C.barra : C.ap });
+    }
+    // El aro, de una pieza: para el cuerpo es una barra curva.
+    for (const [tipo, c, r, giro] of alto) {
+      if (tipo === 'aro') tubos.push({ pts: aro(de2D(c), ejeAro(giro), r, 48), r: 1.9, barra: true, aro: { c: de2D(c), eje: ejeAro(giro), r }, color: C.ap });
     }
     for (const { otra, pts, cola } of telas) {
       const [de, a] = otra ? [C.otra, C.otraCola] : [C.ap, C.apCola], n = Math.min(cola, pts.length - 1);
@@ -859,7 +871,7 @@ const Dibujo3D = (() => {
       for (const o of opciones) {
         const peso = Math.exp((dMejor - o.d) / .5);
         if (peso < .01) continue;
-        const c = o.t.barra ? juntoAlCuerpo(o.c, o.eje, P, o.t.pts) : o.c;
+        const c = o.t.barra ? juntoAlCuerpo(o.c, o.eje, P, o.t) : o.c;
         agarre = suma(agarre, c, peso);
         eje = suma(eje, o.eje, peso * (punto(eje, o.eje) < 0 ? -1 : 1));
         radio += o.radio * peso;
@@ -1250,20 +1262,24 @@ const Dibujo3D = (() => {
 
   // Si la barra cae justo en el eje de una pieza, se aparta de lado (hacia arriba, si puede):
   // a lo largo de la pieza no saldría nunca.
-  function deLado(c, t) {
-    const n = cruz(resta(c.b, c.a), unit(resta(t.pts[1], t.pts[0]))), largo = Math.hypot(...n);
+  function deLado(c, [a, b]) {
+    const n = cruz(resta(c.b, c.a), unit(resta(b, a))), largo = Math.hypot(...n);
     return largo < .5 ? [0, 1, 0] : por(n, (n[1] < 0 ? -1 : 1) / largo);
   }
+
+  // Una barra es un tramo recto; un aro, muchos. El tramo que más cerca pasa de un punto.
+  const tramosDe = t => t.pts.slice(1).map((b, i) => [t.pts[i], b]);
+  const tramoCerca = (t, q) => t.pts.length === 2 ? t.pts : tramosDe(t).map(s => ({ s, d: cercanos(...s, q, q).d })).reduce((a, b) => b.d < a.d ? b : a).s;
 
   // Colgada de las corvas: la barra va en el hueco de la rodilla doblada, tocando el muslo y
   // la pantorrilla, y no en el centro de la rodilla, que es donde la pone el dibujo.
   function encajarCorvas(P, barras) {
     for (const t of barras) {
-      const eje = unit(resta(t.pts[1], t.pts[0])), llano = v => suma(v, eje, -punto(v, eje));
       let mueve = [0, 0, 0], total = 0, max = 0;
       for (const l of ['I', 'D']) {
-        const R = P['rodilla' + l], hueco = suma(unit(resta(P['cadera' + l], R)), unit(resta(P['pie' + l], R)));
-        const cos = Math.min(.95, Math.hypot(...hueco) / 2), hasta = llano(resta(t.pts[0], R));
+        const R = P['rodilla' + l], [a, b] = tramoCerca(t, R), eje = unit(resta(b, a)), llano = v => suma(v, eje, -punto(v, eje));
+        const hueco = suma(unit(resta(P['cadera' + l], R)), unit(resta(P['pie' + l], R)));
+        const cos = Math.min(.95, Math.hypot(...hueco) / 2), hasta = llano(resta(a, R));
         const peso = (1 - suave(3, 5.5, Math.hypot(...hasta))) * suave(.15, .45, cos);
         if (!peso) continue;
         const fondo = Math.min(14, 7.9 / Math.sqrt(1 - cos * cos));
@@ -1278,9 +1294,14 @@ const Dibujo3D = (() => {
   function apoyarEnBarras(P, barras) {
     for (let n = 0; n < 10; n++) {
       let peor = null;
-      for (const t of barras) for (const c of capsulas(P)) {
-        const { dif, d, t: k } = cercanos(t.pts[0], t.pts[1], c.a, c.b), mete = radioEn(c.r, k) + t.r - d;
-        if (mete > .05 && (!peor || mete > peor.mete)) peor = { mete, hacia: d > .3 ? por(dif, -1 / d) : deLado(c, t) };
+      for (const c of capsulas(P)) {
+        const medio = suma(c.a, resta(c.b, c.a), .5), alcance = Math.hypot(...resta(c.b, c.a)) / 2 + 20;
+        for (const t of barras) for (const s of tramosDe(t)) {
+          // Del aro, solo los tramos que pasan cerca.
+          if (t.aro && Math.hypot(...resta(s[0], medio)) > alcance) continue;
+          const { dif, d, t: k } = cercanos(...s, c.a, c.b), mete = radioEn(c.r, k) + t.r - d;
+          if (mete > .05 && (!peor || mete > peor.mete)) peor = { mete, hacia: d > .3 ? por(dif, -1 / d) : deLado(c, s) };
+        }
       }
       if (!peor) return;
       for (const j in P) P[j] = suma(P[j], peor.hacia, peor.mete);
@@ -1323,12 +1344,12 @@ const Dibujo3D = (() => {
   }
 
   // La mano que agarra una barra se aparta a lo largo de ella hasta no pisar el muslo ni la cadera.
-  function juntoAlCuerpo(c, eje, P, [a, b]) {
+  function juntoAlCuerpo(c, eje, P, { pts: [a, b], aro }) {
     const hueco = q => Math.min(...capsulas(P).filter(k => !k.alto).map(k => { const { d, t } = cercanos(q, q, k.a, k.b); return d - radioEn(k.r, t); }));
     const largo = Math.hypot(...resta(b, a)), en = punto(resta(c, a), eje);
     for (let s = 0; s < 12; s += .5) for (const lado of [1, -1]) {
-      const q = suma(c, eje, s * lado), x = en + s * lado;
-      if (x > 4 && x < largo - 4 && hueco(q) > 3.6) return q;
+      const q = aro ? suma(aro.c, rotar(resta(c, aro.c), aro.eje, s * lado / aro.r)) : suma(c, eje, s * lado), x = en + s * lado;
+      if ((aro || x > 4 && x < largo - 4) && hueco(q) > 3.6) return q;
     }
     return c;
   }

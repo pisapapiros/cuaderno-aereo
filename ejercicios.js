@@ -66,6 +66,8 @@ const MANO_Y = 44;
 function piezasFrente(ap) {
   if (ap === 'trapecio') return [['anclaje', [60, 4]], ['anclaje', [140, 4]], ['linea', [60, 4], [60, MANO_Y]],
     ['linea', [140, 4], [140, MANO_Y]], ['barra', [54, MANO_Y], [146, MANO_Y]]];
+  // Del aro, colgada de la barra de abajo: el dibujo solo alcanza a verla.
+  if (ap === 'aro') return [['aro', [100, MANO_Y - 42], 42, 0]];
   if (ap === 'cuerda') return [['linea', [100, 0], [100, 240]]];
   if (ap === 'straps') return [['linea', [92, -40], 'manoI'], ['lazo', 'manoI'], ['linea', [108, -40], 'manoD'], ['lazo', 'manoD']];
   return [['linea', [86, 0], [86, 240]], ['linea', [114, 0], [114, 240]]];
@@ -78,6 +80,7 @@ const colgadaFrente = (ap, r) => {
 // De perfil, mirando a la derecha, con las manos en x = 106.
 function piezasPerfil(ap) {
   if (ap === 'trapecio') return TRAPECIO(MANO_Y, 106);
+  if (ap === 'aro') return ARO(MANO_Y, 106);
   if (ap === 'straps') return correas(106);
   return [['linea', [106, 0], [106, 240]]];
 }
