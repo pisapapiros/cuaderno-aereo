@@ -15,6 +15,7 @@ entrenamiento.
 - Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, en bucle, a tres alturas, con otra calidad de movimiento, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
+- En los ajustes (el engranaje de arriba) cambias el pelo del muñeco 3D: peinado, color, largo, textura, volumen y flequillo.
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
 Sitio estático sin dependencias ni build.
@@ -117,6 +118,23 @@ título, que es el aparato elegido. Figuras, Combos y Rutinas salen de él:
   vuelve a salir allí.
 - **Rutinas**: solo deja elegir entre el aparato y «Sin aparato» (y nada en los de
   suelo, que ya calientan sin colgarse).
+
+## Ajustes
+
+El engranaje de la cabecera abre los ajustes de la app, que están en `ajustes.js`. Se
+guardan juntos en el navegador (`cuaderno-aereo:ajustes`), con un apartado por tema; al
+principio de `ajustes.js` se explica cómo añadir otro. Si no se ha tocado nada, todo sale
+como siempre. De momento hay uno:
+
+- **Pelo del muñeco 3D** (ni el dibujo plano ni el maniquí llevan pelo): suelto, coleta,
+  trenza, moño o rapado, y el color, el largo, la textura, el volumen y el flequillo, los
+  que se noten en ese peinado (`PELO_SOLO_EN`). La muestra se ve de pie y cabeza abajo,
+  porque el pelo cuelga siempre hacia el suelo. De salida es la media melena ondulada
+  castaña, y «Volver al pelo de siempre» la recupera. Lo que se puede elegir está en
+  `OPCIONES_PELO`; lo que hace cada opción, en `LARGOS`, `TEXTURAS`, `VOLUMENES` y `NUDOS`
+  de `dibujo3d.js`, con las mismas claves; y los colores, en `styles.css` (`[data-pelo]`,
+  uno para el modo oscuro y otro para el claro), con su nombre en `COLORES_PELO`. Las
+  claves se guardan en el navegador: si cambias una, quien la tuviera vuelve a la de siempre.
 
 En `APARATOS` (al principio de `tricks.js`), `grupo` dice dónde sale en esa pantalla
 (`aereo`, `pareja` o `suelo`) y `muestra` qué figura lo representa (con dibujo). Las
@@ -326,7 +344,7 @@ En los dibujos:
   encendida y se calla al cerrar la ficha.
 - **Dibujo en 3D**: el botón «3D» de cada dibujo (en la ficha y en el combo
   animado) pinta las mismas poses en un `<canvas>`, con un muñeco con volumen
-  y media melena (capeada y en V), y una cámara que se gira arrastrando (con el dedo, solo en
+  y media melena (capeada y en V, si no se cambia en «Ajustes»), y una cámara que se gira arrastrando (con el dedo, solo en
   horizontal, para no quitarle el scroll a la ficha). Se hace zoom pellizcando
   con dos dedos (al moverlos, el dibujo se desplaza) o, en el ordenador,
   pellizcando en el trackpad o con Ctrl + rueda, hacia donde está el puntero;
@@ -339,7 +357,7 @@ En los dibujos:
   `profundidad` en cada fotograma: los grados que salen del plano los brazos,
   las piernas o el tronco, para que al girarlos no parezcan un recortable
   (explicado al principio de `dibujos.js`). Si dibujas una figura nueva de
-  frente, pónsela. El pelo cuelga siempre hacia el suelo y va en la nuca
+  frente, pónsela. El pelo cuelga siempre hacia el suelo (si llega, se extiende por él) y va en la nuca
   según hacia dónde mira la figura; si una figura de perfil mira al revés del
   convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
   El color del pelo es `--pelo` en `styles.css`.

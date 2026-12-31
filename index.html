@@ -18,7 +18,10 @@
 </head>
 <body>
 <header>
-  <h1 class="titulo"><button class="titulo-aparato" type="button" id="aparato-actual" aria-haspopup="dialog" aria-controls="elegir"><span class="punto" aria-hidden="true"></span><span id="aparato-nombre">Cuaderno Aéreo</span></button></h1>
+  <div class="cabecera">
+    <h1 class="titulo"><button class="titulo-aparato" type="button" id="aparato-actual" aria-haspopup="dialog" aria-controls="elegir"><span class="punto" aria-hidden="true"></span><span id="aparato-nombre">Cuaderno Aéreo</span></button></h1>
+    <button class="rep-icono" type="button" id="abrir-ajustes" aria-label="Ajustes" aria-haspopup="dialog" aria-controls="ajustes-app"></button>
+  </div>
   <div class="tabs" role="tablist" aria-label="Sección">
     <button class="tab" type="button" role="tab" id="tab-figuras" aria-controls="view-figuras" aria-selected="true">Figuras</button>
     <button class="tab" type="button" role="tab" id="tab-combos" aria-controls="view-combos" aria-selected="false">Combos</button>
@@ -111,6 +114,34 @@
     <div class="sheet-actions"><button class="btn principal" type="button" id="ajustes-listo">Ver combo</button></div>
   </div>
 </dialog>
+<dialog id="ajustes-app" aria-labelledby="ajustes-app-titulo">
+  <div class="ajustes-app">
+    <div class="ajustes-top">
+      <h2 id="ajustes-app-titulo" tabindex="-1">Ajustes</h2>
+      <button class="rep-icono" type="button" id="ajustes-app-cerrar" aria-label="Cerrar"></button>
+    </div>
+    <section aria-labelledby="ajustes-pelo-titulo">
+      <h3 id="ajustes-pelo-titulo">Pelo del muñeco 3D</h3>
+      <p class="ajustes-nota">Sale así en los dibujos cuando eliges «3D»; el 2D y el maniquí no llevan pelo. Arrastra el muñeco para girarlo.</p>
+      <div class="pelo-muestra">
+        <div class="dib-lienzo" id="pelo-lienzo"></div>
+        <div class="segmentos dos" id="pelo-muestra" role="group" aria-label="Postura de la muestra"></div>
+      </div>
+      <div class="ctl" id="pelo-ctl-forma"><span class="ctl-label" id="lbl-pelo-forma">Peinado</span><div class="chips" id="pelo-forma" role="group" aria-labelledby="lbl-pelo-forma"></div></div>
+      <div class="ctl">
+        <span class="ctl-label"><span id="lbl-pelo-color">Color</span> · <span id="pelo-color-nombre" aria-live="polite"></span></span>
+        <div class="chips" id="pelo-color" role="group" aria-labelledby="lbl-pelo-color">
+          <label class="color-pelo propio"><input type="color" id="pelo-propio" value="#4fb3e8" aria-label="Otro color, a tu gusto"></label>
+        </div>
+      </div>
+      <div class="ctl" id="pelo-ctl-largo"><span class="ctl-label" id="lbl-pelo-largo">Largo</span><div class="chips" id="pelo-largo" role="group" aria-labelledby="lbl-pelo-largo"></div></div>
+      <div class="ctl" id="pelo-ctl-textura"><span class="ctl-label" id="lbl-pelo-textura">Textura</span><div class="chips" id="pelo-textura" role="group" aria-labelledby="lbl-pelo-textura"></div></div>
+      <div class="ctl" id="pelo-ctl-volumen"><span class="ctl-label" id="lbl-pelo-volumen">Volumen</span><div class="chips" id="pelo-volumen" role="group" aria-labelledby="lbl-pelo-volumen"></div></div>
+      <div class="ctl" id="pelo-ctl-flequillo"><span class="ctl-label" id="lbl-pelo-flequillo">Flequillo</span><div class="chips" id="pelo-flequillo" role="group" aria-labelledby="lbl-pelo-flequillo"></div></div>
+      <button class="enlace" type="button" id="pelo-quitar" hidden>Volver al pelo de siempre</button>
+    </section>
+  </div>
+</dialog>
 <script src="tricks.js"></script>
 <script src="dibujos.js"></script>
 <script src="dibujos-maniqui.js"></script>
@@ -119,5 +150,6 @@
 <script src="ejercicios.js"></script>
 <script src="app.js"></script>
 <script src="rutinas.js"></script>
+<script src="ajustes.js"></script>
 </body>
 </html>

@@ -57,6 +57,7 @@ const ICONOS = {
   abajo: '<path d="M6 9l6 6 6-6"/>',
   vuelta: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>',
+  engranaje: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.1a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.9-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.9l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   marcador: '<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',
   lapiz: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -1716,7 +1717,7 @@ function mostrarCombo() {
     return;
   }
   const visible = () => !document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden
-    && !els.sheet.open && !cEls.ajustes.open;
+    && !els.sheet.open && !cEls.ajustes.open && !document.getElementById('ajustes-app').open;
   const { animado, nodos } = pintarCombo(pasos, combo.aparato, visible);
   out.push(...nodos);
   if (!animado) {
