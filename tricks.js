@@ -610,6 +610,13 @@ const TRUCOS = [
     requisitos:['De pie en la barra estable.','Agarre fuerte.'],
     errores:['Pisar con la punta del pie: resbala por la cuerda.','Colgar de los brazos sin empujar con las piernas: la estrella se cierra.'] },
 
+  { id:'tra-pino', nombre:'Pino en trapecio', alias:'Handstand', italiano:'Verticale', otros:['Vertical','Handstand on the bar'], aparato:'trapecio', nivel:3, desde:['tra-de-pie','tra-voltereta-atras'],
+    pasos:['Por completar con mi profe: cómo subir al pino. Llegas con las manos en la barra a la anchura de los hombros, los brazos estirados y la cadera encima de las manos, con las piernas dobladas.','Abre las piernas y apoya un pie en cada cuerda, con las rodillas todavía un poco dobladas.','Empuja la barra y estira las piernas, con los pies en las cuerdas: hombros encima de las manos, abdomen y glúteos apretados y mirada entre las manos.'],
+    requisitos:['Pino libre en el suelo, 10 segundos.','De pie en la barra estable.','Supervisión de tu profe.'],
+    progresion:['Pino en paralelas bajas, para acostumbrarte a agarrar una barra en vez de apoyar la palma.','En el trapecio, con los pies en las cuerdas y tu profe sujetándote.','Lo mismo sin que te sujete, con tu profe al lado.','Separa un pie de su cuerda y luego el otro (avanzado).'],
+    errores:['Doblar los brazos o hundir los hombros.','Arquear la espalda en forma de plátano en vez de apretar el abdomen.'],
+    seguridad:'La barra se mueve y aquí no puedes salir como en el suelo, girando una mano o rodando. Solo con el trapecio bajo, colchoneta y tu profe al lado. Faltan por completar con mi profe la entrada, la salida y cómo se colocan los pies en las cuerdas.' },
+
   { id:'tra-plancha-facial', nombre:'Plancha facial', alias:'Front lever', italiano:'Front lever', otros:['Plancha frontal'], aparato:'trapecio', nivel:3, desde:['tra-batidos'], inicio:true,
     pasos:['Cuelga de la barra con los brazos estirados y los hombros encajados, sin balanceo.','Con las rodillas al pecho, lleva la espalda hacia atrás hasta que quede horizontal, boca arriba, con los brazos estirados.','Estira las piernas: el cuerpo, recto y horizontal, boca arriba.'],
     requisitos:['Colgada activa 30 segundos.','Plancha facial agrupada en barra fija, 10 segundos.'],

@@ -6,7 +6,7 @@ acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales
 cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
 entrenamiento.
 
-- 240 figuras (68 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 241 figuras (68 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
 - La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
@@ -167,6 +167,11 @@ straps, la invertida en carpa); *Straddle Climb* y *Split Knee Climb* de Aerial 
 está en la ficha como «por completar con mi profe»: la entrada de la colgada de empeines, la
 salida de la colgada de un pie, llegar al catcher sin caída y los escalones de la vuelta de
 cadera adelante. **Falta que las revise alguien que enseñe aéreos.**
+
+El pino en trapecio sale de esa misma lista de la Wikipedia, que solo dice que se hace encima de la
+barra y casi siempre con los pies en las cuerdas; el manual de la FEDEC no lo trae. La colocación
+del cuerpo es la del pino de verticales y los escalones son propios. La entrada, la salida y cómo
+van los pies en las cuerdas están en la ficha como «por completar con mi profe».
 
 El recorrido de la tela en las tres envolturas está contrastado con dos fuentes cada una: la
 llave de pie, con ese manual (pág. 15) y «Single Foot Lock» de Aerial Physique; la llave de
