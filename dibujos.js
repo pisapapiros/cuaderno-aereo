@@ -2065,16 +2065,18 @@ const DIBUJOS = {
     ]
   },
   'aro-vela': {
-    // El aro, de frente, y el cuerpo, de perfil (mira a la izquierda): así cada pierna va por una cara
-    // del aro, y los tobillos se cruzan alrededor de su lateral.
+    // El aro, de frente, y el cuerpo, de perfil (cabeza abajo, mira a la izquierda): así cada pierna va
+    // por una cara del aro. Las piernas van hacia la espalda, y los tobillos se cruzan en su lateral.
     aparato: ARO_FRENTE(104),
     fotogramas: [
-      // 1. Colgada de lado, con las piernas por encima del aro, una por cada cara.
-      postura({ en: [88, 120], tronco: 45, cabeza: 40, brazoI: [[103, 104], 90], brazoD: [[107, 103], 90], piernaI: [-172, -112], piernaD: [-164, -102], profundidad: { piernaI: 10, piernaD: 10 } }),
-      // 2. Tira hasta subir la cadera junto a la barra y cruza los tobillos en el lateral del aro.
-      postura({ en: [102, 109], tronco: 3, brazoI: [[103, 104], 90], brazoD: [[107, 103], 90], piernaI: [[60, 75], -90], piernaD: [[59, 77], -90] }),
-      // 3. Piernas y brazos estirados, cabeza abajo.
-      postura({ en: [102, 109], tronco: 3, brazoI: [[103, 104], 90], brazoD: [[107, 103], 90], piernaI: [-142, -142], piernaD: [-141, -141] })
+      // 1. Cabeza abajo, colgada de las manos, con una pierna por cada cara del aro.
+      postura({ en: [110, 116], tronco: -22, cabeza: -10, brazoI: [[97, 104], -90], brazoD: [[100, 104], -90], piernaI: [-125, 172], piernaD: [172, 165] }),
+      // 2. La cadera, junto a la barra, y los tobillos cruzados alrededor del lateral del aro.
+      postura({ en: [107, 110], tronco: -22, cabeza: -10, brazoI: [[95, 104], -90], brazoD: [[98, 104], -90], piernaI: [[144.6, 59.6], -90], piernaD: [[145.6, 60.4], -90] }),
+      // 3. Piernas estiradas: el cuerpo, en línea, aún con las manos en la barra.
+      postura({ en: [99, 114], tronco: -28, cabeza: -18, brazoI: [[93, 103.4], -90], brazoD: [[96, 103.8], -90], piernaI: [140, 140], piernaD: [139, 139] }),
+      // 4. Suelta las manos y arquea la espalda.
+      postura({ en: [98, 113], tronco: 4, cabeza: 26, arco: 9, brazoI: [42, 52], brazoD: [30, 44], piernaI: [140, 140], piernaD: [139, 139] })
     ]
   },
   'aro-sirena': {
@@ -2094,13 +2096,12 @@ const DIBUJOS = {
       postura({ en: [112, 123], tronco: 184, brazoI: [[63, 68], 0], brazoD: [[137.5, 70], 0], piernaI: [-93, -93], piernaD: [-95, -95], aparato: ARO_FRENTE(130) }),
       // 2. Dobla una pierna hacia el pecho y se echa atrás, pasando las manos por el aro.
       postura({ en: [106, 124], tronco: 138, cabeza: 146, brazoI: [[133, 62], 0], brazoD: [[137.5, 70], 0], piernaI: [172, -20], piernaD: [-92, -92], aparato: ARO(130, 100, -8) }),
-      // 3. El sacro, centrado en la barra; una mano abraza la rodilla y la otra sigue en el aro.
-      // El cuerpo atraviesa el aro: la pierna estirada, por detrás de un lado; el tronco, por delante del otro.
-      postura({ en: [102, 124], tronco: 108, cabeza: 116, brazoI: [[127, 98], 0], brazoD: [[136.2, 70], 90], piernaI: [138, -20], piernaD: [-91, -91], aparato: ARO(130, 100, -18) }),
-      // 4. Suelta la mano del aro y baja el tronco por debajo de la barra, sin soltar la rodilla.
-      postura({ centroGiro: 'cadera', en: [102, 124], tronco: 56, cabeza: 50, brazoI: [[128, 99], 90], brazoD: [20, 10], piernaI: [134, -20], piernaD: [-90, -90], aparato: ARO(130, 100, -25) }),
-      // 5. Suelta las dos manos y cuelga.
-      postura({ en: [102, 124], tronco: 15, cabeza: 22, brazoI: [-60, -75], brazoD: [70, 85], piernaI: [130, -20], piernaD: [-90, -90], aparato: ARO(130, 100, -25) })
+      // 3. El sacro, centrado en la barra; la corva de la pierna doblada, en el lateral, con el pie por dentro.
+      postura({ en: [104, 120], tronco: 108, cabeza: 116, brazoI: [[139, 76], 90], brazoD: [[140, 82], 90], piernaI: [108, -124], piernaD: [-91, -91], aparato: ARO(130, 100, -12) }),
+      // 4. Dobla la otra pierna por encima del otro lado del aro y baja el tronco, con una mano aún en el aro.
+      postura({ centroGiro: 'cadera', en: [104, 120], tronco: 62, cabeza: 56, brazoI: [30, 20], brazoD: [[138, 106], 90], piernaI: [108, -124], piernaD: [-98, 18], aparato: ARO(130, 100, -18) }),
+      // 5. Suelta las manos y cuelga.
+      postura({ centroGiro: 'cadera', en: [104, 120], tronco: 20, cabeza: 26, brazoI: [-30, -35], brazoD: [35, 45], piernaI: [108, -124], piernaD: [-98, 18], aparato: ARO(130, 100, -18) })
     ]
   },
   'aro-amazona': {
@@ -2119,12 +2120,12 @@ const DIBUJOS = {
     fotogramas: [
       // 1. A horcajadas sobre la barra, con el aro entre las piernas y las manos a los lados.
       postura({ en: [100, 117], tronco: 180, brazoI: enAro(74, 120, 0), brazoD: enAro(78, 120, 0), piernaI: [36, 36], piernaD: [-36, -36] }),
-      // 2. Manos en la barra y piernas abiertas: la barra en la ingle.
-      postura({ en: [100, 116], tronco: 178, brazoI: [[103, 119], -90], brazoD: [[103, 119], -90], piernaI: [50, 50], piernaD: [-50, -50] }),
+      // 2. Una mano a cada lado de la cadera, donde el aro empieza a subir, y piernas abiertas: la barra en la ingle.
+      postura({ en: [100, 116], tronco: 178, brazoI: enAro(112, 120, -90), brazoD: enAro(112, 120, -90), piernaI: [50, 50], piernaD: [-50, -50] }),
       // 3. Se lanza hacia delante y gira alrededor de la barra: a media vuelta, cabeza abajo.
-      postura({ giro: 180, centroGiro: 'cadera', en: [100, 124], tronco: -2, brazoI: [[97, 119], 90], brazoD: [[97, 119], 90], piernaI: [-130, -130], piernaD: [130, 130] }),
+      postura({ giro: 180, centroGiro: 'cadera', en: [100, 124], tronco: -2, brazoI: enAro(112, 120, 90), brazoD: enAro(112, 120, 90), piernaI: [-130, -130], piernaD: [130, 130] }),
       // 4. Termina la vuelta, otra vez arriba y a horcajadas.
-      postura({ giro: 180, centroGiro: 'cadera', en: [100, 116], tronco: 178, brazoI: [[103, 119], -90], brazoD: [[103, 119], -90], piernaI: [50, 50], piernaD: [-50, -50] })
+      postura({ giro: 180, centroGiro: 'cadera', en: [100, 116], tronco: 178, brazoI: enAro(112, 120, -90), brazoD: enAro(112, 120, -90), piernaI: [50, 50], piernaD: [-50, -50] })
     ]
   },
   'aro-equilibrio-frontal': {
@@ -2133,9 +2134,9 @@ const DIBUJOS = {
       // 1. En apoyo, con las manos en la barra de abajo y la barra en el pliegue de la cadera.
       apoyo(124, { aparato: ARO(124) }),
       // 2. El pecho se alarga hacia delante y las piernas hacia atrás, a la vez.
-      postura({ en: [98, 116], tronco: 112, cabeza: 106, brazoI: [[101, 124], -90], brazoD: [[101, 124], -90], piernaI: [-68, -68], piernaD: [-70, -70] }),
-      // 3. En equilibrio: suelta las manos y alarga los brazos.
-      postura({ en: [98, 116], tronco: 118, cabeza: 130, arco: 6, brazoI: [112, 108], brazoD: [104, 100], piernaI: [-66, -66], piernaD: [-68, -68] })
+      postura({ en: [98, 116], tronco: 130, cabeza: 136, arco: 4, brazoI: [[101, 124], -90], brazoD: [[101, 124], -90], piernaI: [-58, -58], piernaD: [-60, -60] }),
+      // 3. En equilibrio: suelta las manos y abre los brazos en cruz, con el pecho alto.
+      postura({ en: [98, 116], tronco: 134, cabeza: 152, arco: 8, brazoI: [88, 84, .4], brazoD: [80, 76, .4], piernaI: [-58, -58], piernaD: [-60, -60] })
     ]
   },
   'aro-equilibrio-espalda': {
@@ -2145,8 +2146,8 @@ const DIBUJOS = {
       postura({ en: [106, 115], tronco: 200, brazoI: enAro(85, 120, 0), brazoD: enAro(87, 120, 0), piernaI: [94, 6], piernaD: [98, 8] }),
       // 2. Baja el tronco por detrás, sin soltar, hasta tener la barra en la zona lumbar.
       postura({ en: [113, 114], tronco: 262, cabeza: 250, brazoI: enAro(85, 120, 180), brazoD: enAro(87, 120, 180), piernaI: [92, 40], piernaD: [96, 42] }),
-      // 3. En equilibrio: piernas estiradas y juntas, algo por debajo de la barra, y brazos sueltos.
-      postura({ en: [112, 116], tronco: 282, cabeza: 272, arco: 8, brazoI: [-28, -22], brazoD: [-18, -12], piernaI: [70, 70], piernaD: [67, 67] })
+      // 3. En equilibrio: piernas estiradas y juntas, a la altura de la barra, y el tronco, colgando por detrás.
+      postura({ en: [112, 113], tronco: 304, cabeza: 312, arco: 9, brazoI: [-52, -48], brazoD: [-12, -6], piernaI: [92, 92], piernaD: [89, 89] })
     ]
   },
 
