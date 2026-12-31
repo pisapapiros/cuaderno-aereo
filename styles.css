@@ -385,9 +385,10 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .rep-juego{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 /* El dibujo llena el hueco que quede: el lienzo va encima, a sangre. */
 .rep-dibujo{display:block;flex:1 1 0;min-height:110px;margin:0;padding:0}
-.rep-dibujo .dib-lienzo{position:absolute;inset:8px}
+.rep-dibujo .dib-lienzo{position:absolute;inset:8px;container-type:size}
 .rep-dibujo svg{display:block;width:100%;height:100%;max-width:none}
-.rep-dibujo canvas{width:100%;height:100%;max-width:none;object-fit:contain}
+/* El 3D mide siempre 1,2 de alto por 1 de ancho (dibujo3d.js): el mayor que quepa en el recuadro */
+.rep-dibujo canvas{width:min(100cqw,100cqh / 1.2);max-width:none}
 .rep-info{flex:0 0 auto}
 .rep-estado{margin:0;min-height:1.5em;font-size:var(--t-xs);font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ap)}
 .preparando .rep-estado{color:var(--muted)}
