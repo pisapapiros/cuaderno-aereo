@@ -228,11 +228,15 @@ De dónde salen:
   italiano, que los deja en inglés.
 - El principio de la subida, de aerialhoop.blogspot.com; las corvas y los equilibrios, de Aerial
   Hoop Flow; la amazona, de Aerial Practice; y la entrada de la vela, de Aerial Notes.
-- Del molinillo no ha salido ninguna fuente propia de aro: los pasos son los del trapecio.
+- La forma de la vela, de la gacela y de los dos equilibrios, dónde van las manos en el molinillo
+  y las salidas, de los vídeos de The Circus Dictionary, vistos en imágenes sueltas y contados con
+  palabras propias. La gacela con una pierna estirada y la rodilla abrazada, la del manual, va como
+  variante. Los demás pasos del molinillo son los del trapecio.
 
-La salida del nido y la de la vela, la bajada y la salida de la amazona, y las manos y la frenada
-del molinillo están en la ficha como «Por completar con mi profe». La subida y el molinillo van
-sin `italiano`. **Falta que las revise alguien que enseñe aro.**
+Lo que solo sale de los vídeos (las salidas, la entrada al equilibrio frontal desde sentada, el
+enganche de las piernas en la gacela y el sitio de las manos en el molinillo) va en la ficha como
+«Por confirmar con mi profe», igual que la bajada de la amazona; hacia dónde miran las palmas y cómo
+se frena el molinillo, como «Por completar con mi profe». La subida y el molinillo van sin `italiano`. **Falta que las revise alguien que enseñe aro.**
 
 En los dibujos, la pieza `aro` lleva el centro, el radio y cuánto está girado: 0, de frente; 90,
 de canto. `ARO` y `ARO_FRENTE` lo dan ya colgado, con la barra de abajo a la altura que digas.
