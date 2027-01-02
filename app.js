@@ -483,12 +483,10 @@ const otroLado = j => j.endsWith('I') ? j.slice(0, -1) + 'D' : j.endsWith('D') ?
 
 // Una figura como la ve el maniquí: lo que cada fotograma lleva en `maniqui` (ver dibujos.js),
 // encima de lo demás. Si trae su propia postura, no hereda ni la espalda ni la profundidad.
-function paraManiqui(fig) {
-  const fotogramas = fig.fotogramas.map(({ maniqui: m, ...f }) => !m ? f : m.cadera
-    ? { ...f, espalda: undefined, profundidad: undefined, ...m }
-    : { ...f, ...m, profundidad: { ...f.profundidad, ...m.profundidad } });
-  return { ...fig, fotogramas };
-}
+const fotogramaManiqui = ({ maniqui: m, ...f }) => !m ? f : m.cadera
+  ? { ...f, espalda: undefined, profundidad: undefined, ...m }
+  : { ...f, ...m, profundidad: { ...f.profundidad, ...m.profundidad } };
+const paraManiqui = fig => ({ ...fig, fotogramas: fig.fotogramas.map(fotogramaManiqui) });
 
 function telaEntre([tipo, a], [, b], k, espejo) {
   if (espejo && k >= .5) a = telaEnEspejo(a); else if (espejo) b = telaEnEspejo(b);
@@ -522,8 +520,14 @@ function agarraAlgo(f, piezas, mano) {
 // Estado del dibujo a una fracción k del camino entre el fotograma i y el j.
 function estadoDibujo(fig, i, j, k) {
   const A = fig.fotogramas[i], B = fig.fotogramas[j];
-  const piezasA = A.aparato || fig.aparato || [];
-  const piezasB = B.aparato || fig.aparato || [];
+  let piezasA = A.aparato || fig.aparato || [], piezasB = B.aparato || fig.aparato || [];
+  // En un combo: una tela sola son las dos juntas, así que al pasar a una figura que las
+  // separa (o al volver), la segunda sale de la primera: `suelta`, cuánto se ha separado.
+  let suelta = null;
+  if (fig.maniqui && piezasA.length !== piezasB.length && [...piezasA, ...piezasB].every(esTela)) {
+    suelta = piezasA.length < piezasB.length ? k : 1 - k;
+    [piezasA, piezasB] = [piezasA, piezasB].map(p => p.length === 1 ? [p[0], ['tela2', p[0][1]]] : p);
+  }
   const conGiro = j > i ? B : A;                       // el fotograma que tiene el giro
   const pose = poseIntermedia(A, B, k, giroEntre(fig, i, j), conGiro.centroGiro || null, conGiro.espejo ?? null);
   // Acroyoga y portes: el portor es otro monigote, que se anima igual. Con `apoyo`
@@ -560,6 +564,7 @@ function estadoDibujo(fig, i, j, k) {
       if (typeof pb === 'string') return typeof pa === 'string' ? pose[pb] : lerpPunto(pa, pose[pb], k);
       return lerpPunto(typeof pa === 'string' ? A[pa] : pa, pb, k);
     })]);
+    if (suelta !== null) aparato[1].push(suelta);
   } else {
     aparato = resolverAparato(piezasB, pose);
   }
@@ -589,7 +594,8 @@ function estadoDibujo(fig, i, j, k) {
     estado.mueve = a.map((v, c) => lerp(v, b[c], k));
     estado.rota = profundidadEntre(A.rota, B.rota, k, espejo);
     estado.vuelta = i === j ? 0 : conGiro.vuelta || 0;
-    estado.suelo = (k < .5 ? A : B).suelo ?? !!fig.suelo;
+    // Cuánto suelo hay: en un combo, al pasar de una figura con suelo a una en el aire, se va poco a poco.
+    estado.suelo = lerp(...[A, B].map(f => +(f.suelo ?? !!fig.suelo)), k);
   }
   if (A.foco && B.foco) {
     const [pa, za, ga, ha] = A.foco, [pb, zb, gb, hb] = B.foco;
@@ -1364,8 +1370,10 @@ const anguloTronco = f => Math.atan2(f.cuello[1] - f.cadera[1], f.cuello[0] - f.
 
 // Al empalmar dos figuras, si el cuerpo cambia mucho de orientación (p. ej. al
 // volver del banco a la llave de cadera) la transición gira en vez de
-// aplastarse. Las extremidades se emparejan del modo que menos deforma.
-function empalme(a, b) {
+// aplastarse. Las extremidades se emparejan del modo que menos deforma. Con
+// `bulto` (el maniquí), cambiarlas de lado solo vale de frente: de perfil, una
+// está delante y la otra detrás, y se vería el salto.
+function empalme(a, b, bulto = false) {
   let giro = anguloTronco(b) - anguloTronco(a);
   giro = ((giro + 180) % 360 + 360) % 360 - 180;
   if (giro === -180) giro = 180;
@@ -1381,7 +1389,8 @@ function empalme(a, b) {
     }
     return suma;
   }, 0);
-  return { giro, espejo: coste(true) < coste(false) };
+  const deFrente = f => distancia(f.hombroI || f.cuello, f.hombroD || f.cuello) > 6;
+  return { giro, espejo: (!bulto || (deFrente(a) && deFrente(b))) && coste(true) < coste(false) };
 }
 
 // Une los fotogramas de todas las figuras del combo en un solo dibujo. Cada
@@ -1402,7 +1411,7 @@ function dibujoCombo(pasos) {
       // Solo la primera figura puede empezar desde el suelo; las demás van en el
       // aire. Las de suelo (`deSuelo`: acroyoga, portes, banquina, acrobacias y verticales) lo llevan siempre.
       const deSuelo = !!APARATOS[paso.t.aparato].deSuelo;
-      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!fig.suelo) };
+      const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!(f.suelo ?? fig.suelo)) };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;
       // Hay dibujos sin hombros; al empalmarlos con otros que atan el aparato al
       // hombro, cuentan como si estuvieran en el cuello.
@@ -1413,8 +1422,12 @@ function dibujoCombo(pasos) {
         if (giroPortor) fr.giroPortor = giroPortor;
         if (centroGiro) fr.centroGiro = centroGiro;
       } else if (fotogramas.length) {
-        const e = empalme(fotogramas[fotogramas.length - 1], fr);
-        if (e) Object.assign(fr, e);
+        const antes = fotogramas[fotogramas.length - 1];
+        // El maniquí puede llevar otra postura (ver dibujos.js): su giro sale de ella.
+        const { giro, centroGiro, vuelta, ...m } = f.maniqui || {};
+        const suyo = empalme(fotogramaManiqui(antes), fotogramaManiqui({ ...fr, maniqui: m }), true);
+        Object.assign(fr, empalme(antes, fr));
+        fr.maniqui = { ...m, giro: suyo?.giro, espejo: suyo?.espejo };
       }
       fotogramas.push(fr);
       info.push({ n, paso, i, total: fig.fotogramas.length, numFig });
@@ -1422,7 +1435,7 @@ function dibujoCombo(pasos) {
   });
   // Si alguna figura necesita un lienzo más alto, el combo entero lo usa.
   const alto = Math.max(240, ...pasos.map(p => DIBUJOS[p.t.id].alto || 240));
-  return { fig: { fotogramas, alto }, info };
+  return { fig: { fotogramas, alto, maniqui: true }, info };
 }
 
 // Reproductor del combo entero, sincronizado con la lista del combo. Se para
@@ -1446,7 +1459,8 @@ function montarCombo(pasos, ol, aparato, visible) {
       else texto.replaceChildren(icono('vuelta'), `Vuelve a ${paso.t.nombre.toLowerCase()}`);
     },
     visible: () => r.wrap.isConnected && visible(),
-    pausa: 700
+    pausa: 700,
+    ...(aparato === 'cuerda' && { arriba: 'Cuerda de arriba' })
   });
   r.wrap.classList.add('dibujo-combo');
   r.wrap.style.setProperty('--ap', `var(--${aparato})`);

@@ -293,6 +293,8 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dib-lienzo canvas:active{cursor:grabbing}
 /* El maniquí (maniqui.js) trae su propio fondo: más grande y con esquinas redondas */
 .con-maniqui .dib-lienzo canvas{max-width:340px;border-radius:10px}
+/* En un combo, en el móvil, que quepan también los botones encima de la barra de abajo */
+@media (max-width:480px){.dibujo-combo.con-maniqui .dib-lienzo canvas{max-width:260px}}
 .dib-modo{position:absolute;top:10px;right:10px;font:inherit;font-size:var(--t-xs);font-weight:700;letter-spacing:.4px}
 .dib-modos{display:flex;gap:2px;margin-bottom:10px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .dib-modos button{min-width:64px;min-height:44px;padding:0 14px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:var(--t-s);font-weight:600;cursor:pointer}

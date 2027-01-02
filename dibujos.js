@@ -63,7 +63,7 @@
 // lado (p. ej. la gacela, sentada de lado en la barra mirando a la izquierda),
 // lleva esto para que el pelo no le tape la cara.
 // Además del plano y del 3D, todas las figuras se ven con el maniquí de madera (maniqui.js), y
-// la ficha abre con él. Lo activa dibujos-maniqui.js, que también lleva los recorridos de las telas.
+// la ficha y los combos abren con él. Lo activa dibujos-maniqui.js, que también lleva los recorridos de las telas.
 // `maniqui: { … }` (opcional, en un fotograma): lo que cambia ahí solo para el maniquí, que
 // abulta más que el monigote y enseña por dónde pasa la tela. Puede llevar cualquier campo del
 // fotograma: `aparato` (con 'tela', ver «Envolturas»), `flexion`, `profundidad` (se suma a la que
