@@ -191,18 +191,18 @@ const Maniqui = (() => {
   // El antebrazo y la mano. Abierta, la palma con los dedos juntos y el pulgar aparte.
   // Agarrando, la cuerda cruza la palma, que queda a un lado (el de fuera, o encima de una
   // barra); los dedos pasan por delante y vuelven, y el pulgar cierra por el otro lado.
-  // `cierra` va de 0 a 1.
+  // `cierra` va de 0 a 1. `palma`: a qué lado del aro queda la palma (en la rueda Cyr).
   // Con `apoya` ({ n, dedos, peso }), la palma abierta va plana contra lo que tiene debajo (`n`, hacia
   // fuera de esa superficie); con `yemas`, solo tocan las puntas de los dedos, a esa altura.
-  function mano(codo, m, { eje = [0, 1, 0], radio = 1.5, cierra, apoya, yemas, lazo }, L, s, hacia) {
+  function mano(codo, m, { eje = [0, 1, 0], radio = 1.5, cierra, apoya, yemas, lazo, palma }, L, s, hacia) {
     const d = unit(resta(m, codo)), e0 = unit(eje), R = radio + 1;
     // De qué mano se trata: dónde queda el pulgar respecto a los dedos y la palma.
     const diestra = punto(cruz(L.frente, L.T), L.H) * s > 0 ? 1 : -1;
     // Hacia dónde apuntan los dedos: siguen al antebrazo y, si este va a lo largo de la
     // cuerda (colgada) o empuja hacia abajo una barra (apoyo), hacia delante. Con el codo por
     // delante de la cuerda, no: la muñeca quedaría al otro lado y el antebrazo la cruzaría.
-    const vertical = Math.abs(e0[1]) > .7;
-    const dedos = perpendicular(suma(d, L.frente, vertical ? .9 * limitar(1 + punto(d, L.frente) * 4, 0, 1) : 3 * limitar(-d[1] * 2 - .4, 0, 1)), e0);
+    const vertical = !palma && Math.abs(e0[1]) > .7;
+    const dedos = perpendicular(palma ? suma(d, L.frente, .2) : suma(d, L.frente, vertical ? .9 * limitar(1 + punto(d, L.frente) * 4, 0, 1) : 3 * limitar(-d[1] * 2 - .4, 0, 1)), e0);
     let dorso;
     if (vertical) {
       // En una cuerda o una tela, el pulgar va arriba, y eso decide a qué lado queda la palma.
@@ -210,7 +210,7 @@ const Maniqui = (() => {
     } else {
       // En una barra, el dorso queda arriba si se apoya, y hacia el cuerpo si cuelga de ella.
       dorso = cruz(e0, dedos);
-      if (punto(dorso, suma([0, 1, 0], L.frente, -.4)) < 0) dorso = por(dorso, -1);
+      if (punto(dorso, palma || suma([0, 1, 0], L.frente, -.4)) < 0) dorso = por(dorso, -1);
     }
     const plana = apoya ? apoya.peso : yemas !== undefined ? 1 : 0;
     const muneca = mix(suma(m, d, -4.4 * (1 - plana)), suma(suma(m, dorso, R + 1.2), suma(por(d, .6), dedos, .4), -5.4), cierra);

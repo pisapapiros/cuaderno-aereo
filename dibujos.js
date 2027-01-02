@@ -84,6 +84,27 @@
 // adelantadas, un brazo que abre el pecho hacia atrás… La animación lo
 // interpola como el resto.
 //
+// Rueda Cyr: la figura se dibuja quieta y de frente (o de canto), y los giros se
+// dicen aparte. La pieza `['rueda', centro, [giro, vuelco]]` es el aro: `giro`
+// es cuánto está girado respecto al plano del dibujo (0, de frente; 90, de
+// canto). En el fotograma, además:
+//   gira: 180     grados que giran figura y rueda alrededor de la vertical
+//                   desde el fotograma anterior. Positivo, hacia la izquierda de
+//                   la figura. Se van sumando: la rueda se ve más o menos
+//                   ovalada, o como una línea, según por dónde vaya.
+//   inclina: 10     cuánto está inclinada la rueda, con la figura dentro:
+//                   positivo, hacia delante; negativo, hacia atrás.
+//   rodar: -90      grados que rueda el aro por el suelo desde el fotograma
+//                   anterior, en el sentido de las agujas del reloj. Se nota en
+//                   las uniones de sus cinco tramos. Si el cuerpo rueda con él,
+//                   va con `giro` (ver `rodada`, en «Rueda Cyr»).
+//   avance: 120     cuánto avanza por el suelo desde el anterior (en las ruedas
+//                   en línea recta): la rueda se queda en su sitio y corre el suelo.
+//   orbita: 46      radio del círculo por el que va la rueda mientras da la vuelta.
+// Las manos y los pies que están en el aro en los dos fotogramas no se sueltan
+// en la transición. La parte del aro que queda por delante del cuerpo se pinta
+// encima, también en 3D.
+//
 // Acroyoga y portes: dos monigotes. El fotograma es el ágil (quien vuela, como en el
 // resto de figuras) y lleva el portor (la base) en `portor`, otra pose hecha
 // con `postura()`. El portor se pinta en el color del aparato, sin pelo en 3D,
@@ -919,6 +940,72 @@ const pinoPerfil = r => postura({ fijo: ['manoI', [100, 236]], tronco: 0, brazoI
 // Pino de frente, con las manos a la anchura de los hombros.
 const pinoFrente = r => postura({ frente: true, en: [100, 131], tronco: 0, cabeza: 0, brazoI: [-3, -3], brazoD: [3, 3],
   piernaI: [181, 181], piernaD: [179, 179], ...r });
+
+// ---------- Rueda Cyr ----------
+//
+// La rueda mide un poco más que la figura de pie (en la vida real, la altura más
+// 13-15 cm) y va siempre centrada en (100, 154), apoyada en el suelo. Las poses
+// se dibujan de frente o de canto:
+//
+// - De frente (`ruedaCyr()`): la figura está abierta en el plano de la rueda, con
+//   las manos y los pies en el aro (`enRueda(ángulo)`, como en `postura`: 0 abajo,
+//   90 a la derecha, 180 arriba). Para rodar (ruedas, monedas, palomas),
+//   `rodada(g, pose)` gira la pose ya hecha alrededor del centro.
+// - De canto (`ruedaCyr(90)`): la figura va de perfil y mira a través de la
+//   rueda, que se ve como una línea. Las dos manos van en x = 100, una a cada
+//   lado del aro: la I hacia quien mira y la D hacia el fondo. Cuanto más abajo
+//   agarran, más se separan, así que el hombro tiene que quedar más cerca.
+//
+// Girar no se dibuja: lo hace `gira`. Se gira hacia la izquierda de la
+// figura, así que su mano y su pie derechos son los del lado I. En la media
+// vuelta adelante la rueda se inclina hacia delante (`inclina` positivo) y el
+// peso va al pie derecho; en la media vuelta atrás, hacia atrás y al izquierdo.
+// Es lo que hace una moneda: con `inclina` y `gira` positivos, rueda en el
+// sentido contrario a las agujas del reloj (`rodar` negativo), y al revés si se
+// inclina hacia atrás. Cuanto más tumbada, más rueda en cada vuelta: unos
+// 360° × seno(inclina), si el centro no se mueve del sitio.
+
+const RUEDA_R = 80;
+const ruedaCyr = (giro = 0, x = 100) => [['rueda', [x, 154], [giro, 0]]];
+const enRueda = (a, canto) => [canto ? 100 : 100 + RUEDA_R * Math.sin(a * Math.PI / 180), 154 + RUEDA_R * Math.cos(a * Math.PI / 180)];
+
+// De frente en la rueda: `manos` y `pies` son sus ángulos en el aro, [I, D].
+const cyr = ({ manos = [-138, 138], pies = [-18, 18], en = [100, 165], ...r } = {}) => postura({ frente: true, en,
+  brazoI: [enRueda(manos[0]), -90], brazoD: [enRueda(manos[1]), 90], piernaI: [enRueda(pies[0]), -90], piernaD: [enRueda(pies[1]), 90],
+  aparato: ruedaCyr(), ...r });
+// En la media vuelta adelante (el peso en el pie derecho, el lado I) y atrás.
+const cyrAdelante = r => cyr({ pies: [0, 38], manos: [-126, 146], en: [102, 168], tronco: 185, inclina: 10, ...r });
+const cyrAtras = r => cyr({ pies: [-38, 0], manos: [-146, 126], en: [98, 168], tronco: 175, inclina: -10, ...r });
+// Centrada: piernas estiradas, de puntillas y la rueda vertical.
+const cyrCentrada = r => cyr({ pies: [-21, 21], manos: [-142, 142], en: [100, 163], ...r });
+// De perfil, mirando a la derecha a través de la rueda.
+const cyrCanto = ({ manos = [135, 135], pies = [12, 12], en = [97, 166], ...r } = {}) => postura({ en,
+  brazoI: [enRueda(manos[0], 1), 0], brazoD: [enRueda(manos[1], 1), 0], piernaI: [enRueda(pies[0], 1), 90], piernaD: [enRueda(pies[1], 1), 90],
+  aparato: ruedaCyr(90), ...r });
+// De perfil en el plano de la rueda: un pie delante y otro detrás.
+const cyrPerfil = ({ manos = [145, 190], pies = [28, -20], en = [106, 167], ...r } = {}) => postura({ en,
+  brazoI: [enRueda(manos[0]), 0], brazoD: [enRueda(manos[1]), 0], piernaI: [enRueda(pies[0]), 90], piernaD: [enRueda(pies[1]), 90],
+  aparato: ruedaCyr(), ...r });
+// Gira una pose `g` grados (en el sentido de las agujas del reloj) alrededor del centro de la rueda.
+const rodada = (g, pose) => {
+  const s = Math.sin(g * Math.PI / 180), c = Math.cos(g * Math.PI / 180), p = { ...pose };
+  for (const j in p) {
+    if (!/^(cabeza|cuello|cadera|espalda|(hombro|codo|mano|rodilla|pie)[ID])$/.test(j)) continue;
+    const dx = p[j][0] - 100, dy = p[j][1] - 154;
+    p[j] = [100 + dx * c - dy * s, 154 + dx * s + dy * c].map(n => Math.round(n * 10) / 10);
+  }
+  return p;
+};
+// Colgada de los brazos estirados, con las pantorrillas recogidas atrás.
+const cyrColgada = r => cyr({ en: [100, 177], manos: [-142, 142], piernaI: [-8, -4, 1, .4], piernaD: [8, 4, 1, .4], ...r });
+// Colgada con los brazos doblados, hecha una bola: las rodillas vienen hacia delante.
+const cyrBola = r => cyr({ en: [100, 150], manos: [-156, 156], piernaI: [-58, 26, .6, .75], piernaD: [58, -26, .6, .75], ...r });
+// Superman: colgada del aro, con el cuerpo estirado hacia atrás.
+const cyrSuperman = r => postura({ en: [62, 162], tronco: 150, cabeza: 135, arco: 7, brazoI: [enRueda(150, 1), 90], brazoD: [enRueda(150, 1), 90],
+  piernaI: [-48, -56], piernaD: [-46, -54], aparato: ruedaCyr(90), ...r });
+// Cabeza abajo sobre la mano derecha (I); la otra, en el aro, y los pies arriba.
+const cyrInvertida = r => cyr({ frente: 'al reves', tronco: 0, en: [96, 130], manos: [0, -46], brazoI: [enRueda(0), 90], brazoD: [enRueda(-46), -90],
+  piernaI: [enRueda(150), 90], piernaD: [enRueda(-162), -90], ...r });
 
 const DIBUJOS = {
 
@@ -4400,6 +4487,590 @@ const DIBUJOS = {
         brazoI: [[60, 226], 180], brazoD: [[58, 226], 180] }),
       // 4. Los pies llegan debajo del cuerpo: cae en cuclillas, con los brazos al frente.
       aterrizaje(142, { giro: 122, tronco: 160, piernaI: [78, -18], piernaD: [76, -20] })
+    ]
+  },
+
+  // ---------- Rueda Cyr ----------
+
+  'cyr-entrada': {
+    suelo: true,
+    fotogramas: [
+      // 1. De pie detrás de la rueda, casi vertical, con los brazos en alto.
+      cyr({ en: [100, 167], piernaI: [[88, 237], -90], piernaD: [[112, 237], 90], inclina: 4 }),
+      // 2. El pie derecho, en la rueda, donde toca el suelo.
+      cyr({ en: [104, 168], piernaI: [enRueda(0), -90], piernaD: [[122, 237], 90], inclina: 4 }),
+      // 3. Con el otro pie, empuja el suelo: la rueda gira como una peonza.
+      cyr({ manos: [-135, 140], en: [104, 171], tronco: 184, piernaI: [enRueda(0), -90], piernaD: [[137, 235], 90], inclina: 8, gira: 60 }),
+      // 4. Sube ese pie a la rueda, separado del otro, y déjate llevar.
+      cyrAdelante({ gira: 300 })
+    ]
+  },
+  'cyr-entrada-detras': {
+    suelo: true,
+    fotogramas: [
+      // 1. De espaldas a la rueda, que gira sola detrás de ti.
+      postura({ en: [142, 166], brazoI: [-12, 0], brazoD: [6, 12], piernaI: [4, 0], piernaD: [-4, -2], aparato: ruedaCyr(-80) }),
+      // 2. Lleva los brazos atrás y cógela cuando pasa.
+      postura({ en: [121, 166], tronco: 178, brazoI: [enRueda(145, 1), -90], brazoD: [enRueda(145, 1), -90],
+        piernaI: [[117, 237], 90], piernaD: [[128, 237], 90], aparato: ruedaCyr(90) }),
+      // 3. Un pie atrás, en la rueda, donde toca el suelo.
+      postura({ en: [112, 166], tronco: 178, brazoI: [enRueda(148, 1), -90], brazoD: [enRueda(148, 1), -90],
+        piernaI: [enRueda(0, 1), 90], piernaD: [[126, 237], 90], aparato: ruedaCyr(90), gira: 150 }),
+      // 4. El otro, y a vals.
+      cyr({ inclina: 5, gira: 210 })
+    ]
+  },
+  'cyr-vals': {
+    suelo: true,
+    portada: 1,
+    fotogramas: [
+      // 1. Postura: pies en el aro, brazos en alto y la rueda un poco inclinada hacia delante.
+      cyr({ inclina: 5 }),
+      // 2. Media vuelta adelante: el peso en el pie derecho.
+      cyrAdelante({ gira: 60, rodar: -18 }),
+      // 3. Media vuelta atrás: el peso pasa al izquierdo.
+      cyrAtras({ gira: 180, rodar: 36 }),
+      // 4. Otra vez al derecho, y así: un metrónomo.
+      cyr({ inclina: 5, gira: 120, rodar: -18 })
+    ]
+  },
+  'cyr-vals-pies-juntos': {
+    suelo: true,
+    fotogramas: [
+      // 1. Vals pequeño.
+      cyr({ inclina: 5 }),
+      // 2. En la media vuelta adelante, el pie izquierdo llega junto al derecho.
+      cyr({ pies: [-3, 12], en: [101, 167], inclina: 8, gira: 60, rodar: -6 }),
+      // 3. En la media vuelta atrás, dobla las rodillas: la rueda se mueve con las piernas y los brazos.
+      cyr({ pies: [-4, 4], en: [100, 176], manos: [-143, 143], inclina: -8, gira: 180, rodar: 6 }),
+      // 4. Estira y sigue.
+      cyr({ pies: [-4, 4], en: [100, 164], inclina: 6, gira: 120 })
+    ]
+  },
+  'cyr-vals-un-brazo': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals.
+      cyr({ inclina: 5 }),
+      // 2. La mano que se queda va hacia lo alto de la rueda.
+      cyr({ manos: [-138, 166], en: [99, 166], inclina: 8, gira: 60, rodar: -10, pies: [-8, 28] }),
+      // 3. Suelta la otra y ábrela a un lado.
+      cyr({ manos: [0, 166], brazoI: [-104, -98], en: [99, 167], tronco: 184, pies: [-30, 6], inclina: -8, gira: 180, rodar: 22 }),
+      // 4. Las piernas siguen con el vals.
+      cyr({ manos: [0, 166], brazoI: [-110, -104], en: [99, 166], tronco: 183, inclina: 5, gira: 120, rodar: -12 })
+    ]
+  },
+  'cyr-vals-cruzado': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals con los pies juntos.
+      cyr({ pies: [-5, 5], inclina: 5 }),
+      // 2. Media vuelta adelante: el izquierdo, en el centro.
+      cyr({ pies: [-16, 2], en: [99, 166], inclina: 8, gira: 60 }),
+      // 3. Al cambiar, el derecho cruza por detrás y coge el peso.
+      cyr({ pies: [20, -3], en: [104, 167], inclina: -7, gira: 180 }),
+      // 4. Ahora cruza el izquierdo.
+      cyr({ pies: [3, -20], en: [96, 167], inclina: 7, gira: 120 })
+    ]
+  },
+  'cyr-developpe': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals.
+      cyr({ inclina: 5 }),
+      // 2. Media vuelta atrás: la rodilla derecha sube al pecho.
+      cyrCanto({ pies: [0, 4], piernaI: [112, 8], inclina: -6, gira: -20 }),
+      // 3. Media vuelta adelante: la pierna se estira por dentro de la rueda.
+      cyrCanto({ pies: [0, 4], piernaI: [98, 96], tronco: 183, en: [99, 166], inclina: 8, gira: 180 }),
+      // 4. Los dos pies en la rueda y centra.
+      cyrCentrada({ gira: 210 })
+    ]
+  },
+  'cyr-flores': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals con las piernas abiertas.
+      cyr({ pies: [-34, 34], en: [100, 167], inclina: 5 }),
+      // 2. Media vuelta adelante: la mano derecha baja por la rueda.
+      cyr({ pies: [-10, 55], manos: [-80, 180], en: [102, 171], tronco: 215, inclina: 12, gira: 60, rodar: -24 }),
+      // 3. Dobla la pierna derecha y la mano izquierda baja al suelo, hacia ese pie.
+      //    El tronco queda horizontal, y la otra pierna, estirada atrás hasta la rueda.
+      cyrPerfil({ manos: [-74, 0], brazoD: [enRueda(-21), -90], piernaI: [enRueda(0), -90], piernaD: [enRueda(76), 0],
+        en: [122, 170], tronco: 282, cabeza: 262, miraAlOtroLado: true, inclina: 14, gira: 120, rodar: -10 }),
+      // 4. Media vuelta atrás: el cuerpo se abre entero.
+      cyr({ pies: [-50, 6], manos: [-165, 118], en: [98, 172], tronco: 165, inclina: -12, gira: 180, rodar: 50 })
+    ]
+  },
+  'cyr-bandera': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals con las piernas abiertas.
+      cyr({ pies: [-28, 28], en: [100, 167], inclina: 5 }),
+      // 2. Sobre el pie derecho, sueltan a la vez la mano y el pie izquierdos.
+      cyr({ pies: [0, 0], manos: [176, 0], en: [103, 168], tronco: 173, piernaD: [75, -15], brazoD: [50, 130], inclina: 10, gira: 60, rodar: -20 }),
+      // 3. La pierna y el brazo se abren y el tronco se aleja: la bandera.
+      cyr({ pies: [0, 0], manos: [160, 0], en: [105, 173], tronco: 138, cabeza: 130, piernaD: [84, 84], brazoD: [100, 96], inclina: -6, gira: 160 }),
+      // 4. Vuelven a la rueda y sigue el vals.
+      cyr({ inclina: 5, gira: 140, rodar: 20 })
+    ]
+  },
+  'cyr-spin': {
+    suelo: true,
+    fotogramas: [
+      // 1. Vals amplio, para coger velocidad.
+      cyr({ pies: [-30, 30], en: [100, 168], inclina: 8 }),
+      // 2. Empuja de un pie al otro.
+      cyrAdelante({ pies: [-6, 44], en: [103, 170], inclina: 9, gira: 60, rodar: -16 }),
+      // 3. Sube a puntillas con las piernas estiradas: la rueda y el cuerpo se enderezan a la vez.
+      cyrCentrada({ gira: 300, rodar: 16 }),
+      // 4. Aguanta: gira sobre un punto.
+      cyrCentrada({ gira: 360 })
+    ]
+  },
+  'cyr-spin-perfil': {
+    suelo: true,
+    fotogramas: [
+      // 1. Centrada de frente.
+      cyrCentrada(),
+      // 2. Un cuarto de giro de pies, cadera y hombros, sin salir de la rueda.
+      cyrPerfil({ gira: 180 }),
+      // 3. La mano libre pasa detrás de la otra, encima de la cabeza.
+      cyrPerfil({ manos: [168, 190], gira: 180 }),
+      // 4. Aguanta el giro de perfil.
+      cyrPerfil({ gira: 360 })
+    ]
+  },
+  'cyr-media-vuelta': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada.
+      cyrCentrada(),
+      // 2. La mano derecha, en lo alto de la rueda.
+      cyrCentrada({ manos: [180, 142], gira: 360 }),
+      // 3. Suelta la izquierda: la rueda sigue y el cuerpo se queda.
+      cyrCentrada({ manos: [180, 0], pies: [0, 0], brazoD: [75, 155], piernaD: [enRueda(14, 1), 90], aparato: ruedaCyr(80) }),
+      // 4. La mano y el pie izquierdos la cogen por el otro lado.
+      cyrCentrada({ manos: [180, 142], pies: [0, 21], aparato: ruedaCyr(180) }),
+      // 5. Recoloca la mano de arriba y sigue girando.
+      cyrCentrada({ aparato: ruedaCyr(180), gira: 360 })
+    ]
+  },
+  'cyr-vuelta-un-pie': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada, con la mano derecha en lo alto, en agarre cubital.
+      cyrCentrada({ manos: [180, 142], pies: [0, 24] }),
+      // 2. Suelta la mano y el pie izquierdos.
+      cyrCentrada({ manos: [180, 0], pies: [0, 0], brazoD: [100, 130], piernaD: [62, -62], aparato: ruedaCyr(30) }),
+      // 3. La rueda pasa entera alrededor, sobre el pie derecho.
+      cyrCentrada({ manos: [180, 0], pies: [0, 0], brazoD: [70, 150], piernaD: [62, -62], aparato: ruedaCyr(195) }),
+      // 4. Cuando llega, la mano y el pie vuelven al aro.
+      cyrCentrada({ manos: [180, 142], pies: [0, 24], aparato: ruedaCyr(360) }),
+      // 5. Recoloca la mano y sigue.
+      cyrCentrada({ aparato: ruedaCyr(360), gira: 360 })
+    ]
+  },
+  'cyr-medio-giro': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada.
+      cyrCentrada(),
+      // 2. La mano izquierda, en lo alto, y el peso en el pie izquierdo.
+      cyrCentrada({ manos: [-142, 180], pies: [-24, 0], gira: 180 }),
+      // 3. Suelta la mano y el pie derechos: el cuerpo adelanta a la rueda.
+      cyrCentrada({ manos: [0, 180], pies: [0, 0], brazoI: [-70, -140], piernaI: [-62, 62], aparato: ruedaCyr(-80), gira: 140 }),
+      // 4. Media vuelta de más: la mano y el pie la cogen por el otro lado.
+      cyrCentrada({ manos: [-142, 180], pies: [-24, 0], aparato: ruedaCyr(-180), gira: 220 }),
+      // 5. Recoloca la mano y sigue.
+      cyrCentrada({ aparato: ruedaCyr(-180), gira: 180 })
+    ]
+  },
+  'cyr-giro-suspension': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada, con la mano izquierda en lo alto, en agarre cubital.
+      cyrCentrada({ manos: [-142, 180], pies: [-12, 12] }),
+      // 2. Dobla las piernas hasta colgar del brazo estirado.
+      cyrCentrada({ manos: [-123, 180], en: [93, 178], pies: [-12, 10], gira: 180 }),
+      // 3. Suelta la otra mano y los pies: el cuerpo gira más deprisa que la rueda.
+      cyrBola({ manos: [0, 180], en: [93, 178], brazoI: [-25, 60], aparato: ruedaCyr(-180), gira: 360 }),
+      // 4. Una vuelta entera y los pies y la mano vuelven al aro.
+      cyrCentrada({ manos: [-123, 180], en: [93, 178], pies: [-12, 10], aparato: ruedaCyr(-360), gira: 360 }),
+      // 5. Empuja con las piernas y arriba.
+      cyrCentrada({ aparato: ruedaCyr(-360), gira: 180 })
+    ]
+  },
+  'cyr-caminar': {
+    suelo: true,
+    fotogramas: [
+      // 1. De perfil, las dos manos arriba, un pie en el suelo y el otro delante.
+      cyrPerfil({ pies: [38, 0], manos: [168, 190], en: [101, 167] }),
+      // 2. Empuja la rueda hacia delante: el pie de delante baja al suelo.
+      cyrPerfil({ pies: [0, -38], manos: [150, 172], en: [99, 167], rodar: 38, avance: 53 }),
+      // 3. El de atrás pasa delante y cambia la mano.
+      cyrPerfil({ pies: [-38, 38], manos: [190, 152], en: [100, 167], rodar: 38, avance: 53 }),
+      // 4. Y otra vez: un paso, una mano.
+      cyrPerfil({ pies: [38, 0], manos: [168, 190], en: [101, 167], rodar: 38, avance: 53 })
+    ]
+  },
+  'cyr-glissades': {
+    suelo: true,
+    portada: 1,
+    fotogramas: [
+      // 1. Vals.
+      cyr({ inclina: 5 }),
+      // 2. Media vuelta atrás: los pies al suelo, el izquierdo detrás, doblado, y el derecho delante, estirado.
+      cyrCanto({ manos: [150, 150], en: [95, 175], tronco: 177, piernaI: [[134, 235], 90], piernaD: [[80, 236], 90], inclina: -7, gira: -25 }),
+      // 3. Media vuelta adelante: se estira el de detrás y se dobla el de delante.
+      cyrCanto({ manos: [150, 150], en: [100, 175], tronco: 183, piernaI: [[114, 236], 90], piernaD: [[63, 235], 90], inclina: 7, gira: 180 }),
+      // 4. Y así, deslizando el pie de la pierna estirada.
+      cyrCanto({ manos: [150, 150], en: [95, 175], tronco: 177, piernaI: [[134, 235], 90], piernaD: [[80, 236], 90], inclina: -7, gira: 180 })
+    ]
+  },
+  'cyr-colgada': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada, con las manos más juntas.
+      cyrCentrada({ manos: [-150, 150] }),
+      // 2. Dobla las piernas.
+      cyr({ pies: [-16, 16], manos: [-156, 156], en: [100, 175], gira: 60 }),
+      // 3. Salta y tira: colgada con los brazos doblados, hecha una bola.
+      cyrBola({ gira: 300 }),
+      // 4. Aguanta el giro.
+      cyrBola({ gira: 360 }),
+      // 5. Los dos pies a la vez, de vuelta a la rueda.
+      cyrCentrada({ manos: [-150, 150], gira: 360 })
+    ]
+  },
+  'cyr-vals-colgado': {
+    suelo: true,
+    portada: 1,
+    fotogramas: [
+      // 1. Vals con los pies juntos y las piernas dobladas, casi colgando.
+      cyrColgada({ piernaI: [enRueda(-5), -90], piernaD: [enRueda(5), 90], inclina: 5 }),
+      // 2. Los pies dejan la rueda; media vuelta adelante.
+      cyrColgada({ manos: [-135, 154], en: [98, 177], tronco: 181, inclina: 10, gira: 60, rodar: -12 }),
+      // 3. Media vuelta atrás, tirando con el otro brazo.
+      cyrColgada({ manos: [-154, 135], en: [102, 177], tronco: 179, inclina: -10, gira: 180, rodar: 24 }),
+      // 4. Sigue el ritmo con los brazos y el abdomen.
+      cyrColgada({ inclina: 5, gira: 120, rodar: -12 })
+    ]
+  },
+  'cyr-superman': {
+    suelo: true,
+    fotogramas: [
+      // 1. Centrada y vertical.
+      cyrCentrada({ manos: [-150, 150] }),
+      // 2. La primera pierna se va atrás.
+      cyrCanto({ manos: [150, 150], en: [93, 168], tronco: 172, pies: [0, 8], piernaI: [-42, -50], gira: -20 }),
+      // 3. La otra la alcanza: el cuerpo en arco, abierto desde los hombros.
+      cyrSuperman({ gira: 180 }),
+      // 4. Déjate llevar por el giro.
+      cyrSuperman({ gira: 180 })
+    ]
+  },
+  'cyr-axilas': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada, con las manos juntas arriba.
+      cyrCentrada({ manos: [-158, 158] }),
+      // 2. Dobla las piernas.
+      cyr({ pies: [-18, 18], manos: [-160, 160], en: [100, 175], gira: 60 }),
+      // 3. Salta y pasa los codos por encima de la rueda: queda bajo las axilas.
+      postura({ frente: true, en: [100, 119], brazoI: [-78, 22], brazoD: [78, -22], piernaI: [-4, -2], piernaD: [4, 2], aparato: ruedaCyr(), gira: 300 }),
+      // 4. Aprieta el aro con los brazos y aguanta el giro.
+      postura({ frente: true, en: [100, 119], brazoI: [-78, 22], brazoD: [78, -22], piernaI: [-2, -1], piernaD: [2, 1], aparato: ruedaCyr(), gira: 360 }),
+      // 5. Baja por los brazos hasta los pies.
+      cyrCentrada({ manos: [-150, 150], gira: 360 })
+    ]
+  },
+  'cyr-codo': {
+    suelo: true,
+    portada: 3,
+    fotogramas: [
+      // 1. Centrada.
+      cyrCentrada(),
+      // 2. Un brazo pasa por encima de la rueda.
+      cyrCentrada({ manos: [-142, 172], en: [97, 164], gira: 60 }),
+      // 3. El codo se engancha en lo alto y las piernas se recogen.
+      cyrBola({ manos: [-138, 0], en: [93, 154], brazoD: [176, 14], gira: 300 }),
+      // 4. Suelta la otra mano: cuelgas del codo, debajo de la rueda.
+      cyrBola({ manos: [0, 0], en: [94, 154], brazoI: [-84, -92], brazoD: [176, 14], gira: 360 }),
+      // 5. Coge la rueda y baja los pies.
+      cyrCentrada({ gira: 360 })
+    ]
+  },
+  'cyr-bola': {
+    suelo: true,
+    portada: 3,
+    fotogramas: [
+      // 1. Superman.
+      cyrSuperman({ gira: -20 }),
+      // 2. Dobla las piernas.
+      cyrSuperman({ en: [73, 168], tronco: 155, piernaI: [20, -100], piernaD: [24, -96], gira: 80 }),
+      // 3. La mano de arriba, justo en lo alto, encima de la cabeza; de perfil.
+      cyrPerfil({ manos: [160, 180], en: [96, 170], tronco: 176, piernaI: [118, -8], piernaD: [110, -14], gira: 300 }),
+      // 4. Suelta la otra mano y agárrate la rodilla: una bola colgada de un brazo.
+      cyrPerfil({ manos: [0, 180], en: [92, 172], tronco: 170, cabeza: 160, arco: -6, brazoI: [[121, 153], -90], piernaI: [124, -6], piernaD: [118, -12], gira: 360 }),
+      // 5. Abre y apoya los pies.
+      cyrPerfil({ manos: [145, 182], gira: 360 })
+    ]
+  },
+  'cyr-escalada': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada.
+      cyrCentrada(),
+      // 2. La mano izquierda baja un poco por su lado; el peso, en el pie derecho.
+      cyrAdelante({ manos: [-150, 126], pies: [0, 34], en: [102, 170], tronco: 180, inclina: 7, gira: 60, rodar: -14 }),
+      // 3. Salta: tira de los brazos y el pie derecho empuja contra el lado de la rueda.
+      cyr({ pies: [-58, 0], manos: [180, 142], en: [87, 151], tronco: 168, piernaD: [52, -30], inclina: 3, gira: 300, rodar: 14 }),
+      // 4. Aguanta una vuelta entera ahí arriba.
+      cyr({ pies: [-58, 0], manos: [180, 142], en: [87, 151], tronco: 168, piernaD: [52, -30], gira: 360 }),
+      // 5. Baja a la posición de inicio.
+      cyrCentrada({ gira: 360 })
+    ]
+  },
+  'cyr-salto-apoyo': {
+    suelo: true,
+    alto: 280,
+    portada: 3,
+    fotogramas: [
+      // 1. Centrada, con los puños un poco hacia delante.
+      cyrCentrada({ manos: [-150, 150] }),
+      // 2. Carga las piernas.
+      cyr({ pies: [-16, 16], manos: [-160, 160], en: [100, 176], gira: 60 }),
+      // 3. Salta recto hacia arriba, con la rueda cerca del cuerpo.
+      cyr({ manos: [-164, 164], en: [100, 122], piernaI: [-4, -2], piernaD: [4, 2], gira: 120 }),
+      // 4. Estira los brazos: en apoyo, con la rueda contra los muslos.
+      cyr({ manos: [-166, 166], en: [100, 77], piernaI: [-2, -1], piernaD: [2, 1], gira: 540 }),
+      // 5. Tras una vuelta, baja con control a la rueda.
+      cyrCentrada({ manos: [-150, 150], gira: 360 })
+    ]
+  },
+  'cyr-picado': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals.
+      cyr({ inclina: 5 }),
+      // 2. Junta las piernas y dobla las rodillas.
+      cyr({ pies: [4, 13], manos: [-143, 138], en: [101, 175], inclina: -7, gira: 180 }),
+      // 3. Media vuelta adelante: empuja la rueda con los pies y lánzate con las manos al suelo.
+      rodada(-86, cyr({ pies: [5, 15], manos: [-143, 143], en: [105, 163], inclina: 16, gira: 150, rodar: -86, giro: -86 })),
+      // 4. Media vuelta atrás: dobla las piernas y sube los brazos y el tronco.
+      cyr({ inclina: -4, gira: 30, rodar: 86, giro: 86 })
+    ]
+  },
+  'cyr-paloma': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals lento.
+      cyr({ inclina: 6 }),
+      // 2. Todo el peso al pie derecho y el cuerpo cae hacia ese lado.
+      rodada(-80, cyr({ pies: [-18, 22], manos: [-140, 140], en: [103, 171], inclina: 14, gira: 70, rodar: -80, giro: -80 })),
+      // 3. La mano derecha empuja la rueda contra el suelo, con los dedos abiertos.
+      rodada(-146, cyr({ pies: [-22, 22], manos: [-140, 140], en: [100, 170], inclina: 12, gira: 100, rodar: -66, giro: -66 })),
+      // 4. Las piernas se estiran y empujan: la rueda pasa por encima de la cabeza.
+      rodada(-250, cyr({ pies: [-27, 27], manos: [-137, 137], en: [100, 162], inclina: -8, gira: 150, rodar: -104, giro: -104 })),
+      // 5. De pie, sigue el vals.
+      rodada(-360, cyr({ inclina: 5, gira: 40, rodar: -110, giro: -110 }))
+    ]
+  },
+  'cyr-flic': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals lento.
+      cyr({ inclina: 5 }),
+      // 2. Media vuelta atrás: siéntate, con el peso en el pie izquierdo.
+      cyr({ pies: [-30, 5], manos: [-154, 154], en: [99, 180], inclina: -8, gira: 120, rodar: 10 }),
+      // 3. Ábrete entera hacia atrás: la mano izquierda llega al suelo con el brazo estirado.
+      rodada(142, cyr({ pies: [-22, 22], manos: [-138, 138], en: [100, 169], inclina: -16, gira: 80, rodar: 132, giro: 142 })),
+      // 4. Cabeza abajo, la mano derecha tira de la rueda y las piernas pasan.
+      rodada(245, cyr({ pies: [-26, 26], manos: [-138, 138], en: [100, 164], inclina: -10, gira: 120, rodar: 103, giro: 103 })),
+      // 5. Dobla las piernas y arriba.
+      rodada(360, cyr({ inclina: 5, gira: 40, rodar: 115, giro: 115 }))
+    ]
+  },
+  'cyr-surfista': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Centrada, con la mano derecha en agarre cubital hacia el otro lado.
+      cyrCentrada({ manos: [176, 142], pies: [-8, 24] }),
+      // 2. Un développé con la pierna izquierda.
+      cyr({ pies: [0, 0], manos: [176, 140], en: [103, 165], tronco: 182, piernaD: [78, 66], inclina: 6, gira: 60, rodar: -8 }),
+      // 3. Cae en picado hacia delante, sobre el pie y la mano derechos.
+      rodada(-78, cyr({ pies: [8, 0], manos: [176, 0], en: [106, 164], tronco: 182, brazoD: [30, 10], piernaD: [40, -35], inclina: 14, gira: 120, rodar: -78, giro: -78 })),
+      // 4. Surfea: el brazo y la pierna libres, pegados al cuerpo.
+      rodada(-82, cyr({ pies: [8, 0], manos: [176, 0], en: [106, 164], tronco: 182, brazoD: [12, 2], piernaD: [28, -45], inclina: 12, gira: 360, rodar: -4, giro: -4 })),
+      // 5. Las piernas bajan en la media vuelta atrás y el pie vuelve a la rueda.
+      cyr({ inclina: -4, gira: 180, rodar: 90, giro: 82 })
+    ]
+  },
+  'cyr-rueda': {
+    suelo: true,
+    portada: 1,
+    fotogramas: [
+      // 1. De pie, con un pie más arriba en el lado de la rueda.
+      cyr({ pies: [-10, 48], en: [102, 167] }),
+      // 2. Ese pie empuja la rueda contra el suelo y el cuerpo la sigue, tenso.
+      rodada(90, cyr({ pies: [-34, 34], giro: 90, rodar: 90, avance: 125.7 })),
+      // 3. Cabeza abajo: primero una mano y luego la otra, con los dedos abiertos.
+      rodada(180, cyr({ pies: [-34, 34], giro: 90, rodar: 90, avance: 125.7 })),
+      // 4. La rueda sigue rodando en línea recta.
+      rodada(270, cyr({ pies: [-34, 34], giro: 90, rodar: 90, avance: 125.7 })),
+      // 5. De pie otra vez.
+      rodada(360, cyr({ pies: [-34, 34], giro: 90, rodar: 90, avance: 125.7 }))
+    ]
+  },
+  'cyr-rueda-circulo': {
+    suelo: true,
+    alto: 300,
+    portada: 1,
+    // La rueda rueda una vez entera mientras da la vuelta al círculo, inclinada hacia dentro.
+    fotogramas: [0, 90, 180, 270, 360].map((g, n) => rodada(g, cyr({ pies: [-34, 34], inclina: 16, orbita: 46,
+      ...(n ? { giro: 90, rodar: 90, gira: -90 } : { gira: 50 }) })))
+  },
+  'cyr-moneda': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Vals lento y amplio.
+      cyr({ pies: [-25, 25], en: [100, 166], inclina: 8 }),
+      // 2. Media vuelta adelante: la mano derecha empuja la rueda contra el suelo.
+      rodada(-131, cyr({ pies: [-30, 30], en: [100, 167], inclina: 28, gira: 170, rodar: -131, giro: -131 })),
+      // 3. Luego, la izquierda; los pies llevan la rueda hacia arriba.
+      rodada(-229, cyr({ pies: [-30, 30], en: [100, 167], inclina: 32, gira: 180, rodar: -98, giro: -98 })),
+      // 4. Ahora empujan los pies, uno detrás de otro, y los brazos tiran.
+      rodada(-330, cyr({ pies: [-30, 30], en: [100, 167], inclina: 30, gira: 190, rodar: -101, giro: -101 })),
+      // 5. Para salir, deja que la rueda se levante y sigue el vals.
+      rodada(-360, cyr({ inclina: 8, gira: 180, rodar: -30, giro: -30 }))
+    ]
+  },
+  'cyr-moneda-pequena': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Moneda grande.
+      cyr({ pies: [-30, 30], en: [100, 167], inclina: 32 }),
+      // 2. Más deprisa y más tumbada: los pies tiran menos de la rueda hacia arriba.
+      rodada(-131, cyr({ pies: [-30, 30], en: [100, 167], inclina: 46, gira: 200, rodar: -131, giro: -131 })),
+      // 3. Casi en el suelo: mano, mano…
+      rodada(-229, cyr({ pies: [-30, 30], en: [100, 167], inclina: 58, gira: 150, rodar: -98, giro: -98 })),
+      // 4. …pie, pie.
+      rodada(-330, cyr({ pies: [-30, 30], en: [100, 167], inclina: 58, gira: 170, rodar: -101, giro: -101 })),
+      // 5. Empuja con las piernas para levantarla otra vez.
+      rodada(-360, cyr({ inclina: 10, gira: 200, rodar: -30, giro: -30 }))
+    ]
+  },
+  'cyr-cambio': {
+    suelo: true,
+    fotogramas: [
+      // 1. El peso en el pie del suelo y el otro en el lado de la rueda.
+      cyr({ pies: [0, 44], manos: [-130, 146], en: [102, 168], tronco: 184, inclina: 5 }),
+      // 2. El segundo pie empuja la rueda contra el suelo.
+      cyr({ pies: [-22, 22], en: [100, 164], inclina: 5, rodar: 22, avance: 30.7 }),
+      // 3. La rueda pasa al otro lado, resbalando en las manos.
+      cyr({ pies: [-44, 0], manos: [-146, 130], en: [98, 168], tronco: 176, inclina: 5, rodar: 22, avance: 30.7 }),
+      // 4. Y de vuelta: cambia de dirección.
+      cyr({ pies: [0, 44], manos: [-130, 146], en: [102, 168], tronco: 184, inclina: 5, rodar: -44, avance: -61.4 })
+    ]
+  },
+  'cyr-moneda-atras': {
+    suelo: true,
+    portada: 1,
+    fotogramas: [
+      // 1. Vals lento.
+      cyr({ pies: [-22, 22], en: [100, 166], inclina: 6 }),
+      // 2. Media vuelta atrás: cae abierta, de espaldas, hasta la mano izquierda.
+      rodada(131, cyr({ pies: [-28, 28], en: [100, 165], inclina: -26, gira: 170, rodar: 131, giro: 131 })),
+      // 3. La mano derecha empuja; los pies aguantan la rueda detrás.
+      rodada(229, cyr({ pies: [-28, 28], en: [100, 165], inclina: -32, gira: 180, rodar: 98, giro: 98 })),
+      // 4. Un pie y luego el otro empujan la rueda contra el suelo, con el cuerpo abierto.
+      rodada(330, cyr({ pies: [-28, 28], en: [100, 165], inclina: -28, gira: 190, rodar: 101, giro: 101 })),
+      // 5. Los brazos tiran y la rueda se levanta.
+      rodada(360, cyr({ inclina: 5, gira: 180, rodar: 30, giro: 30 }))
+    ]
+  },
+  'cyr-spin-mano': {
+    suelo: true,
+    posicion: 3,
+    portada: 2,
+    fotogramas: [
+      // 1. Monedas pequeñas, para coger velocidad.
+      rodada(-60, cyr({ pies: [-30, 30], en: [100, 167], inclina: 40 })),
+      // 2. La mano derecha llega al suelo y los pies llevan la rueda encima de la cabeza.
+      rodada(-135, cyr({ pies: [-26, 26], manos: [-135, 135], en: [100, 165], inclina: 18, gira: 120, rodar: -75, giro: -75 })),
+      // 3. El cuerpo, recto dentro de la rueda: gira sobre esa mano.
+      cyrInvertida({ gira: 240, rodar: -45, giro: -45 }),
+      // 4. La otra mano tira para quedarte ahí.
+      cyrInvertida({ gira: 360 }),
+      // 5. Los pies bajan uno detrás de otro.
+      rodada(-360, cyr({ inclina: 6, gira: 360, rodar: -180, giro: -180 }))
+    ]
+  },
+  'cyr-vals-manos': {
+    suelo: true,
+    posicion: 3,
+    portada: 1,
+    fotogramas: [
+      // 1. Girando cabeza abajo sobre la mano derecha.
+      cyrInvertida(),
+      // 2. Los pies empujan la rueda y el peso pasa a la mano izquierda.
+      cyrInvertida({ en: [104, 130], brazoI: [enRueda(46), 90], brazoD: [enRueda(0), -90], piernaI: [enRueda(162), 90], piernaD: [enRueda(-150), -90],
+        inclina: 9, gira: 60, rodar: -46 }),
+      // 3. Y vuelve a la derecha.
+      cyrInvertida({ inclina: -7, gira: 180, rodar: 46 }),
+      // 4. Otra vez a la izquierda: el mismo metrónomo, al revés.
+      cyrInvertida({ en: [104, 130], brazoI: [enRueda(46), 90], brazoD: [enRueda(0), -90], piernaI: [enRueda(162), 90], piernaD: [enRueda(-150), -90],
+        inclina: 9, gira: 120, rodar: -46 }),
+      // 5. Para salir, deja caer los pies uno detrás de otro.
+      cyr({ inclina: 6, gira: 180, rodar: -134, giro: -180 })
+    ]
+  },
+  'cyr-salida': {
+    suelo: true,
+    alto: 264,
+    fotogramas: [
+      // 1. Vals pequeño y lento.
+      cyr({ inclina: 5 }),
+      // 2. Media vuelta adelante: el pie derecho, al suelo, delante de la rueda.
+      cyr({ en: [100, 167], piernaI: [[84, 237], -90], piernaD: [enRueda(14), 90], inclina: 7, gira: 60, profundidad: { piernaI: 22 } }),
+      // 3. El otro pie, también; una mano sigue en la rueda.
+      cyr({ en: [94, 166], manos: [0, 150], brazoI: [-24, -10], piernaI: [[82, 237], -90], piernaD: [[106, 237], 90], gira: 300, profundidad: { tronco: 4 } }),
+      // 4. Fuera, con la rueda controlada.
+      postura({ frente: true, en: [45, 166], brazoI: [-24, -10], brazoD: [[85, 84.7], 90], piernaI: [-8, -2], piernaD: [8, 2], aparato: ruedaCyr(0, 125) })
+    ]
+  },
+  'cyr-salida-colgada': {
+    suelo: true,
+    portada: 2,
+    fotogramas: [
+      // 1. Dobla las piernas hasta colgar de los brazos estirados.
+      cyrCanto({ manos: [150, 150], en: [97, 174], tronco: 178, piernaI: [enRueda(8, 1), 90], piernaD: [enRueda(8, 1), 90], gira: -25 }),
+      // 2. Media vuelta atrás: la pierna izquierda sale por delante.
+      cyrCanto({ manos: [150, 150], en: [100, 174], tronco: 180, piernaI: [enRueda(8, 1), 90], piernaD: [72, 52], inclina: -5, gira: 60 }),
+      // 3. La otra también: cuelgas con la rueda detrás.
+      cyrCanto({ manos: [150, 150], en: [113, 172], tronco: 184, piernaI: [78, 0], piernaD: [72, 14], gira: 120 }),
+      // 4. Un pie al suelo y luego el otro.
+      cyrCanto({ manos: [150, 150], en: [121, 167], tronco: 180, piernaI: [[132, 237], 90], piernaD: [[119, 237], 90], gira: 180 }),
+      // 5. Media vuelta hacia la rueda y párala con las dos manos.
+      cyrCanto({ manos: [150, 150], en: [131, 167], tronco: 184, piernaI: [[140, 237], -90], piernaD: [[126, 237], -90], miraAlOtroLado: true })
     ]
   }
 };

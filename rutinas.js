@@ -24,8 +24,8 @@ const REPARTO_ZONAS = [['piernas', .42], ['espalda', .28], ['hombros', .3]];
 const MINUTOS = [5, 10, 15];
 const SIN_APARATO = 'suelo';
 // Si el calentamiento lleva el grupo «En el aparato» (colgarse). Acroyoga,
-// portes, banquina, acrobacias y verticales (`deSuelo` en tricks.js) no tienen de dónde
-// colgarse: calientan como sin aparato.
+// portes, banquina, acrobacias, verticales y rueda Cyr (`deSuelo` en tricks.js) no
+// tienen de dónde colgarse: calientan como sin aparato.
 const calientaColgada = ap => ap !== SIN_APARATO && !APARATOS[ap].deSuelo;
 // En los estiramientos, cuanto más larga la rutina, más tiempo en cada postura.
 const ALARGA = { 5: 1, 10: 1.25, 15: 1.5 };
@@ -397,7 +397,7 @@ function pintarRutina() {
   rEls.ctlZona.hidden = modo !== 'estirar';
   const minutos = Math.max(1, Math.round(duracionDe(r) / 60));
   rEls.titulo.textContent = modo === 'calentar'
-    ? (rut.aparato === SIN_APARATO ? 'Calentamiento sin aparato' : `Calentamiento para ${APARATOS[rut.aparato].nombre.toLowerCase()}`)
+    ? (rut.aparato === SIN_APARATO ? 'Calentamiento sin aparato' : `Calentamiento para ${nombreEnFrase(rut.aparato)}`)
     : rut.zona === 'completo' ? 'Estiramiento completo' : `Estiramiento de ${ZONAS[rut.zona].toLowerCase()}`;
   const n = r.items.length;
   rEls.resumen.textContent = `${n} ejercicios · ${minutos} min · cambia cada vez`;
@@ -421,7 +421,7 @@ function pintarRutina() {
       grupo = it.ex.grupo;
       const h = document.createElement('li');
       h.className = 'rut-grupo';
-      h.textContent = grupo === 'aparato' && rut.aparato !== SIN_APARATO ? `En ${APARATOS[rut.aparato].nombre.toLowerCase()}` : NOMBRE_GRUPO[grupo];
+      h.textContent = grupo === 'aparato' && rut.aparato !== SIN_APARATO ? `En ${nombreEnFrase(rut.aparato)}` : NOMBRE_GRUPO[grupo];
       filas.push(h);
     }
     filas.push(filaEjercicio(modo, it, i));
@@ -1126,7 +1126,7 @@ function pintarFin(cuenta, segundos) {
     const ir = document.createElement('button');
     ir.type = 'button';
     ir.className = 'btn principal';
-    ir.textContent = ap === SIN_APARATO ? 'Ver combos' : `Un combo de ${APARATOS[ap].nombre.toLowerCase()}`;
+    ir.textContent = ap === SIN_APARATO ? 'Ver combos' : `Un combo de ${nombreEnFrase(ap)}`;
     ir.addEventListener('click', () => {
       if (ap !== SIN_APARATO && combo.aparato !== ap) { combo.aparato = ap; combo.ultimo = null; pintarResumen(); cEls.result.replaceChildren(); }
       repDlg.close();

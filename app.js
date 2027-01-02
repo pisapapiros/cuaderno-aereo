@@ -19,6 +19,8 @@ try {
 } catch (e) {}
 
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// El nombre de un aparato en mitad de una frase: solo baja la primera letra (rueda Cyr).
+const nombreEnFrase = ap => APARATOS[ap].nombre[0].toLowerCase() + APARATOS[ap].nombre.slice(1);
 // `aparato`: null con TODOS.
 const state = { q: '', aparato: aparatoGuardado === TODOS ? null : aparatoGuardado, nivel: null, soloFavs: false, soloDinamicos: false, soloAnimadas: false };
 const tieneAnimacion = t => typeof DIBUJOS !== 'undefined' && !!DIBUJOS[t.id];
@@ -301,7 +303,7 @@ function render() {
       if (f.length) grupos.push(grupoFiguras(APARATOS[k].nombre, f, {}, k));
     }
   } else if (buscando) {
-    if (aqui.length) grupos.push(grupoFiguras(`En ${APARATOS[ap].nombre.toLowerCase()}`, aqui, {}));
+    if (aqui.length) grupos.push(grupoFiguras(`En ${nombreEnFrase(ap)}`, aqui, {}));
     if (fuera.length) grupos.push(grupoFiguras('En otros aparatos', fuera, { conAparato: true }));
   } else {
     for (const n of [1, 2, 3]) {
@@ -315,7 +317,7 @@ function render() {
   const total = ap ? TRUCOS.filter(t => t.aparato === ap).length : TRUCOS.length;
   const marcadas = TRUCOS.filter(t => favs.has(t.id) && (!ap || t.aparato === ap)).length;
   if (buscando) {
-    els.count.textContent = [ap ? aqui.length && `${aqui.length} en ${APARATOS[ap].nombre.toLowerCase()}` : aqui.length && figurasTxt(aqui.length),
+    els.count.textContent = [ap ? aqui.length && `${aqui.length} en ${nombreEnFrase(ap)}` : aqui.length && figurasTxt(aqui.length),
       fuera.length && `${fuera.length} en otros aparatos`,
       enPasos.length && `${enPasos.length} ${enPasos.length === 1 ? 'lo menciona' : 'lo mencionan'}`].filter(Boolean).join(' · ');
   } else {
@@ -327,7 +329,7 @@ function render() {
     const p = document.createElement('p');
     p.className = 'empty';
     p.textContent = state.soloFavs && !marcadas
-      ? `Aún no has marcado ninguna figura${ap ? ` de ${APARATOS[ap].nombre.toLowerCase()}` : ''}. Toca la estrella de las que estés trabajando.`
+      ? `Aún no has marcado ninguna figura${ap ? ` de ${nombreEnFrase(ap)}` : ''}. Toca la estrella de las que estés trabajando.`
       : 'Nada por aquí. Prueba con otra búsqueda.';
     els.list.replaceChildren(p);
   }
@@ -385,12 +387,13 @@ const polar = (p, grados, largo) => {
 // Lleva la punta de una extremidad (`fin`: una mano o un pie) a `objetivo`,
 // doblando el codo o la rodilla (`medio`) hacia el lado al que ya estaba
 // doblado y sin cambiar el largo de los huesos. Si no llega, se queda
-// estirada hacia él. Cambia `pose`.
-function alcanzar(pose, raiz, medio, fin, objetivo) {
+// estirada hacia él. Con `escala`, los huesos se ven más cortos (la mano está
+// más cerca o más lejos de quien mira que el hombro). Cambia `pose`.
+function alcanzar(pose, raiz, medio, fin, objetivo, escala = 1) {
   const r = pose[raiz], m = pose[medio], f = pose[fin];
   if (!r || !m || !f) return;
-  const l1 = distancia(r, m), l2 = distancia(m, f);
-  if (l1 < 1 || l2 < 1 || distancia(f, objetivo) < .2) return;
+  const l1 = distancia(r, m) * escala, l2 = distancia(m, f) * escala;
+  if (l1 < 1 || l2 < 1 || (escala === 1 && distancia(f, objetivo) < .2)) return;
   const d = Math.min(Math.max(distancia(r, objetivo), Math.abs(l1 - l2) + .01), l1 + l2 - .01);
   const lado = Math.sign((f[0] - r[0]) * (m[1] - r[1]) - (f[1] - r[1]) * (m[0] - r[0])) || 1;
   const abre = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) * 180 / Math.PI;
@@ -502,7 +505,7 @@ const distanciaAro = (p, [cx, cy], r, giro) => {
   return Math.min(...Array.from({ length: 72 }, (_, n) => distancia(p, [cx + rx * Math.cos(n * Math.PI / 36), cy + r * Math.sin(n * Math.PI / 36)])));
 };
 
-// 1 si en ese fotograma la mano está en una cuerda, una barra, un aro o una tela; si no, 0.
+// 1 si en ese fotograma la mano está en una cuerda, una barra, un aro, una rueda o una tela; si no, 0.
 function agarraAlgo(f, piezas, mano) {
   if (f.agarran !== undefined) return f.agarran.includes(mano.slice(-1)) ? 1 : 0;
   const nombra = p => p === mano || (Array.isArray(p) && p.some(nombra)), m = f[mano];
@@ -510,11 +513,142 @@ function agarraAlgo(f, piezas, mano) {
     if (nombra(pts)) return true;
     if (esTela([tipo]) || ['anclaje', 'pared', 'dedos'].includes(tipo)) return false;
     if (tipo === 'aro') return distanciaAro(m, ...pts) < 6;
+    if (tipo === 'rueda') return anguloEnRueda(['rueda', ...pts], m, mano.slice(-1)) !== null;
     const [a, b = a] = pts.map(p => typeof p === 'string' ? f[p] : p);
     const v = [b[0] - a[0], b[1] - a[1]], q = [m[0] - a[0], m[1] - a[1]];
     const t = Math.min(1, Math.max(0, (q[0] * v[0] + q[1] * v[1]) / (v[0] ** 2 + v[1] ** 2 || 1)));
     return distancia(m, [a[0] + v[0] * t, a[1] + v[1] * t]) < 5;
   }) ? 1 : 0;
+}
+
+/* Rueda Cyr (pieza 'rueda', ver dibujos.js). Las poses están dibujadas en el
+   plano de la figura, como las demás; la rueda puede estar girada o inclinada
+   respecto a ese plano, y luego figura y rueda giran juntas alrededor del eje
+   vertical (`gira`) y se inclinan (`inclina`). Lo usan el dibujo plano y el 3D. */
+
+const aRad = g => g * Math.PI / 180;
+
+// El punto de la rueda en el ángulo `a` (como en `postura`: 0 abajo, 90 a la
+// derecha, 180 arriba), en el plano de la figura: [x, y, profundidad]. La rueda
+// se inclina sobre el punto en el que toca el suelo.
+function puntoRueda([, [cx, cy], [giro, vuelco]], a) {
+  const g = aRad(giro), v = aRad(vuelco), r = aRad(a);
+  const lado = RUEDA_R * Math.sin(r), alto = RUEDA_R * (1 - Math.cos(r)), fuera = alto * Math.sin(v);
+  return [cx + lado * Math.cos(g) + fuera * Math.sin(g), cy + RUEDA_R - alto * Math.cos(v),
+    fuera * Math.cos(g) - lado * Math.sin(g)];
+}
+
+// En qué ángulo de la rueda está el punto `p` (una mano o un pie), o null si no
+// la toca. Con la rueda de canto hay dos puntos posibles, uno a cada lado: el
+// lado I va hacia quien mira y el D hacia el fondo, como en todo el dibujo.
+function anguloEnRueda(rueda, p, lado) {
+  if (!rueda || !p) return null;
+  const error = a => {
+    const q = puntoRueda(rueda, a);
+    return distancia(q, p) + (q[2] * (lado === 'I' ? 1 : -1) < -1 ? .5 : 0);
+  };
+  let mejor = 0;
+  for (let a = 5; a < 360; a += 5) if (error(a) < error(mejor)) mejor = a;
+  for (let a = mejor - 5, m = mejor; a <= m + 5; a += .5) if (error(a) < error(mejor)) mejor = a;
+  return error(mejor) < 3.5 ? mejor : null;
+}
+
+// Cuánto de perfil va una pose: 1 si los dos hombros coinciden, 0 de frente.
+const cuantoPerfil = p => 1 - Math.min(1, distancia(p.hombroI, p.hombroD) / 18);
+
+// Las manos y los pies que están en la rueda en los dos fotogramas no la
+// sueltan a mitad de camino: se deslizan por ella o ruedan con ella. Cambia `pose` y devuelve la
+// profundidad de cada mano y cada pie en la rueda, con cuánto cuenta (1 si la
+// tiene agarrada, menos mientras la suelta o la coge).
+function cenirRueda(pose, A, B, k, giro, ruedaA, ruedaB, rueda) {
+  const fondo = {}, perfil = cuantoPerfil(pose);
+  if (giro) {
+    // Al rodar, el cuerpo gira con la rueda, alrededor de su centro.
+    const c = rueda[1], de = centroPose(A), a = rotarPunto(centroPose(B), ruedaB[1], -giro);
+    const va = rotarPunto([c[0] + lerp(de[0] - ruedaA[1][0], a[0] - ruedaB[1][0], k), c[1] + lerp(de[1] - ruedaA[1][1], a[1] - ruedaB[1][1], k)], c, giro * k);
+    const esta = centroPose(pose);
+    for (const j in pose) pose[j] = [pose[j][0] + va[0] - esta[0], pose[j][1] + va[1] - esta[1]];
+  }
+  for (const [raiz, medio, fin] of EXTREMIDADES) {
+    const l = fin.slice(-1), a = anguloEnRueda(ruedaA, A[fin], l), b = anguloEnRueda(ruedaB, B[fin], l);
+    if (a === null && b === null) continue;
+    const desliza = a !== null && b !== null ? alCorto(b - a + giro) : 0;
+    if (a === null || b === null || Math.abs(desliza) > 75) {
+      // La suelta, la coge o la suelta para cogerla en otro sitio.
+      const cuenta = a === null ? k : b === null ? 1 - k : Math.abs(1 - 2 * k);
+      fondo[fin] = [puntoRueda(a === null || (b !== null && k > .5) ? ruedaB : ruedaA, a === null || (b !== null && k > .5) ? b : a)[2], cuenta];
+      continue;
+    }
+    const q = puntoRueda(rueda, a + (desliza - giro) * k);
+    // Lo que el brazo o la pierna sale del plano, deja de verse en el dibujo.
+    const mano = raiz !== 'cadera', largo = mano ? MEDIDAS.brazo + MEDIDAS.antebrazo : MEDIDAS.muslo + MEDIDAS.pierna;
+    const sale = Math.abs(q[2] - (mano ? 9 : 6) * perfil * (l === 'I' ? 1 : -1)) / largo;
+    alcanzar(pose, raiz, medio, fin, q, sale < .05 ? 1 : Math.sqrt(Math.max(.04, 1 - sale * sale)));
+    fondo[fin] = [q[2], 1];
+  }
+  return fondo;
+}
+
+// Pasa un punto del plano de la figura (y su profundidad) a donde se ve, con
+// la figura y la rueda giradas e inclinadas: [x, y, profundidad]. Giran
+// alrededor del centro de la rueda: inclinada, el punto que toca el suelo
+// dibuja un círculo, como una moneda. Con `orbita`, el centro también da
+// vueltas alrededor de un punto que está a esa distancia, por delante.
+function girarConRueda({ rueda: [, [cx, cy]], gira, inclina, orbita }) {
+  const g = aRad(gira), t = aRad(inclina), suelo = cy + RUEDA_R;
+  return (p, z = 0) => {
+    const dx = p[0] - cx, h = suelo - p[1];
+    const alto = h * Math.cos(t) - z * Math.sin(t), fondo = (h - RUEDA_R) * Math.sin(t) + z * Math.cos(t) - orbita;
+    return [cx + dx * Math.cos(g) + fondo * Math.sin(g), suelo - alto, fondo * Math.cos(g) - dx * Math.sin(g)];
+  };
+}
+
+// Los puntos de la rueda, de 5 en 5 grados, y las uniones de sus cinco tramos
+// (que dejan ver cuánto rueda), en el plano de la figura.
+function trazoRueda({ rueda, rodada }) {
+  const arco = (de, a, paso) => {
+    const pts = [];
+    for (let g = de; g <= a + .01; g += paso) pts.push(puntoRueda(rueda, g));
+    return pts;
+  };
+  return { aro: arco(0, 360, 5), uniones: [0, 1, 2, 3, 4].map(n => arco(n * 72 + 34.8 - rodada, n * 72 + 37.2 - rodada, 2.4)) };
+}
+
+// El dibujo plano de una figura con rueda: la pose y la rueda tal como se ven.
+// El trozo de rueda que queda por delante del cuerpo se pinta encima.
+function aplanarRueda(estado) {
+  if (!estado.rueda) return estado;
+  const ver = girarConRueda(estado), { pose, fondo } = estado;
+  const perfil = cuantoPerfil(pose);
+  const plana = {};
+  for (const j in pose) {
+    const l = j.slice(-1), ancho = /^(hombro|codo|mano)/.test(j) ? 9 : /^(rodilla|pie)/.test(j) ? 6 : 0;
+    let z = ancho * perfil * (l === 'I' ? 1 : -1);
+    const ext = EXTREMIDADES.find(e => e[1] === j || e[2] === j), f = ext && fondo[ext[2]];
+    if (f) z = lerp(z, ext[2] === j ? f[0] : (z + f[0]) / 2, f[1]);
+    plana[j] = ver(pose[j], z);
+  }
+  const { aro, uniones } = trazoRueda(estado);
+  const cerca = [], lejos = [];
+  const trazar = (pts, clase) => {
+    const v = pts.map(p => ver(p, p[2]));
+    for (let n = 1; n < v.length; n++) {
+      const capa = (v[n - 1][2] + v[n][2]) / 2 > 9 ? cerca : lejos, ultimo = capa[capa.length - 1];
+      if (ultimo && ultimo.clase === clase && ultimo.pts[ultimo.pts.length - 1] === v[n - 1]) ultimo.pts.push(v[n]);
+      else capa.push({ clase, pts: [v[n - 1], v[n]] });
+    }
+  };
+  trazar(aro, 'rueda');
+  for (const u of uniones) trazar(u, 'union');
+  return { ...estado, rueda: null, pose: plana, trazos: { cerca, lejos } };
+}
+
+// Lo que suma un campo desde el principio hasta un fotograma (y una fracción k
+// del camino al siguiente): lo que `gira`, lo rodado y lo avanzado de la rueda.
+function sumado(fig, i, j, k, campo) {
+  let g = 0;
+  for (let n = 0; n <= i; n++) g += fig.fotogramas[n][campo] || 0;
+  return g + giroEntre(fig, i, j, campo) * k;
 }
 
 // Estado del dibujo a una fracción k del camino entre el fotograma i y el j.
@@ -601,6 +735,17 @@ function estadoDibujo(fig, i, j, k) {
     const [pa, za, ga, ha] = A.foco, [pb, zb, gb, hb] = B.foco;
     estado.foco = { puntos: espejo ? (k < .5 ? [pa, otroLado(pb)] : [otroLado(pa), pb]) : [pa, pb], k,
       zoom: lerp(za, zb, k), giro: lerp(ga, gb, k), alto: lerp(ha, hb, k) };
+  }
+  const esRueda = p => p[0] === 'rueda', rueda = aparato.find(esRueda);
+  if (rueda) {
+    estado.rueda = rueda;
+    const giro = giroEntre(fig, i, j);
+    estado.fondo = cenirRueda(pose, A, B, k, giro, piezasA.find(esRueda), piezasB.find(esRueda), rueda);
+    estado.gira = sumado(fig, i, j, k, 'gira');
+    estado.rodada = sumado(fig, i, j, k, 'rodar');
+    estado.avance = sumado(fig, i, j, k, 'avance');
+    estado.inclina = lerp(A.inclina || 0, B.inclina || 0, k);
+    estado.orbita = lerp(A.orbita || 0, B.orbita || 0, k);
   }
   if (portor) {
     estado.portor = portor;
@@ -692,9 +837,14 @@ function svgTelas(suelo, estado, etiqueta, cerca) {
 
 function svgDibujo(suelo, estado, etiqueta, cerca = false) {
   if (estado.aparato.some(esTela) && typeof Dibujo3D !== 'undefined') return svgTelas(suelo, estado, etiqueta, cerca);
-  const { pose, aparato, portor, portor2, portorDelante, alto = 240 } = estado;
+  const { pose, aparato, portor, portor2, portorDelante, alto = 240, trazos, avance = 0 } = aplanarRueda(estado);
   const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   const detras = [], delante = [];
+  if (trazos) {
+    const trazo = t => `<path class="ap ${t.clase}" d="M${t.pts.map(P).join(' L')}"/>`;
+    detras.push(...trazos.lejos.map(trazo));
+    delante.push(...trazos.cerca.map(trazo));
+  }
   for (const pieza of aparato) {
     const [tipo, a, b] = pieza;
     if (tipo === 'linea') detras.push(`<path class="ap" d="M${P(a)} L${P(b)}"/>`);
@@ -759,7 +909,7 @@ function svgDibujo(suelo, estado, etiqueta, cerca = false) {
   const caja = alto === 240 ? '0 0 200 240' : `${x0.toFixed(1)} ${240 - alto} ${ancho.toFixed(1)} ${alto}`;
   const margen = portor ? 14 : 30;
   return `<svg viewBox="${caja}" role="img" aria-label="${etiqueta}">`
-    + (suelo ? `<path class="suelo" d="M${(x0 + margen).toFixed(1)} 237 L${(x0 + ancho - margen).toFixed(1)} 237"/>` : '')
+    + (suelo ? `<path class="suelo" d="M${(x0 + margen).toFixed(1)} 237 L${(x0 + ancho - margen).toFixed(1)} 237"${avance ? ` stroke-dashoffset="${(avance % 13).toFixed(1)}"` : ''}/>` : '')
     + detras.join('')
     + cuerpos
     + delante.join('') + '</svg>';
@@ -773,8 +923,10 @@ function miniDibujo(fig, f) {
   span.className = 'dibujo mini';
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = svgDibujo(false, estado, '');
-  const pts = [estado.pose, estado.portor, estado.portor2].filter(Boolean)
+  const { pose, portor, portor2, trazos } = aplanarRueda(estado);
+  const pts = [pose, portor, portor2].filter(Boolean)
     .flatMap(p => ARTICULACIONES.map(j => p[j])).filter(Boolean);
+  if (trazos) pts.push(...[...trazos.cerca, ...trazos.lejos].flatMap(t => t.pts));
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const lado = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 30;
   const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
@@ -961,7 +1113,9 @@ function crearReproductor(fig, { texto, alMarcar = () => {}, visible, pausa = 90
     actual = j;
     marcar(j);
     if (!suave || movimientoReducido() || desde === j) { pintar(j, j, 1); fin(); return; }
-    const t0 = performance.now(), dur = (reproduccion.lento ? 1900 : 650) * (conManiqui ? 1.7 : 1);
+    // Una vuelta entera de la rueda Cyr necesita más tiempo que un paso normal.
+    const giroRueda = Math.min(900, 2.5 * Math.abs(giroEntre(fig, desde, j, 'gira')));
+    const t0 = performance.now(), dur = ((reproduccion.lento ? 1900 : 650) + giroRueda * (reproduccion.lento ? 2 : 1)) * (conManiqui ? 1.7 : 1);
     const tick = ahora => {
       const k = Math.min(1, (ahora - t0) / dur);
       const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -1400,16 +1554,16 @@ function empalme(a, b, bulto = false) {
 function dibujoCombo(pasos) {
   const fotogramas = [], info = [];
   const posicion = fig => fig.posicion ?? fig.fotogramas.length - 1;
-  let numFig = 0;
+  let numFig = 0, giroRueda = 0, caras = 0, girado = 0;
   pasos.forEach((paso, n) => {
     const fig = DIBUJOS[paso.t.id];
     if (paso.tipo === 'figura') numFig++;
     const hasta = n < pasos.length - 1 ? posicion(fig) : fig.fotogramas.length - 1;
     const indices = paso.tipo === 'figura' ? fig.fotogramas.slice(0, hasta + 1).map((_, i) => i) : [posicion(fig)];
     indices.forEach((i, m) => {
-      const { giro, giroPortor, centroGiro, ...f } = fig.fotogramas[i];
+      const { giro, giroPortor, centroGiro, gira, rodar, avance, ...f } = fig.fotogramas[i];
       // Solo la primera figura puede empezar desde el suelo; las demás van en el
-      // aire. Las de suelo (`deSuelo`: acroyoga, portes, banquina, acrobacias y verticales) lo llevan siempre.
+      // aire. Las de suelo (`deSuelo`: acroyoga, portes, banquina, acrobacias, verticales y rueda Cyr) lo llevan siempre.
       const deSuelo = !!APARATOS[paso.t.aparato].deSuelo;
       const fr = { ...f, aparato: f.aparato || fig.aparato || [], suelo: deSuelo || (n === 0 && !!(f.suelo ?? fig.suelo)) };
       if (fig.miraAlOtroLado) fr.miraAlOtroLado = true;
@@ -1421,6 +1575,9 @@ function dibujoCombo(pasos) {
         if (giro) fr.giro = giro;
         if (giroPortor) fr.giroPortor = giroPortor;
         if (centroGiro) fr.centroGiro = centroGiro;
+        if (gira) fr.gira = gira;
+        if (rodar) fr.rodar = rodar;
+        if (avance) fr.avance = avance;
       } else if (fotogramas.length) {
         const antes = fotogramas[fotogramas.length - 1];
         // El maniquí puede llevar otra postura (ver dibujos.js): su giro sale de ella.
@@ -1428,6 +1585,19 @@ function dibujoCombo(pasos) {
         const suyo = empalme(fotogramaManiqui(antes), fotogramaManiqui({ ...fr, maniqui: m }), true);
         Object.assign(fr, empalme(antes, fr));
         fr.maniqui = { ...m, giro: suyo?.giro, espejo: suyo?.espejo };
+      }
+      // La rueda es igual por las dos caras: al empalmar, si una figura la deja
+      // girada media vuelta, la siguiente sigue desde ahí en vez de deshacerla.
+      const rueda = fr.aparato.find(p => p[0] === 'rueda');
+      if (rueda) {
+        // Y el giro entero se completa, para verla como en su ficha.
+        if (m === 0) {
+          caras = 180 * Math.round((giroRueda - rueda[2][0]) / 180);
+          fr.gira = ((((gira || 0) - girado) % 360) + 360) % 360;
+        }
+        girado += fr.gira || 0;
+        giroRueda = rueda[2][0] + caras;
+        if (caras) fr.aparato = fr.aparato.map(p => p === rueda ? ['rueda', p[1], [giroRueda, p[2][1]]] : p);
       }
       fotogramas.push(fr);
       info.push({ n, paso, i, total: fig.fotogramas.length, numFig });
@@ -1586,7 +1756,7 @@ const RETOS = [
     texto: 'Reparte el combo en tres alturas: lo más arriba que llegas, a media altura y lo más cerca del suelo. Decide en qué altura va cada figura y cómo subes o bajas de una a otra, sin quedarte siempre en la misma.' },
   { titulo: 'Con otra calidad',
     texto: 'Haz el combo varias veces, cada una con una calidad distinta: suspendida (como si flotaras arriba), con impulso, con ataque (seco y rápido), con rebote, ligera o pesada. Usa la respiración para marcar cada una.' },
-  { titulo: 'Tocar, rodar, deslizar', aparatos: ['telas', 'cuerda', 'trapecio', 'aro', 'straps', 'acrobacias', 'verticales'],
+  { titulo: 'Tocar, rodar, deslizar', aparatos: ['telas', 'cuerda', 'trapecio', 'aro', 'straps', 'acrobacias', 'verticales', 'cyr'],
     texto: 'En los enlaces, que no solo trabajen las manos y los pies: busca que otras partes del cuerpo (la espalda, la cadera, la cabeza, los brazos) toquen, rueden o se deslicen por el aparato o por el suelo.' },
   { titulo: 'Relevo', aparatos: ['telas', 'cuerda'],
     texto: 'En pareja: una hace el combo arriba y la otra sube a relevarla. El relevo es un diálogo entre las dos: os tocáis, os apoyáis, os pasáis el peso… En grupo, cada una releva a la anterior.',
@@ -1744,7 +1914,7 @@ function mostrarCombo() {
     const p = document.createElement('p');
     p.className = 'combo-empty';
     p.textContent = combo.animadas && ayudaria({ animadas: false }, c => c.length > 0)
-      ? `Todavía no hay figuras de ${APARATOS[combo.aparato].nombre.toLowerCase()} con animación con las que empezar un combo. Pon Animación en «Da igual».`
+      ? `Todavía no hay figuras de ${nombreEnFrase(combo.aparato)} con animación con las que empezar un combo. Pon Animación en «Da igual».`
       : 'No hay figuras con estos filtros.';
     cEls.result.replaceChildren(p);
     return;
@@ -1760,7 +1930,7 @@ function mostrarCombo() {
     out.push(p);
   }
 
-  const condiciones = [`Con ${APARATOS[combo.aparato].nombre.toLowerCase()} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`];
+  const condiciones = [`Con ${nombreEnFrase(combo.aparato)} hasta nivel ${NIVELES[combo.nivelMax].toLowerCase()}`];
   if (combo.tipo === 'estaticos') condiciones.push('solo estáticos');
   if (combo.animadas) condiciones.push('con animación');
   const lista = (xs, y) => xs.length > 1 ? xs.slice(0, -1).join(', ') + ` ${y} ` + xs[xs.length - 1] : xs[0];
