@@ -1,11 +1,51 @@
 const NIVELES = {1:'Básico',2:'Intermedio',3:'Avanzado'};
 const FAV_KEY = 'cuaderno-aereo:favs';
 
-let favs = new Set();
-try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch (e) {}
-const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} };
+/* ---------- Tu progreso ---------- */
+
+// Cómo llevas cada figura y tus notas, en el navegador: { id: { estado?, nota? } }.
+// Antes solo se marcaban (FAV_KEY, una lista de `id`): la primera vez, las
+// marcadas pasan a «La entreno». FAV_KEY no se toca, por si hay que volver atrás.
+const PROGRESO_KEY = 'cuaderno-aereo:progreso';
+const ESTADOS = {
+  quiero: { nombre: 'Quiero aprenderla', ico: 'diana' },
+  entreno: { nombre: 'La entreno', ico: 'estrella' },
+  sale: { nombre: 'Me sale', ico: 'hecho' }
+};
+const NOTA_MAX = 2000;
+
+// De lo guardado, lo que vale. Las figuras que no están en la app se conservan.
+function progresoDe(guardado, favoritas) {
+  const leer = texto => { try { return JSON.parse(texto); } catch (e) { return null; } };
+  const g = leer(guardado), lista = leer(favoritas);
+  if (!g || typeof g !== 'object' || Array.isArray(g)) {
+    return new Map((Array.isArray(lista) ? lista : []).filter(id => typeof id === 'string').map(id => [id, { estado: 'entreno' }]));
+  }
+  return new Map(Object.entries(g).map(([id, p]) => [id, {
+    ...(p && tiene(ESTADOS, p.estado) && { estado: p.estado }),
+    ...(p && typeof p.nota === 'string' && p.nota.trim() && { nota: p.nota.slice(0, NOTA_MAX) })
+  }]).filter(([, p]) => p.estado || p.nota));
+}
+const leerProgreso = () => { try { return progresoDe(localStorage.getItem(PROGRESO_KEY), localStorage.getItem(FAV_KEY)); } catch (e) { return new Map(); } };
+
+const estadoDe = id => progreso.get(id)?.estado || null;
+const notaDe = id => progreso.get(id)?.nota || '';
+
+// Cambia el estado o la nota de una figura. Devuelve false si no se ha podido guardar.
+function apuntar(id, cambios) {
+  const p = { ...progreso.get(id), ...cambios };
+  if (!p.estado) delete p.estado;
+  if (!p.nota || !p.nota.trim()) delete p.nota;
+  if (p.estado || p.nota) progreso.set(id, p); else progreso.delete(id);
+  // Que el navegador no lo borre si se queda sin sitio o si pasas tiempo sin entrar.
+  if (!pedidoPersistir) navigator.storage?.persist?.().catch(() => {});
+  pedidoPersistir = true;
+  try { localStorage.setItem(PROGRESO_KEY, JSON.stringify(Object.fromEntries(progreso))); return true; } catch (e) { return false; }
+}
+let pedidoPersistir = false;
 
 const tiene = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+let progreso = leerProgreso();
 
 // El aparato que has elegido, que se guarda en el navegador. Figuras, Combos y
 // Rutinas salen de él. TODOS es «Ver las figuras juntas»; si no hay nada
@@ -22,7 +62,7 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 // El nombre de un aparato en mitad de una frase: solo baja la primera letra (rueda Cyr).
 const nombreEnFrase = ap => APARATOS[ap].nombre[0].toLowerCase() + APARATOS[ap].nombre.slice(1);
 // `aparato`: null con TODOS.
-const state = { q: '', aparato: aparatoGuardado === TODOS ? null : aparatoGuardado, nivel: null, soloFavs: false, soloDinamicos: false, soloAnimadas: false };
+const state = { q: '', aparato: aparatoGuardado === TODOS ? null : aparatoGuardado, nivel: null, estado: null, soloNotas: false, soloDinamicos: false, soloAnimadas: false };
 const tieneAnimacion = t => typeof DIBUJOS !== 'undefined' && !!DIBUJOS[t.id];
 
 const els = {
@@ -32,12 +72,15 @@ const els = {
   badge: document.getElementById('f-badge'),
   panel: document.getElementById('f-panel'),
   nivel: document.getElementById('f-nivel'),
+  estado: document.getElementById('f-estado'),
   solo: document.getElementById('f-solo'),
   limpiar: document.getElementById('f-limpiar'),
   list: document.getElementById('list'),
   count: document.getElementById('count'),
   sheet: document.getElementById('sheet'),
   sheetBody: document.getElementById('sheet-body'),
+  llevas: document.getElementById('llevas'),
+  llevasBody: document.getElementById('llevas-body'),
   titulo: document.getElementById('aparato-actual'),
   tituloNombre: document.getElementById('aparato-nombre'),
   elegir: document.getElementById('elegir'),
@@ -52,6 +95,9 @@ const els = {
 // así que siguen al aparato y al modo claro/oscuro igual que los dibujos.
 const ICONOS = {
   estrella: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  diana: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01"/>',
+  hecho: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8 5.2-5.8"/>',
+  nota: '<path d="M6 4h12v11l-5 5H6z"/><path d="M13 20v-5h5M9 8.5h6M9 12h4"/>',
   reproducir: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pausa: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>',
   anterior: '<path d="M15 5l-7 7 7 7"/>',
@@ -103,11 +149,11 @@ const pintarChips = () => {
 
 /* ---------- Filtros ---------- */
 
-const filtrosExtra = () => (state.nivel ? 1 : 0) + (state.soloDinamicos ? 1 : 0) + (state.soloAnimadas ? 1 : 0);
+const filtrosExtra = () => (state.nivel ? 1 : 0) + (state.estado ? 1 : 0) + (state.soloNotas ? 1 : 0) + (state.soloDinamicos ? 1 : 0) + (state.soloAnimadas ? 1 : 0);
 
 function pintarFiltros() {
   pintarChips();
-  els.favs.setAttribute('aria-pressed', String(state.soloFavs));
+  els.favs.setAttribute('aria-pressed', String(state.estado === 'entreno'));
   const n = filtrosExtra();
   els.badge.textContent = String(n);
   els.badge.hidden = !n;
@@ -119,12 +165,15 @@ function buildFilters() {
   const cambia = fn => () => { fn(); pintarFiltros(); render(); };
   els.nivel.append(...[1, 2, 3].map(n =>
     chip(NIVELES[n], () => state.nivel === n, cambia(() => { state.nivel = state.nivel === n ? null : n; }))));
+  const alternarEstado = e => cambia(() => { state.estado = state.estado === e ? null : e; });
+  els.estado.append(...Object.entries(ESTADOS).map(([e, { nombre, ico }]) => chip(nombre, () => state.estado === e, alternarEstado(e), { ico })));
   els.solo.append(
+    chip('Con notas', () => state.soloNotas, cambia(() => { state.soloNotas = !state.soloNotas; }), { ico: 'nota' }),
     chip('Dinámicos', () => state.soloDinamicos, cambia(() => { state.soloDinamicos = !state.soloDinamicos; })),
     chip('Con animación', () => state.soloAnimadas, cambia(() => { state.soloAnimadas = !state.soloAnimadas; }), { ico: 'reproducir' })
   );
   els.favs.append(icono('estrella'));
-  els.favs.addEventListener('click', cambia(() => { state.soloFavs = !state.soloFavs; }));
+  els.favs.addEventListener('click', alternarEstado('entreno'));
   els.mas.prepend(icono('filtros'));
   els.mas.addEventListener('click', () => {
     const abrir = els.panel.hidden;
@@ -132,7 +181,7 @@ function buildFilters() {
     els.mas.setAttribute('aria-expanded', String(abrir));
   });
   els.limpiar.addEventListener('click', () => {
-    cambia(() => { state.nivel = null; state.soloDinamicos = false; state.soloAnimadas = false; })();
+    cambia(() => { state.nivel = null; state.estado = null; state.soloNotas = false; state.soloDinamicos = false; state.soloAnimadas = false; })();
     els.mas.focus();
   });
 }
@@ -182,7 +231,8 @@ function parecido(t, q) {
 // también enseña las de los demás.
 function matches(t) {
   if (state.nivel && t.nivel !== state.nivel) return false;
-  if (state.soloFavs && !favs.has(t.id)) return false;
+  if (state.estado && estadoDe(t.id) !== state.estado) return false;
+  if (state.soloNotas && !notaDe(t.id)) return false;
   if (state.soloDinamicos && !t.dinamico) return false;
   if (state.soloAnimadas && !tieneAnimacion(t)) return false;
   return parecido(t, state.q) !== null;
@@ -223,12 +273,19 @@ function card(t, { conNivel = true, conAparato = false, seguir = false } = {}) {
     dyn.textContent = 'Dinámico';
     name.append(' ', dyn);
   }
+  if (notaDe(t.id)) name.append(' ', iconoCon('nota', 'Con notas', 'con-nota'));
   const meta = document.createElement('div');
   meta.className = 'card-meta';
   meta.textContent = [conAparato && APARATOS[t.aparato].nombre, conNivel && NIVELES[t.nivel], t.alias].filter(Boolean).join(' · ');
   main.append(name, meta);
   btn.append(miniFigura(t), main);
   if (seguir) {
+    const e = estadoDe(t.id);
+    if (e) {
+      const marca = iconoCon(ESTADOS[e].ico, ESTADOS[e].nombre, 'marca-estado');
+      marca.dataset.estado = e;
+      btn.append(marca);
+    }
     btn.append(icono('siguiente'));
     fila.append(btn);
     li.append(fila);
@@ -238,31 +295,121 @@ function card(t, { conNivel = true, conAparato = false, seguir = false } = {}) {
   const star = document.createElement('button');
   star.className = 'star';
   star.type = 'button';
-  star.append(icono('estrella'));
   star.dataset.id = t.id;
-  star.setAttribute('aria-pressed', String(favs.has(t.id)));
-  star.setAttribute('aria-label', `Marcar ${t.nombre} como en entrenamiento`);
-  star.addEventListener('click', e => { e.stopPropagation(); toggleFav(t.id); });
+  star.setAttribute('aria-haspopup', 'dialog');
+  pintarEstado(star);
+  star.addEventListener('click', () => abrirLlevas(t));
 
   fila.append(btn, star);
   li.append(fila);
   return li;
 }
 
-const pintarBotonFav = (b, marcada) => {
-  b.setAttribute('aria-pressed', String(marcada));
-  b.replaceChildren(icono('estrella'), marcada ? 'Entrenando' : 'Marcar');
-};
+// Un icono que dice algo por sí solo, con su texto para el lector de pantalla.
+function iconoCon(nombre, texto, clase) {
+  const s = document.createElement('span');
+  s.className = clase;
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', texto);
+  s.title = texto;
+  s.append(icono(nombre));
+  return s;
+}
 
-function toggleFav(id) {
-  favs.has(id) ? favs.delete(id) : favs.add(id);
-  saveFavs();
+// El botón de la derecha de cada fila: la estrella vacía o el icono de cómo la llevas.
+function pintarEstado(b) {
+  const e = estadoDe(b.dataset.id);
+  b.dataset.estado = e || '';
+  b.replaceChildren(icono(e ? ESTADOS[e].ico : 'estrella'));
+  b.setAttribute('aria-label', `${porId[b.dataset.id].nombre}: ${e ? ESTADOS[e].nombre.toLowerCase() : 'sin marcar'}. Cambiar cómo la llevas`);
+}
+
+// Los tres botones de cómo la llevas. Tocar el que está puesto lo quita.
+function botonesEstado(t, alElegir = () => {}) {
+  const grupo = document.createElement('div');
+  grupo.className = 'estados';
+  grupo.setAttribute('role', 'group');
+  grupo.setAttribute('aria-label', 'Cómo la llevas');
+  grupo.append(...Object.entries(ESTADOS).map(([e, { nombre, ico }]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'estado';
+    b.dataset.estado = e;
+    b.append(icono(ico), nombre);
+    b.addEventListener('click', () => {
+      const ok = apuntar(t.id, { estado: estadoDe(t.id) === e ? null : e });
+      refrescarProgreso();
+      alElegir();
+      if (!ok) avisar(NO_GUARDA, null, document.querySelector('dialog[open]') || undefined);
+    });
+    return b;
+  }));
+  pintarBotonesEstado(grupo, t.id);
+  return grupo;
+}
+const pintarBotonesEstado = (grupo, id) => {
+  for (const b of grupo.children) b.setAttribute('aria-pressed', String(b.dataset.estado === estadoDe(id)));
+};
+const NO_GUARDA = 'No se ha podido guardar: el navegador no deja o no queda sitio.';
+
+// Repinta lo que se ve después de un cambio: la lista, los combos y la ficha abierta.
+function refrescarProgreso() {
   render();
-  for (const s of document.querySelectorAll(`.combo .star[data-id="${id}"]`)) s.setAttribute('aria-pressed', String(favs.has(id)));
-  if (els.sheet.open && els.sheet.dataset.id === id) {
-    const b = els.sheetBody.querySelector('.primary');
-    if (b) pintarBotonFav(b, favs.has(id));
-  }
+  document.querySelectorAll('.combo .star[data-id]').forEach(pintarEstado);
+  const id = els.sheet.dataset.id, estados = els.sheetBody.querySelector('.estados'), nota = els.sheetBody.querySelector('.nota');
+  if (estados) pintarBotonesEstado(estados, id);
+  if (nota && nota !== document.activeElement && nota.value !== notaDe(id)) { nota.value = notaDe(id); ajustarNota(nota); }
+}
+
+// Desde una fila: se elige cómo la llevas y se cierra.
+function abrirLlevas(t) {
+  const h2 = document.createElement('h2');
+  h2.id = 'llevas-titulo';
+  h2.tabIndex = -1;
+  h2.textContent = t.nombre;
+  const p = document.createElement('p');
+  p.className = 'llevas-pista';
+  p.textContent = estadoDe(t.id) ? '¿Cómo la llevas? Toca la que está puesta para quitarla.' : '¿Cómo la llevas?';
+  els.llevas.dataset.id = t.id;
+  els.llevasBody.style.setProperty('--ap', `var(--${t.aparato})`);
+  els.llevasBody.replaceChildren(h2, p, botonesEstado(t, () => els.llevas.close()));
+  els.llevas.showModal();
+  h2.focus();
+}
+
+// En la ficha: cómo la llevas y tus notas, que se guardan solas mientras escribes.
+function bloqueCuaderno(t) {
+  const h = document.createElement('h3');
+  h.textContent = 'Cómo la llevas';
+  const nota = document.createElement('textarea');
+  nota.className = 'search nota';
+  nota.rows = 2;
+  nota.maxLength = NOTA_MAX;
+  nota.value = notaDe(t.id);
+  nota.placeholder = 'Tus notas: lo que te dice tu profe, lo que te cuesta, qué lado te sale mejor…';
+  nota.setAttribute('aria-label', `Tus notas de ${t.nombre}`);
+  nota.setAttribute('aria-describedby', 'nota-pie');
+  const pie = document.createElement('p');
+  pie.className = 'nota-pie';
+  pie.id = 'nota-pie';
+  pie.textContent = 'Se guardan solas, solo en este móvil.';
+  nota.addEventListener('input', () => {
+    notasCambiadas = true;
+    const ok = apuntar(t.id, { nota: nota.value });
+    pie.textContent = ok ? 'Se guardan solas, solo en este móvil.' : NO_GUARDA;
+    pie.classList.toggle('mal', !ok);
+    ajustarNota(nota);
+  });
+  return [h, botonesEstado(t), nota, pie];
+}
+
+let notasCambiadas = false;
+
+// El campo crece con lo escrito (los navegadores nuevos lo hacen solos).
+function ajustarNota(nota) {
+  if (CSS.supports('field-sizing', 'content')) return;
+  nota.style.height = 'auto';
+  nota.style.height = `${nota.scrollHeight + 2}px`;
 }
 
 const figurasTxt = n => `${n} ${n === 1 ? 'figura' : 'figuras'}`;
@@ -323,7 +470,8 @@ function render() {
   els.list.replaceChildren(...grupos);
 
   const total = ap ? TRUCOS.filter(t => t.aparato === ap).length : TRUCOS.length;
-  const marcadas = TRUCOS.filter(t => favs.has(t.id) && (!ap || t.aparato === ap)).length;
+  const mias = TRUCOS.filter(t => progreso.has(t.id) && (!ap || t.aparato === ap));
+  const cuantas = e => mias.filter(t => estadoDe(t.id) === e).length;
   if (buscando) {
     els.count.textContent = [ap ? aqui.length && `${aqui.length} en ${nombreEnFrase(ap)}` : aqui.length && figurasTxt(aqui.length),
       fuera.length && `${fuera.length} en otros aparatos`,
@@ -331,13 +479,17 @@ function render() {
   } else {
     els.count.textContent = !aqui.length ? ''
       : (aqui.length < total ? `${aqui.length} de ${figurasTxt(total)}` : figurasTxt(total))
-        + (marcadas && !state.soloFavs ? ` · entrenas ${marcadas}` : '');
+        + (state.estado ? '' : [[cuantas('entreno'), 'entrenas', 'entrenas'], [cuantas('sale'), 'te sale', 'te salen']]
+          .map(([n, una, varias]) => n ? ` · ${n === 1 ? una : varias} ${n}` : '').join(''));
   }
   if (!grupos.length) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = state.soloFavs && !marcadas
-      ? `Aún no has marcado ninguna figura${ap ? ` de ${nombreEnFrase(ap)}` : ''}. Toca la estrella de las que estés trabajando.`
+    const de = ap ? ` de ${nombreEnFrase(ap)}` : '';
+    p.textContent = state.estado && !cuantas(state.estado)
+      ? `Aún no has marcado ninguna figura${de} como «${ESTADOS[state.estado].nombre}». Toca la estrella de una figura para decir cómo la llevas.`
+      : state.soloNotas && !mias.some(t => notaDe(t.id))
+      ? `Aún no has escrito notas de ninguna figura${de}. Se escriben en su ficha.`
       : 'Nada por aquí. Prueba con otra búsqueda.';
     els.list.replaceChildren(p);
   }
@@ -1478,7 +1630,7 @@ function openSheet(t, enteras = []) {
   const [hPasos, olPasos] = section('Cómo se ejecuta', t.pasos, true);
   if (typeof DIBUJOS !== 'undefined' && DIBUJOS[t.id]) b.append(montarDibujo(t, DIBUJOS[t.id], olPasos));
   if (tipoVideo(t.video)) b.append(bloqueVideo(t));
-  b.append(hPasos, olPasos);
+  b.append(hPasos, olPasos, ...bloqueCuaderno(t));
   const [hAntes, ulAntes] = section('Antes de intentarlo', [], false);
   for (const r of t.requisitos) {
     const li = document.createElement('li');
@@ -1512,20 +1664,16 @@ function openSheet(t, enteras = []) {
 
   const actions = document.createElement('div');
   actions.className = 'sheet-actions';
-  const fav = document.createElement('button');
-  fav.className = 'btn primary';
-  fav.type = 'button';
-  pintarBotonFav(fav, favs.has(t.id));
-  fav.addEventListener('click', () => toggleFav(t.id));
   const close = document.createElement('button');
   close.className = 'btn';
   close.type = 'button';
   close.textContent = 'Cerrar';
   close.addEventListener('click', () => els.sheet.close());
-  actions.append(fav, close);
+  actions.append(close);
   b.append(actions);
 
   if (!els.sheet.open) els.sheet.showModal();
+  ajustarNota(b.querySelector('.nota'));
   els.sheet.scrollTop = 0;
   h2.tabIndex = -1;
   h2.focus({ preventScroll: true });
@@ -2104,11 +2252,14 @@ const migrarGuardado = g => {
   const id = g.pasos.split('|').map(s => s.slice(1)).find(i => tiene(porId, i));
   return { ...g, aparato: id ? porId[id].aparato : 'acroyoga' };
 };
-let guardados = [];
-try {
-  const leidos = JSON.parse(localStorage.getItem(COMBOS_KEY) || '[]');
-  if (Array.isArray(leidos)) guardados = leidos.map(migrarGuardado).filter(esGuardado);
-} catch (e) {}
+const guardadosDe = texto => {
+  try {
+    const leidos = JSON.parse(texto || '[]');
+    return Array.isArray(leidos) ? leidos.map(migrarGuardado).filter(esGuardado) : [];
+  } catch (e) { return []; }
+};
+const leerGuardados = () => { try { return guardadosDe(localStorage.getItem(COMBOS_KEY)); } catch (e) { return []; } };
+let guardados = leerGuardados();
 const saveGuardados = () => { try { localStorage.setItem(COMBOS_KEY, JSON.stringify(guardados)); } catch (e) {} };
 
 const pasosDe = g => g.pasos.split('|').map(s => {
@@ -2466,7 +2617,7 @@ function leerEnlace(texto) {
 function abrirEnlace(texto) {
   const e = leerEnlace(texto);
   if (!e) return false;
-  for (const d of [els.sheet, cEls.hoja, cEls.ajustes]) if (d.open) d.close();
+  for (const d of [els.llevas, els.sheet, cEls.hoja, cEls.ajustes]) if (d.open) d.close();
   if (e.figura) openSheet(e.figura);
   else if (e.combo) {
     const mio = guardados.find(g => g.pasos === e.combo.pasos);
@@ -2620,6 +2771,27 @@ els.sheet.addEventListener('cancel', e => {
   volverFicha();
 });
 for (const d of [els.sheet, cEls.hoja]) d.addEventListener('close', alCerrarHoja);
+els.sheet.addEventListener('close', () => {
+  // La lista enseña qué figuras tienen notas: se repinta al acabar de escribir.
+  if (notasCambiadas) { notasCambiadas = false; refrescarProgreso(); }
+  // Si la lista se ha repintado, la fila que abrió la ficha ya no está: el foco va a la nueva.
+  // (El foco puede seguir un momento en lo que se tocó dentro, ya cerrado.)
+  const foco = document.activeElement;
+  if ((foco !== document.body && !els.sheet.contains(foco)) || document.querySelector('dialog[open]')) return;
+  document.querySelector(`#list .star[data-id="${els.sheet.dataset.id}"]`)?.previousElementSibling.focus({ preventScroll: true });
+});
+els.llevas.addEventListener('click', e => { if (e.target === els.llevas) els.llevas.close(); });
+// La fila se ha vuelto a pintar: el foco vuelve a su botón, si sigue ahí.
+els.llevas.addEventListener('close', () => {
+  const donde = cEls.hoja.open ? cEls.hoja : document.querySelector('main');
+  [...donde.querySelectorAll(`.star[data-id="${els.llevas.dataset.id}"]`)].find(b => b.offsetParent)?.focus({ preventScroll: true });
+});
+// Con la app abierta en dos pestañas (un enlace compartido abre otra), lo que
+// cambia en una se lee en la otra, para que no lo pise al guardar.
+window.addEventListener('storage', e => {
+  if (e.key === PROGRESO_KEY || e.key === null) { progreso = leerProgreso(); refrescarProgreso(); }
+  if (e.key === COMBOS_KEY || e.key === null) { guardados = leerGuardados(); pintarGuardar(); pintarGuardados(); }
+});
 els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 if (state.aparato) combo.aparato = state.aparato;
