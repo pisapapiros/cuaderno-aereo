@@ -150,6 +150,22 @@ h3{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.8px;color:var(
 ol,.sheet ul{margin:0;padding-left:20px;display:block}
 ol li,.sheet ul li{margin-bottom:8px}
 .sheet ul{list-style:disc}
+/* De una ficha a otra: las figuras que se tocan en los requisitos y las filas de antes y después.
+   El relleno agranda la zona que se toca sin mover el texto. */
+.ir-a{
+  padding:10px 3px; margin:-10px -3px; background:none; border:none; border-radius:8px; text-align:left;
+  font:inherit; font-weight:600; color:var(--ap); text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+}
+.sheet .enlazadas{list-style:none;padding:0;display:grid;gap:8px}
+.sheet .enlazadas li{margin:0}
+.enlazadas .card{padding-right:12px;border-radius:inherit}
+.enlazadas .ico-siguiente{color:var(--muted)}
+.ver-todas{width:100%;min-height:44px;padding:10px 14px;margin-top:8px;font-size:var(--t-s)}
+.volver{
+  display:flex; align-items:center; gap:4px; max-width:100%; min-height:44px; margin:-8px 0 0 -6px; padding:0 10px 0 0;
+  background:none; border:none; border-radius:10px; color:var(--ap); font:inherit; font-size:var(--t-s); font-weight:600; cursor:pointer;
+}
+.volver span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .progresion-nota{color:var(--muted);font-size:var(--t-s);margin:-2px 0 10px;line-height:1.4}
 .safety{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:22px;font-size:var(--t-s)}
 .safety strong{color:var(--accent);display:block;margin-bottom:3px;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.8px}

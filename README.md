@@ -7,6 +7,7 @@ cuervo, escuadra, subida en fuerza…) y de rueda Cyr (vals, centrado, monedas, 
 pensada para consultar desde el móvil durante el entrenamiento.
 
 - 280 figuras (82 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- Las fichas están enlazadas: tocas una figura de «Antes de intentarlo», de «De dónde vienes» o de «Qué viene después», se abre la suya, y arriba tienes el botón para volver a la anterior.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
 - La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
@@ -95,7 +96,7 @@ comprobación en verde y la rama al día con `main`. La comprobación es
 Revisa que el JavaScript no tenga errores de sintaxis; que dos scripts de
 `index.html` no declaren el mismo nombre global; que cada figura tenga
 un id único, aparato, nivel, pasos y nombre en inglés, y que lo que nombra en
-`desde` exista; que cada dibujo sea de una figura; que cuadre el número de
+`desde` y los enlaces de sus `requisitos` existan; que cada dibujo sea de una figura; que cuadre el número de
 figuras del README; que todo lo que se publica esté en `ASSETS` de `sw.js`, y
 que nada choque con la CSP. Si a una figura le falta el nombre italiano, solo
 avisa.
@@ -152,6 +153,18 @@ batidos y demás figuras con impulso; salen en el filtro «Dinámicos») y `prog
 escalones para aprenderla, de más fácil a más difícil, que salen en la ficha como «Cómo
 aprenderla». Las progresiones que comparten varias figuras (la invertida, la llave de
 cadera) están al principio del archivo.
+
+Si un requisito nombra una figura, se marca con su `id` y en la ficha se puede tocar:
+`'[Nido](tra-nido) cómodo.'`. Vale parte del nombre o decirlo de otra forma (`'[Nido](tra-nido)
+y [sirena](tra-sirena) cómodos.'`). Se enlaza la del mismo aparato aunque otras se llamen
+igual; la de otro, solo si el requisito habla de ella (el pino en el suelo, para el pino en
+trapecio). Si lo que pide no es ninguna figura («Movilidad de espalda»), o se parece a una
+pero no es esa, se deja como texto. La comprobación avisa de los enlaces que no llevan a
+ninguna figura.
+
+Las otras dos listas de la ficha salen solas de `desde` (ver «Combos»): «De dónde vienes» son
+las figuras de su `desde`, y «Qué viene después», las que la llevan a ella en el suyo. Se ven
+cuatro y un botón para el resto; primero, las que se piden una a otra en los requisitos.
 
 Muchas figuras de trapecio, cuerda y telas, sus correcciones técnicas y las progresiones
 vienen del capítulo 2 del manual de la FEDEC (la federación europea de escuelas de circo),
@@ -544,7 +557,8 @@ peso va al pie derecho y en la de atrás, al izquierdo. Para el otro lado, al re
 El generador de combos encadena figuras según de dónde se entra a cada una:
 
 - `desde`: lista de `id` de las figuras desde las que se llega a esta
-  (p. ej. la sirena va `desde:['tel-llave-cadera']`). Sin `desde`, la figura
+  (p. ej. la sirena va `desde:['tel-llave-cadera']`). También sale en las fichas, en «De
+  dónde vienes» y «Qué viene después». Sin `desde`, la figura
   es de inicio y un combo puede empezar por ella.
 - `inicio: true`: la figura puede empezar un combo aunque tenga `desde`
   (p. ej. la subida al trapecio, que se hace desde el suelo o desde los batidos).

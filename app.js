@@ -199,8 +199,9 @@ function iconoAnimacion(titulo) {
 }
 
 // Fila de una figura: su dibujo, el nombre y debajo lo que no diga ya el título
-// del grupo en que sale (el nivel, el aparato), con su nombre en inglés.
-function card(t, { conNivel = true, conAparato = false } = {}) {
+// del grupo en que sale (el nivel, el aparato), con su nombre en inglés. Con
+// `seguir` la fila lleva de una ficha a otra: sin estrella y con una flecha.
+function card(t, { conNivel = true, conAparato = false, seguir = false } = {}) {
   const li = document.createElement('li');
   const fila = document.createElement('div');
   fila.className = 'fila con-mini';
@@ -208,7 +209,7 @@ function card(t, { conNivel = true, conAparato = false } = {}) {
   const btn = document.createElement('button');
   btn.className = 'card';
   btn.type = 'button';
-  btn.addEventListener('click', () => openSheet(t));
+  btn.addEventListener('click', () => (seguir ? seguirA(t, btn) : openSheet(t)));
 
   const main = document.createElement('div');
   main.className = 'card-main';
@@ -226,6 +227,12 @@ function card(t, { conNivel = true, conAparato = false } = {}) {
   meta.textContent = [conAparato && APARATOS[t.aparato].nombre, conNivel && NIVELES[t.nivel], t.alias].filter(Boolean).join(' · ');
   main.append(name, meta);
   btn.append(miniFigura(t), main);
+  if (seguir) {
+    btn.append(icono('siguiente'));
+    fila.append(btn);
+    li.append(fila);
+    return li;
+  }
 
   const star = document.createElement('button');
   star.className = 'star';
@@ -345,6 +352,86 @@ function section(title, items, ordered) {
     l.append(li);
   }
   return [h, l];
+}
+
+/* ---------- De una ficha a otra ---------- */
+
+// Por dónde has pasado tocando figuras dentro de las fichas, para poder volver:
+// la figura, lo que tocaste, hasta dónde habías bajado y las listas que habías
+// abierto enteras. Al cerrar la ficha se olvida.
+const anteriores = [];
+
+const tocables = () => [...els.sheetBody.querySelectorAll('.ir-a, .enlazadas .card')];
+
+function seguirA(t, boton) {
+  anteriores.push({
+    t: porId[els.sheet.dataset.id],
+    tocado: tocables().indexOf(boton),
+    bajado: els.sheet.scrollTop,
+    enteras: [...els.sheetBody.querySelectorAll('.enlazadas.entera')].map(l => l.dataset.lista)
+  });
+  openSheet(t);
+}
+
+function volverFicha() {
+  const { t, tocado, bajado, enteras } = anteriores.pop();
+  openSheet(t, enteras);
+  els.sheet.scrollTop = bajado;
+  tocables()[tocado]?.focus({ preventScroll: true });
+}
+
+// Los requisitos llevan marcadas las figuras que nombran, «[Nido](tra-nido)
+// cómodo.»: ese trozo se toca y abre su ficha; el resto es texto.
+function conEnlaces(texto) {
+  return texto.split(/(\[[^\]]+\]\([^)]+\))/).map(trozo => {
+    const [, nombre, id] = trozo.match(/^\[([^\]]+)\]\(([^)]+)\)$/) || [];
+    if (!nombre) return trozo;
+    if (!porId[id]) return nombre;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ir-a';
+    b.textContent = nombre;
+    b.addEventListener('click', () => seguirA(porId[id], b));
+    return b;
+  });
+}
+
+// Las figuras de las que vienes (`desde`) o que vienen después (`salidas`).
+// Primero las que se piden una a otra en los requisitos, que son las del camino
+// para aprenderla, y dentro de eso, de fácil a difícil. Si son muchas, las
+// primeras y un botón para ver el resto.
+const POCAS = 4;
+const pide = (t, otra) => t.requisitos.some(r => r.includes(`](${otra.id})`));
+function listaEnlazada(titulo, lista, t, figuras, entera) {
+  if (!figuras.length) return [];
+  const clave = f => (lista === 'desde' ? pide(t, f) : pide(f, t)) ? 0 : 1;
+  const orden = [...figuras].sort((a, b) => clave(a) - clave(b) || a.nivel - b.nivel);
+  const h = document.createElement('h3');
+  h.textContent = titulo;
+  const ul = document.createElement('ul');
+  ul.className = 'enlazadas';
+  ul.dataset.lista = lista;
+  const filas = fs => fs.map(f => card(f, { seguir: true }));
+  // Por una más no merece la pena el botón.
+  if (entera || orden.length <= POCAS + 1) {
+    ul.classList.toggle('entera', entera);
+    ul.append(...filas(orden));
+    return [h, ul];
+  }
+  ul.append(...filas(orden.slice(0, POCAS)));
+  const mas = document.createElement('button');
+  mas.type = 'button';
+  mas.className = 'btn ver-todas';
+  mas.textContent = `Ver las ${orden.length}`;
+  mas.setAttribute('aria-label', `${titulo}: ver las ${orden.length} figuras`);
+  mas.addEventListener('click', () => {
+    const resto = filas(orden.slice(POCAS));
+    ul.append(...resto);
+    ul.classList.add('entera');
+    mas.remove();
+    resto[0].querySelector('button').focus({ preventScroll: true });
+  });
+  return [h, ul, mas];
 }
 
 /* ---------- Dibujos paso a paso (datos en dibujos.js) ---------- */
@@ -1248,7 +1335,8 @@ function montarDibujo(t, fig, olPasos) {
   const r = crearReproductor(fig, {
     texto: i => ({ corto: `Paso ${i + 1} de ${N}`, aria: `${t.nombre}: paso ${i + 1} de ${N}` }),
     alMarcar: i => [...olPasos.children].forEach((li, n) => li.classList.toggle('actual', n === i)),
-    visible: () => els.sheet.open && els.sheet.dataset.id === t.id,
+    // isConnected: al ir a otra ficha y volver se monta otro dibujo, y este ya no cuenta.
+    visible: () => r.wrap.isConnected && els.sheet.open && els.sheet.dataset.id === t.id,
     voz: i => `Paso ${i + 1}. ${t.pasos[i]}`,
     ...(t.aparato === 'cuerda' && { arriba: 'Cuerda de arriba' })
   });
@@ -1326,8 +1414,10 @@ function enIdioma(codigo, idioma, lang, texto) {
   return s;
 }
 
-function openSheet(t) {
+// `enteras`: las listas de figuras que salen ya abiertas (al volver atrás).
+function openSheet(t, enteras = []) {
   pararLectura();
+  if (!els.sheet.open) anteriores.length = 0;
   els.sheet.dataset.id = t.id;
   const b = els.sheetBody;
   b.replaceChildren();
@@ -1343,7 +1433,20 @@ function openSheet(t) {
   alias.className = 'alias';
   alias.append(enIdioma('EN', 'Inglés', 'en', t.alias));
   if (t.italiano) alias.append(' · ', enIdioma('IT', 'Italiano', 'it', t.italiano));
-  top.append(grab, h2, alias);
+  top.append(grab);
+  if (anteriores.length) {
+    const antes = anteriores[anteriores.length - 1].t.nombre;
+    const volver = document.createElement('button');
+    volver.type = 'button';
+    volver.className = 'volver';
+    const nombre = document.createElement('span');
+    nombre.textContent = antes;
+    volver.append(icono('anterior'), nombre);
+    volver.setAttribute('aria-label', `Volver a ${antes}`);
+    volver.addEventListener('click', volverFicha);
+    top.append(volver);
+  }
+  top.append(h2, alias);
   if (t.otros && t.otros.length) {
     const otros = document.createElement('div');
     otros.className = 'otros';
@@ -1372,7 +1475,15 @@ function openSheet(t) {
   if (typeof DIBUJOS !== 'undefined' && DIBUJOS[t.id]) b.append(montarDibujo(t, DIBUJOS[t.id], olPasos));
   if (tipoVideo(t.video)) b.append(bloqueVideo(t));
   b.append(hPasos, olPasos);
-  b.append(...section('Antes de intentarlo', t.requisitos, false));
+  const [hAntes, ulAntes] = section('Antes de intentarlo', [], false);
+  for (const r of t.requisitos) {
+    const li = document.createElement('li');
+    li.append(...conEnlaces(r));
+    ulAntes.append(li);
+  }
+  b.append(hAntes, ulAntes);
+  const otras = fs => fs.filter(f => f && f !== t);
+  b.append(...listaEnlazada('De dónde vienes', 'desde', t, otras((t.desde || []).map(id => porId[id])), enteras.includes('desde')));
   if (t.progresion) {
     // Los pasos para aprenderla, como escalones: cada uno tiene que salir
     // siempre antes de subir al siguiente, y si un día no sale, se vuelve al
@@ -1393,6 +1504,7 @@ function openSheet(t) {
     s.append(strong, document.createTextNode(t.seguridad));
     b.append(s);
   }
+  b.append(...listaEnlazada('Qué viene después', 'salidas', t, otras(salidas[t.id] || []), enteras.includes('salidas')));
 
   const actions = document.createElement('div');
   actions.className = 'sheet-actions';
@@ -1409,7 +1521,7 @@ function openSheet(t) {
   actions.append(fav, close);
   b.append(actions);
 
-  els.sheet.showModal();
+  if (!els.sheet.open) els.sheet.showModal();
   els.sheet.scrollTop = 0;
   h2.tabIndex = -1;
   h2.focus({ preventScroll: true });
@@ -2359,7 +2471,18 @@ for (const v of VISTAS) document.getElementById(`tab-${v}`).addEventListener('cl
 els.sheet.addEventListener('click', e => {
   if (e.target === els.sheet) els.sheet.close();
 });
-els.sheet.addEventListener('close', pararLectura);
+// El aviso de cierre puede llegar tarde, con otra ficha ya abierta.
+els.sheet.addEventListener('close', () => {
+  pararLectura();
+  if (!els.sheet.open) anteriores.length = 0;
+});
+// El botón «atrás» de Android (y Escape) cierra el diálogo: si vienes de otra
+// ficha, antes vuelve a ella.
+els.sheet.addEventListener('cancel', e => {
+  if (e.target !== els.sheet || !anteriores.length || !porId[els.sheet.dataset.id]) return;
+  e.preventDefault();
+  volverFicha();
+});
 els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 if (state.aparato) combo.aparato = state.aparato;
