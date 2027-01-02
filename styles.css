@@ -3,7 +3,7 @@
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705; --on-accent:#111;
   --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --aro:#3cc4e4; --straps:#8f7cf0; --acroyoga:#7cbf5a; --portes:#d16ad8; --banquina:#b9c736; --acrobacias:#5b8ef2; --verticales:#ee6a4f; --cyr:#4bc26d;
   --cuerpo-lejos:#80869a; --castano:#7d4f30; --pelo:var(--castano); --tela-2:#4fb3e8;
-  --calentar:#f08a4b; --estirar:#5aa2f0;
+  --calentar:#f08a4b; --estirar:#5aa2f0; --sale:#4bc26d;
   --radius:14px;
   /* Escala de letra: no uses otros tamaños. */
   --t-xs:12px; --t-s:14px; --t-m:16px; --t-l:22px; --t-xl:28px;
@@ -13,7 +13,7 @@
          --text:#151821; --muted:#5c6575; --accent:#8a6700; --on-accent:#fff;
          --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --aro:#0b7494; --straps:#6a55d6; --acroyoga:#3d7a22; --portes:#a23aa8; --banquina:#66730d; --acrobacias:#2f5fc8; --verticales:#c4441d; --cyr:#1a7a45;
          --cuerpo-lejos:#959bab; --castano:#4a2b18; --pelo:var(--castano); --tela-2:#1d78b5;
-         --calentar:#c2561b; --estirar:#2b6cc4; }
+         --calentar:#c2561b; --estirar:#2b6cc4; --sale:#1a7a45; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -122,8 +122,28 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   background:none; border:none; border-radius:50%; cursor:pointer; color:var(--muted);
 }
 .star .ico{width:22px;height:22px}
-.star[aria-pressed="true"]{color:var(--accent)}
-.star[aria-pressed="true"] .ico{fill:currentColor}
+/* Cómo llevas la figura: el mismo color en la fila, en la ficha y en los filtros */
+[data-estado="quiero"]{--estado:var(--text)}
+[data-estado="entreno"]{--estado:var(--accent)}
+[data-estado="sale"]{--estado:var(--sale)}
+.star[data-estado]:not([data-estado=""]),.marca-estado{color:var(--estado)}
+.ico-estrella{fill:none}
+[data-estado="entreno"] .ico-estrella{fill:currentColor}
+.marca-estado,.con-nota{flex:0 0 auto;display:inline-grid;place-items:center}
+.con-nota{color:var(--muted);vertical-align:-2px}
+.con-nota .ico{width:15px;height:15px}
+.estados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.estado{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  min-height:76px; padding:10px 4px; background:var(--surface-2); color:var(--muted); border:1px solid var(--line);
+  border-radius:var(--radius); font:inherit; font-size:var(--t-s); font-weight:600; line-height:1.2; text-align:center; cursor:pointer;
+}
+.estado[aria-pressed="true"]{color:var(--estado);border-color:var(--estado);background:color-mix(in srgb,var(--estado) 12%,var(--surface))}
+.estado[aria-pressed="false"] .ico-estrella{fill:none}
+.llevas-pista{margin:4px 0 16px;color:var(--muted);font-size:var(--t-s)}
+.nota{display:block;width:100%;margin-top:12px;min-height:72px;line-height:1.45;font-family:inherit;resize:none;field-sizing:content}
+.nota-pie{margin:6px 2px 0;color:var(--muted);font-size:var(--t-xs)}
+.nota-pie.mal{color:var(--accent)}
 .empty{color:var(--muted);text-align:center;padding:48px 16px}
 
 dialog{
@@ -513,6 +533,13 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .ajustes-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .ajustes-top h2{margin:0;font-size:var(--t-xl);line-height:1.15}
 .ajustes-top h2:focus{outline:none}
+.copia-botones{display:flex;gap:10px}
+.copia-estado{margin:10px 0 0;font-size:var(--t-s);color:var(--muted)}
+.copia-estado:empty{margin:0}
+.copia-confirmar{margin-top:12px;padding:12px 14px 14px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:8px;font-size:var(--t-s);line-height:1.45}
+.copia-confirmar p{margin:0 0 12px}
+.copia-confirmar p:focus{outline:none}
+.copia-confirmar .btn{background:var(--surface)}
 .ajustes-nota{margin:0 0 12px;font-size:var(--t-s);color:var(--muted);line-height:1.4}
 /* La muestra se queda arriba al bajar: hay que ver el pelo mientras se cambia */
 .pelo-muestra{position:sticky;top:0;z-index:2;margin:0 -20px 16px;padding:8px 20px 10px;background:var(--surface);border-bottom:1px solid var(--line)}

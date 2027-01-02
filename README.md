@@ -15,7 +15,9 @@ pensada para consultar desde el móvil durante el entrenamiento.
 - Generador de combos que solo encadena figuras compatibles, con opción de que todas tengan animación.
 - Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, en bucle, a tres alturas, con otra calidad de movimiento, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
-- Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
+- Di cómo llevas cada figura (quiero aprenderla, la entreno, me sale), escribe tus notas en su ficha y filtra por lo uno o lo otro.
+- Guarda los combos que te gusten.
+- Todo eso se queda en el navegador, y se puede guardar una copia en un archivo para pasarla a otro móvil.
 - Comparte una figura o un combo con un enlace que abre justo eso en otro móvil. Un combo que te pasan se puede guardar con los tuyos.
 - En los ajustes (el engranaje de arriba) cambias el pelo del muñeco 3D: peinado, color, largo, textura, volumen y flequillo.
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
@@ -126,7 +128,8 @@ título, que es el aparato elegido. Figuras, Combos y Rutinas salen de él:
 El engranaje de la cabecera abre los ajustes de la app, que están en `ajustes.js`. Se
 guardan juntos en el navegador (`cuaderno-aereo:ajustes`), con un apartado por tema; al
 principio de `ajustes.js` se explica cómo añadir otro. Si no se ha tocado nada, todo sale
-como siempre. De momento hay uno:
+como siempre. De momento hay uno, además de la copia de seguridad (ver «Progreso, notas y
+copia de seguridad»):
 
 - **Pelo del muñeco 3D** (ni el dibujo plano ni el maniquí llevan pelo): suelto, coleta,
   trenza, moño o rapado, y el color, el largo, la textura, el volumen y el flequillo, los
@@ -141,6 +144,27 @@ como siempre. De momento hay uno:
 En `APARATOS` (al principio de `tricks.js`), `grupo` dice dónde sale en esa pantalla
 (`aereo`, `pareja` o `suelo`) y `muestra` qué figura lo representa (con dibujo). Las
 miniaturas de las listas son el último paso del dibujo, la figura ya hecha.
+
+## Progreso, notas y copia de seguridad
+
+Cada figura puede tener un estado (`ESTADOS` en `app.js`: `quiero`, `entreno` o `sale`) y
+una nota de hasta 2000 caracteres. El botón de la derecha de cada fila abre los tres
+estados; en la ficha están también las notas, que se guardan solas al escribir. La estrella
+de al lado del buscador enseña solo las que entrenas, y el resto de filtros están en el panel.
+
+- **Dónde se guarda**: en el navegador, en `cuaderno-aereo:progreso`, como
+  `{ id: { estado, nota } }`. Al compartir una figura o un combo no van ni el estado ni las notas.
+- **Las marcadas de antes**: cuando solo había estrella se guardaban en
+  `cuaderno-aereo:favs`. Mientras no exista lo nuevo, se leen de ahí como «La entreno».
+  Esa clave no se borra.
+- **La copia** (en Ajustes): «Guardar copia» hace un `.json` con todo lo que la app tiene en
+  el navegador, es decir, las claves que empiezan por `cuaderno-aereo`. Si añades algo
+  que se guarde, ponle ese prefijo y entrará solo. En el móvil se abre el menú de compartir
+  y, si no puede, se descarga.
+- **Recuperarla** sustituye lo que haya, no lo mezcla. Antes enseña qué trae la copia y
+  qué hay ahora, y pide confirmarlo. Si no cabe, deja todo como estaba.
+- En iPhone, Safari y la app instalada en la pantalla de inicio no comparten lo
+  guardado: la copia sirve también para pasarlo de uno a otra.
 
 ## Contenido
 
