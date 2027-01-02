@@ -2,11 +2,11 @@
 
 Referencia de figuras de acrobacia aérea (telas, cuerda lisa, trapecio, aro y straps), de
 acroyoga y portes (por parejas, en el suelo), de banquina (un ágil y dos portores), de
-acrobacias de suelo (volteretas, ruedas, flic flac, mortales…) y de verticales (pino,
-cuervo, escuadra, subida en fuerza…) pensada para consultar desde el móvil durante el
-entrenamiento.
+acrobacias de suelo (volteretas, ruedas, flic flac, mortales…), de verticales (pino,
+cuervo, escuadra, subida en fuerza…) y de rueda Cyr (vals, centrado, monedas, superman…)
+pensada para consultar desde el móvil durante el entrenamiento.
 
-- 241 figuras (68 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
+- 280 figuras (82 dinámicas) con pasos, prerrequisitos, errores comunes, notas de seguridad y, en muchas, los escalones para aprenderlas.
 - Cada figura tiene un dibujo animado paso a paso, en plano o en 3D (se gira arrastrando y se amplía pellizcando), que se puede poner en bucle y a cámara lenta.
 - La app lee en voz alta los pasos de una figura, con una pausa entre uno y otro, para seguirlos desde el aparato sin mirar el móvil.
 - Se elige el aparato al empezar (y se cambia tocando el título): la app abre en el último, con sus figuras por nivel y un dibujo en cada una. También se pueden ver todas juntas.
@@ -216,6 +216,12 @@ Science of Single Hand Balancing and Hand-to-Hand Balancing* (1931), igual que l
 de agarre y de apoyo de las que ya estaban. Como es un libro de hace casi un siglo, la
 técnica y la seguridad van al día, y no están las del ágil encima de la cabeza del portor.
 
+Las figuras de rueda Cyr, sus correcciones, la seguridad y las progresiones vienen del
+capítulo 2 del manual de la FEDEC sobre la rueda, *Cyr Wheel* (2011). Los nombres en inglés
+salen de ahí y del catálogo de dificultades de la federación internacional de gimnasia en
+rueda (IRV), que a veces llama de otra forma a lo mismo: por eso van los dos. En italiano
+solo están los que usan sus escuelas y talleres.
+
 ### Aro
 
 El aro (`aparato:'aro'`, con `aro-`) tiene la subida en straddle, la colgada de corvas, el nido,
@@ -400,6 +406,41 @@ En los dibujos:
 - El pino en los dedos lleva la pieza `dedos`: unos trazos del color del cuerpo, de la mano
   a las yemas.
 
+### Rueda Cyr
+
+Las figuras dentro del aro van con `aparato:'cyr'` y `cyr-`: entradas, vals, centrado y
+giros, colgadas, saltos, inclinaciones, ruedas y monedas, sobre las manos y salidas. Como
+las demás de suelo, llevan `deSuelo: true`, y en `consejoCombo`, volver al vals o al
+centrado entre figuras, estirar los dedos al pasar por el suelo y no soltar la rueda.
+
+Todos los textos y los dibujos giran hacia la izquierda: en la media vuelta adelante el
+peso va al pie derecho y en la de atrás, al izquierdo. Para el otro lado, al revés.
+
+- **Combos**: casi todo sale de dos posiciones, el vals y el centrado. `CYR_VALS` y
+  `CYR_SPIN`, al principio de `tricks.js`, dicen qué figuras acaban en cada una, y
+  `desdeVals(id, …)` y `desdeSpin(id, …)` hacen con eso el `desde` (sin ella misma y con
+  las que añadas). Si una figura nueva acaba en el vals o centrada, ponla en su lista.
+- **Giros**: no se dibujan, se dicen. Las poses van de frente o de canto, con la rueda
+  centrada en (100, 154), y en cada fotograma `gira`, `inclina`, `rodar`, `avance` y
+  `orbita` dicen cuánto giran, se inclinan, ruedan y avanzan la figura y la rueda. Lo
+  calcula `app.js` (sección «Rueda Cyr»), igual para los tres dibujos: en plano, la
+  rueda se ve ovalada según por dónde vaya el giro. (`vuelta`, en `maniqui: { … }`, es otra
+  cosa: qué lado del cuerpo pasa por delante.) Está explicado al principio de
+  `dibujos.js`, y los auxiliares (`cyr`, `cyrCanto`, `cyrCentrada`, `rodada`…), en su
+  sección «Rueda Cyr».
+- **Agarres**: las manos y los pies van en el aro con `enRueda(ángulo)`. Si están en él en
+  dos fotogramas seguidos, no lo sueltan por el camino. Para soltar una mano, dale un
+  ángulo normal. Comprueba que el brazo llega: si se queda a más de 3 unidades, en el
+  maniquí la mano sale abierta, sin agarrar.
+- **Maniquí**: `girarMundo`, en `dibujo3d.js`, coloca el cuerpo en el plano de la figura y
+  al final lo gira y lo inclina todo con la rueda. Los pies van encima del aro
+  (`pisarRueda`), y la mano que lo empuja contra el suelo se abre, con los dedos
+  estirados. Si la rueda avanza en línea recta, lo dejan ver unas marcas en el suelo.
+- **Que se vea**: de canto, la rueda es una línea y la figura se tapa. Reparte `gira`
+  para que cada paso se quede de frente o en tres cuartos, sobre todo el de la miniatura.
+- La rueda lleva marcadas las uniones de sus cinco tramos, para que se note cuánto rueda.
+  Tumbada y sin moverse del sitio, rueda en cada vuelta unos 360° × seno(inclina).
+
 ### Dibujos y vídeos
 
 - **Dibujos**: están en `dibujos.js`, por `id` de figura. Cada figura tiene un
@@ -558,7 +599,7 @@ La rutina cambia cada vez: «Otra» la vuelve a sortear y ⇄ cambia un ejercici
 por otro del mismo grupo o zona. Tocar un ejercicio abre su ficha.
 
 - **Ejercicios**: están en `ejercicios.js` (32 de calentar y 24 de estirar). Con
-  acroyoga, portes, banquina, acrobacias y verticales no salen los de colgarse: el calentamiento es como «Sin aparato».
+  acroyoga, portes, banquina, acrobacias, verticales y rueda Cyr no salen los de colgarse: el calentamiento es como «Sin aparato».
   Los campos (`tipo`, `grupo`, `zonas`, `seg`, `lados`, `orden`, `prioridad`,
   `final`, `material`, `indicacion`, `aviso`) y los extras de sus dibujos
   (`bucle`, `ritmo`, `pausa`, `lineal`, `portada`) están explicados al

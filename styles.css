@@ -1,7 +1,7 @@
 :root{
   --bg:#0f1115; --surface:#171a21; --surface-2:#1f232c; --line:#2b303b;
   --text:#eef1f6; --muted:#9aa3b2; --accent:#f2b705; --on-accent:#111;
-  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --aro:#3cc4e4; --straps:#8f7cf0; --acroyoga:#7cbf5a; --portes:#d16ad8; --banquina:#b9c736; --acrobacias:#5b8ef2; --verticales:#ee6a4f;
+  --telas:#e86a92; --cuerda:#d99a3f; --trapecio:#3fb0a5; --aro:#3cc4e4; --straps:#8f7cf0; --acroyoga:#7cbf5a; --portes:#d16ad8; --banquina:#b9c736; --acrobacias:#5b8ef2; --verticales:#ee6a4f; --cyr:#4bc26d;
   --cuerpo-lejos:#80869a; --castano:#7d4f30; --pelo:var(--castano); --tela-2:#4fb3e8;
   --calentar:#f08a4b; --estirar:#5aa2f0;
   --radius:14px;
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: light){
   :root{ --bg:#f6f7f9; --surface:#fff; --surface-2:#eef0f4; --line:#dde1e8;
          --text:#151821; --muted:#5c6575; --accent:#8a6700; --on-accent:#fff;
-         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --aro:#0b7494; --straps:#6a55d6; --acroyoga:#3d7a22; --portes:#a23aa8; --banquina:#66730d; --acrobacias:#2f5fc8; --verticales:#c4441d;
+         --telas:#c2416c; --cuerda:#a06a15; --trapecio:#1f7f76; --aro:#0b7494; --straps:#6a55d6; --acroyoga:#3d7a22; --portes:#a23aa8; --banquina:#66730d; --acrobacias:#2f5fc8; --verticales:#c4441d; --cyr:#1a7a45;
          --cuerpo-lejos:#959bab; --castano:#4a2b18; --pelo:var(--castano); --tela-2:#1d78b5;
          --calentar:#c2561b; --estirar:#2b6cc4; }
 }
@@ -34,7 +34,7 @@ h1{font-size:var(--t-l);line-height:1.2;margin:0 0 10px;letter-spacing:.2px}
 .cabecera{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .titulo{min-width:0;margin:0}
 .titulo-aparato{
-  display:inline-flex; align-items:center; gap:10px; max-width:100%; min-height:44px; margin-left:-6px; padding:0 6px;
+  display:inline-flex; align-items:center; gap:10px; max-width:calc(100% + 6px); min-height:44px; margin-left:-6px; padding:0 6px;
   background:none; border:none; border-radius:10px; color:var(--text); cursor:pointer;
   font:inherit; font-size:var(--t-xl); font-weight:800; line-height:1.1; letter-spacing:-.3px; text-align:left;
 }
@@ -248,6 +248,8 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
 .dibujo{margin:16px 0 0;padding:14px;display:grid;place-items:center;background:var(--fondo-dib,var(--surface-2));border-radius:12px;color:var(--text)}
 .dibujo svg{display:block;width:100%;max-width:160px;height:auto}
 .dibujo .ap{fill:none;stroke:var(--ap);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dibujo .rueda{stroke-width:4.6}
+.dibujo .union{stroke:var(--fondo-dib,var(--surface-2));stroke-width:5.6;stroke-linecap:butt}
 .dibujo .barra{stroke:var(--ap);stroke-width:7;stroke-linecap:round}
 .dibujo .cuerpo{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .dibujo .lejos{stroke:var(--cuerpo-lejos)}

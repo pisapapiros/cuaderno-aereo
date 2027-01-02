@@ -21,7 +21,10 @@ const APARATOS = {
   // Equilibrios sobre las manos (y sobre la cabeza o los antebrazos). Como las
   // acrobacias: en el suelo y con su propio consejo de combo.
   verticales: { nombre: 'Verticales', corto: 'VER', deSuelo: true, grupo: 'suelo', muestra: 'acb-pino',
-    consejoCombo: 'Encadena las formas sin bajar solo cuando aguantes cada una 10 segundos por separado. Si pierdes el equilibrio, sal girando una mano o en voltereta, nunca dejándote caer en plátano. Para practicar, haz la serie entera, descansa unos minutos y repite: hasta seis rondas si es fácil, y tres cuando le añadas algo difícil.' }
+    consejoCombo: 'Encadena las formas sin bajar solo cuando aguantes cada una 10 segundos por separado. Si pierdes el equilibrio, sal girando una mano o en voltereta, nunca dejándote caer en plátano. Para practicar, haz la serie entera, descansa unos minutos y repite: hasta seis rondas si es fácil, y tres cuando le añadas algo difícil.' },
+  // Rueda Cyr: de pie, colgada o rodando dentro de un aro de metal, en el suelo.
+  cyr: { nombre: 'Rueda Cyr', corto: 'CYR', breve: 'Cyr', deSuelo: true, grupo: 'suelo', muestra: 'cyr-rueda',
+    consejoCombo: 'Entre figura y figura, vuelve al vals o al centrado las vueltas que necesites para recuperar el ritmo. Deja sitio de sobra alrededor, abre la mano y estira los dedos cada vez que pase por el suelo y, si te caes, no sueltes la rueda del todo: que no salga rodando hacia nadie.' }
 };
 
 // Progresiones que comparten varias figuras (campo `progresion`): los pasos
@@ -53,6 +56,18 @@ const DESDE_APOYO_STR = ['str-subida-fuerza', 'str-balanceo-apoyo', 'str-kip-ade
 const desdePino = (id, ...otras) => [...['acb-pino', 'ver-subida-agrupada', 'ver-subida-carpa', 'ver-subida-fuerza',
   'ver-subida-cuervo', 'ver-subida-sentada', 'ver-caminar', 'ver-tijera', 'ver-cabeza-dentro', 'ver-tigre',
   'ver-mexicano', 'ver-saltos'].filter(d => d !== id), ...otras];
+
+// Rueda Cyr: las figuras que acaban en el vals (la rueda se inclina de un pie al
+// otro) y las que acaban centradas (gira sobre un punto). De un vals se puede
+// pasar a otra figura de vals, y de un centrado, a otra centrada; para volver de
+// centrada al vals basta con inclinar la rueda (el vals sale de las dos).
+const CYR_VALS = ['cyr-entrada', 'cyr-entrada-detras', 'cyr-vals', 'cyr-vals-pies-juntos', 'cyr-vals-un-brazo', 'cyr-vals-cruzado',
+  'cyr-flores', 'cyr-bandera', 'cyr-glissades', 'cyr-picado', 'cyr-paloma', 'cyr-flic', 'cyr-surfista', 'cyr-moneda',
+  'cyr-moneda-pequena', 'cyr-moneda-atras'];
+const CYR_SPIN = ['cyr-spin', 'cyr-spin-perfil', 'cyr-media-vuelta', 'cyr-vuelta-un-pie', 'cyr-medio-giro', 'cyr-giro-suspension',
+  'cyr-developpe', 'cyr-colgada', 'cyr-axilas', 'cyr-codo', 'cyr-bola', 'cyr-escalada', 'cyr-salto-apoyo'];
+const desdeVals = (id, ...otras) => [...new Set([...CYR_VALS, ...otras])].filter(d => d !== id);
+const desdeSpin = (id, ...otras) => [...new Set([...CYR_SPIN, ...otras])].filter(d => d !== id);
 
 const TRUCOS = [
   { id:'tel-trepada-francesa', nombre:'Trepada francesa', alias:'French climb', italiano:'Salita francese', otros:['Subida francesa'], aparato:'telas', nivel:1,
@@ -1618,5 +1633,258 @@ const TRUCOS = [
     requisitos:['Cocodrilo a una mano, 10 segundos por lado.'],
     progresion:['Cambia de un brazo al otro sin avanzar.','Dos o tres pasos, parando en cada lado.','Seguidos y con ritmo.','Girando en el sitio, con la mano en una base giratoria baja.'],
     errores:['Pasos largos: el codo no llega debajo de la cadera.','Bajar las piernas: van paralelas al suelo.','Adelantar la mano antes de haber pasado el peso.'],
-    seguridad:'Calienta bien las muñecas y trabaja igual los dos lados. Despeja el suelo por delante.' }
+    seguridad:'Calienta bien las muñecas y trabaja igual los dos lados. Despeja el suelo por delante.' },
+
+  // Rueda Cyr. Los pasos y los dibujos giran hacia la izquierda (visto desde
+  // arriba, al revés que las agujas del reloj); para el otro lado, se cambian
+  // la derecha y la izquierda. Las que no salen de otra son entradas.
+
+  { id:'cyr-entrada', nombre:'Entrada de patín', alias:'Skate start', otros:['Comienzo del patín'], aparato:'cyr', nivel:1,
+    pasos:['De pie detrás de la rueda, agárrala con los brazos en alto, a unos 45°. La rueda va casi vertical: no la inclines mucho.','Pon el pie derecho en la rueda, justo donde toca el suelo.','Con el pie izquierdo, empuja el suelo, como en un patinete, para que la rueda gire como una peonza.','Sube ese pie a la rueda, un poco separado del otro, y deja que el giro te lleve antes de hacer nada más.'],
+    requisitos:['Una rueda de tu talla: tu altura más 13-15 cm.','Mantener el cuerpo tenso, con los brazos por encima de la cabeza.'],
+    progresion:['Con tu profe sujetando la rueda: de pie dentro, te lleva despacio de un lado a otro y gira contigo.','Un empujón y un giro en el sitio, con los dos pies juntos en la rueda.','Con el segundo pie algo separado, lista para el vals.'],
+    errores:['Empezar con la rueda muy inclinada: se cae antes de coger velocidad.','Meterte dentro de la rueda: quédate detrás, con la rueda siempre delante de ti.','Mirar los pies: la mirada va lejos y por delante del giro.'],
+    seguridad:'Antes de empezar, comprueba que las uniones de la rueda están apretadas, que el suelo está limpio y no resbala demasiado, y que no hay nadie ni nada alrededor. Si te caes, no sueltes la rueda del todo: una mano en ella para que no salga rodando hacia nadie.' },
+
+  { id:'cyr-entrada-detras', nombre:'Entrada por detrás', alias:'Back entrance', aparato:'cyr', nivel:1,
+    pasos:['Haz girar la rueda sola y colócate de espaldas a ella, en el centro de su giro.','Lleva los brazos atrás y arriba y cógela cuando pasa por detrás de ti.','Pon un pie atrás, en la rueda, donde toca el suelo. Ayuda con los brazos a que siga girando.','Sube el otro pie y sigue en vals.'],
+    requisitos:['Entrada de patín.','Vals seguro.'],
+    progresion:['Haz girar la rueda sola y estudia su ritmo: cuánto tarda en volver.','Entra con los brazos y un pie, da media vuelta y sal.','Los dos pies a la vez: cuélgate con los brazos doblados y la cabeza delante de la rueda, y apóyalos.'],
+    errores:['Entrar a destiempo: espera a que la rueda llegue a ti, no vayas a buscarla.','Frenarla al cogerla: acompáñala con los brazos.'],
+    seguridad:'La rueda suelta pega fuerte. Practica con ella despacio y sin nadie cerca.' },
+
+  { id:'cyr-vals', nombre:'Vals', alias:'Waltz', italiano:'Waltz', otros:['Paso básico','Basic step','Valse','Passo base'], aparato:'cyr', nivel:1, desde:['cyr-entrada','cyr-entrada-detras','cyr-rueda-circulo','cyr-cambio','cyr-caminar',...CYR_SPIN],
+    pasos:['Pies en la rueda, separados como la cadera y con los talones levantados; brazos casi estirados y la rueda un poco inclinada hacia delante. Tú, en vertical y siempre detrás de ella.','Media vuelta adelante: el peso va al pie derecho, que empuja la rueda contra el suelo. La rueda se inclina hacia delante.','Media vuelta atrás: el peso pasa al pie izquierdo y la rueda se inclina hacia atrás. No tires de ella para evitarlo: deja que pase.','Vuelve al derecho y repite, siempre al mismo ritmo, como un metrónomo. Las piernas se doblan y se estiran, y los brazos acompañan: uno empuja y el otro tira.'],
+    requisitos:['Entrada de patín.'],
+    progresion:['Sin girar, con tu profe sujetando la rueda: pasa el peso de un pie al otro y nota cómo se inclina.','Con los pies juntos, en un círculo pequeño.','Con los pies separados, cada vez más amplio.','Con el recorrido que elijas: un círculo pequeño, uno grande (más ritmo y los pies más separados) y en línea recta, mirando siempre hacia donde vas.','Hacia el otro lado.'],
+    errores:['Meterte dentro de la rueda: va delante del cuerpo.','Rodillas o codos bloqueados: la rueda te lleva a ti en vez de llevarla tú.','Empujar más con un pie que con el otro: el círculo se desplaza.','Mirar al suelo: la mirada se adelanta al giro.'],
+    seguridad:'Deja sitio: con el vals amplio, la rueda barre un círculo mucho más grande que tú. Ropa ajustada y que no llegue al suelo, para que la rueda no la pise.' },
+
+  { id:'cyr-vals-pies-juntos', nombre:'Vals con los pies juntos', alias:'Waltz with feet together', otros:['Pies juntos'], aparato:'cyr', nivel:1, desde:desdeVals('cyr-vals-pies-juntos'),
+    pasos:['Haz un vals pequeño, con poca inclinación.','En la media vuelta adelante, con el peso en el pie derecho, trae el izquierdo a su lado.','Ahora la rueda se mueve con las rodillas y los brazos: dobla al pasar por atrás…','…y estira al volver adelante, sin perder el ritmo.'],
+    requisitos:['Vals seguro.'],
+    errores:['Parar las rodillas: con los pies juntos son ellas las que mantienen el giro.','Sacar la cadera de la línea del cuerpo.'] },
+
+  { id:'cyr-vals-un-brazo', nombre:'Vals a un brazo', alias:'Waltz with one arm', otros:['Basic step with one arm'], aparato:'cyr', nivel:1, desde:desdeVals('cyr-vals-un-brazo'),
+    pasos:['Vals estable.','En la media vuelta adelante, lleva la mano izquierda hacia lo alto de la rueda y fija ese hombro.','Suelta la derecha y abre el brazo a un lado.','Sigue con las piernas: son ellas las que llevan el vals. Vuelve a coger la rueda cuando pase por delante de la mano.'],
+    requisitos:['Vals seguro, hacia los dos lados.'],
+    progresion:['Suelta la mano solo media vuelta.','Una vuelta entera.','Con el otro brazo, y luego con los brazos cruzados o en otros agarres: palmas hacia ti, hacia fuera o cubital (la mano girada del todo hacia dentro).'],
+    errores:['Dejar flojo el hombro del brazo que se queda: la rueda se va.','Agarrar con la mano a un lado en vez de cerca de lo alto.'] },
+
+  { id:'cyr-vals-cruzado', nombre:'Vals cruzando las piernas', alias:'Waltz with crossed legs', otros:['Basic step with crossed legs'], aparato:'cyr', nivel:2, desde:desdeVals('cyr-vals-cruzado'),
+    pasos:['Vals con los pies juntos.','En la media vuelta adelante, lleva el pie izquierdo al centro.','En la transición, cruza la pierna derecha por detrás y pásale el peso: llega la media vuelta atrás.','En la siguiente, cruza la izquierda por detrás y pásale el peso, y así, alternando.'],
+    requisitos:['Vals con los pies juntos.'],
+    progresion:['Quieta, con un pie delante del otro, sin alternar.','Alternando hacia atrás.','Alternando hacia delante y, luego, mezclando los dos.'],
+    errores:['Cruzar sin cambiar el peso: el pie tiene que cargar en cuanto llega.','Mirar los pies.'] },
+
+  { id:'cyr-developpe', nombre:'Développé', alias:'Développé', italiano:'Développé', otros:['One leg développé'], aparato:'cyr', nivel:1, desde:desdeVals('cyr-developpe'),
+    pasos:['Vals estable.','En la media vuelta atrás, levanta el pie derecho y sube la rodilla.','En la media vuelta adelante, estira esa pierna por dentro de la rueda, hacia donde gira, mientras la de apoyo y los brazos la empujan adelante. Repite: cada développé da velocidad.','Cuando tengas velocidad, los dos pies en la rueda y arriba: centrada.'],
+    requisitos:['Vals seguro.','Equilibrio sobre un pie, de puntillas.'],
+    progresion:['Vals con una pierna delante, baja y quieta.','Un développé pequeño en cada vuelta.','Más amplio: cuanto más lejos llega la pierna, más cambia el ritmo.','Con la otra pierna, que sale en la media vuelta contraria y gira más la cadera.'],
+    errores:['Lanzar la pierna a un lado en vez de seguir la dirección de la rueda.','Doblar la pierna de apoyo al estirar la otra.'] },
+
+  { id:'cyr-flores', nombre:'Coger flores', alias:'Flower picker', otros:['Picking flowers'], aparato:'cyr', nivel:2, desde:desdeVals('cyr-flores'),
+    pasos:['Vals con las piernas abiertas.','En la media vuelta adelante, baja la mano derecha por la rueda.','Gira el tronco, dobla la pierna derecha y deja que la mano izquierda resbale hasta el suelo, hacia ese pie, como si cogieras una flor.','En la media vuelta atrás, estira todo el cuerpo hacia atrás y gira el tronco al otro lado: eso te levanta.'],
+    requisitos:['Vals amplio y lento.','Sentadilla lateral profunda cómoda.'],
+    progresion:['Baja solo a media altura, sin tocar el suelo.','Toca el suelo con la mano.','Con la otra mano: cambia el lado hacia el que doblas.'],
+    errores:['Bajar con la espalda y las piernas estiradas: baja doblando la pierna.','Llegar tarde abajo: la bajada es en la media vuelta adelante y la subida, en la de atrás.'],
+    seguridad:'La mano pasa muy cerca de donde la rueda toca el suelo: dedos estirados y nunca debajo de ella.' },
+
+  { id:'cyr-bandera', nombre:'Bandera', alias:'Flag', italiano:'Bandiera', aparato:'cyr', nivel:2, desde:desdeVals('cyr-bandera','cyr-vals-un-brazo'),
+    pasos:['Vals con las piernas abiertas.','En la media vuelta adelante, girando sobre el pie derecho y sin salir de debajo de la rueda, suelta a la vez la mano y el pie izquierdos y recógelos.','En la media vuelta atrás, estira la pierna, gira el tronco y abre el brazo por detrás de la rueda: cuelgas solo de la mano y el pie derechos.','Trae la mano y el pie a la rueda y sigue el vals.'],
+    requisitos:['Vals a un brazo.','Vals sobre una pierna.'],
+    progresion:['Suelta solo el pie.','Suelta solo la mano.','Los dos a la vez, pero sin abrirte.','La bandera entera. Luego, hacia el otro lado.'],
+    errores:['Soltar primero la mano y luego el pie: van a la vez.','Colgarte del brazo con el hombro flojo.','Abrirte antes de que llegue la media vuelta atrás.'] },
+
+  { id:'cyr-spin', nombre:'Centrado', alias:'Spin', italiano:'Spinning', otros:['Centrar','Center spin','Centreing','Centrage'], aparato:'cyr', nivel:1, desde:[...desdeVals('cyr-spin'),'cyr-spin-perfil'],
+    pasos:['Vals amplio, para coger velocidad.','Pasa el peso de un pie al otro con más empuje, sin dejar que el círculo crezca.','Sube a puntillas con las piernas estiradas: tú y la rueda os enderezáis a la vez y entras un poco en ella.','Aguanta con el cuerpo tenso: ya no hay adelante ni atrás, la rueda gira sobre un punto. Para salir, vuelve a inclinarla y sigue el vals.'],
+    requisitos:['Vals seguro, con velocidad.'],
+    progresion:['Vals cada vez más pequeño hasta que casi no se mueva del sitio.','Centrar dos vueltas y volver al vals.','Aguantar hasta que se frene.','Centrar desde el développé, que da más velocidad.'],
+    errores:['Subir antes de tener velocidad.','Doblar la cadera o las rodillas: la rueda vuelve a inclinarse.','Entrar mucho en la rueda: se va hacia atrás.'] },
+
+  { id:'cyr-spin-perfil', nombre:'Centrado de perfil', alias:'Spin in profile position', otros:['Centreing in a profile position'], aparato:'cyr', nivel:1, desde:desdeSpin('cyr-spin-perfil'),
+    pasos:['Centra de frente.','Gira los pies, la cadera y los hombros un cuarto de vuelta, sin salir de la rueda: un pie delante y el otro detrás, y una mano delante y la otra por encima de la cabeza.','Para cambiar, lleva la mano libre detrás de la otra, en lo alto de la rueda.','Aguanta el giro con el cuerpo en vertical, dentro de la rueda.'],
+    requisitos:['Centrado de frente.'],
+    progresion:['Vals con los pies y la cadera de lado.','También los hombros: vals de perfil.','Centrar desde el vals de perfil.','Con una mano delante, inclina la rueda a un lado, tráela otra vez encima de la cabeza y cambia de mano y de lado.'],
+    errores:['Girar solo los hombros: los pies y la cadera van también.','Sacar la cadera fuera de la rueda.'] },
+
+  { id:'cyr-media-vuelta', nombre:'Media vuelta', alias:'Half turn', otros:['Órbita','Orbit','Basic half turn'], aparato:'cyr', nivel:1, desde:desdeSpin('cyr-media-vuelta'),
+    pasos:['Centra.','Lleva la mano derecha a lo alto de la rueda, encima de la cabeza.','Suelta la izquierda: la rueda sigue girando y tú te quedas mirando al mismo sitio, sobre el pie derecho. Las piernas se cruzan un momento.','Coge la rueda con la izquierda por el otro lado y trae el pie izquierdo junto al otro.','Recoloca la mano de arriba, que ha quedado con la palma hacia ti, y sigue girando. Puedes encadenar varias.'],
+    requisitos:['Centrado de frente.'],
+    progresion:['En parado, con la rueda sujeta: aprende dónde va cada mano.','Una media vuelta y vuelta a centrar.','Varias seguidas.','Empezando con la mano izquierda en agarre cubital, para no tener que recolocarla después.'],
+    errores:['Girarte con la rueda: aquí gira ella y tú no.','Apoyar el peso en los dos pies: se pivota sobre uno.','Inclinar el cuerpo: en vertical todo el rato.'] },
+
+  { id:'cyr-vuelta-un-pie', nombre:'Vuelta en un pie', alias:'Full turn', otros:['Full turn on one foot'], aparato:'cyr', nivel:2, desde:desdeSpin('cyr-vuelta-un-pie','cyr-media-vuelta'),
+    pasos:['Centra y pon la mano derecha en lo alto de la rueda, en agarre cubital (la mano girada del todo hacia dentro).','Suelta la mano y el pie izquierdos.','Quédate en vertical sobre el pie derecho mientras la rueda da una vuelta entera a tu alrededor.','Cuando vuelva a pasar por delante, pon la mano y el pie en ella.','Recoloca la mano de arriba y sigue. Repite con el otro lado.'],
+    requisitos:['Media vuelta, varias seguidas.'],
+    errores:['Brazo o pierna libres muy abiertos: la rueda les da al pasar.','Bajar el talón del pie de apoyo: cuesta pivotar.','Coger la rueda antes de que complete la vuelta.'],
+    seguridad:'Recoge el brazo y la pierna libres: la rueda pasa entre ellos y tú.' },
+
+  { id:'cyr-medio-giro', nombre:'Medio giro', alias:'Half twist', otros:['Half spin'], aparato:'cyr', nivel:1, desde:desdeSpin('cyr-medio-giro'),
+    pasos:['Centra.','Lleva la mano izquierda a lo alto de la rueda y el peso al pie izquierdo.','Suelta la mano y el pie derechos y gira tú, hacia donde va la rueda y más deprisa que ella, sobre el pie izquierdo.','Al completar la media vuelta de más, la mano y el pie cogen la rueda por el otro lado.','Recoloca la mano de arriba y sigue girando.'],
+    requisitos:['Centrado de frente.','Media vuelta, para no confundirlas: en aquella gira la rueda y en esta giras tú.'],
+    progresion:['Hacia delante: la mano y el pie que sueltas van por delante.','Hacia atrás: pones antes una mano con la palma hacia ti y te giras de espaldas.','Uno adelante y uno atrás seguidos.'],
+    errores:['Soltar la mano y el pie por separado: el lado que se abre da el impulso, y va entero.','Dejar caer el cuerpo hacia un lado: pivota en vertical.'] },
+
+  { id:'cyr-giro-suspension', nombre:'Giro en suspensión', alias:'Hanging full twist', otros:['Complete spin in hang','One-armed hanging full twist'], aparato:'cyr', nivel:3, desde:desdeSpin('cyr-giro-suspension','cyr-colgada'), dinamico:true,
+    pasos:['Centra con los pies casi juntos y la mano izquierda en lo alto de la rueda, en agarre cubital.','Dobla las piernas hasta que ese brazo quede estirado del todo: ya cuelgas de él.','Cuando el brazo esté vertical, suelta la otra mano y los pies y gira hacia donde va la rueda.','Tras una vuelta entera, pon los pies en la rueda y coge con la otra mano.','Estira las piernas, recoloca la mano y sigue.'],
+    requisitos:['Medio giro y vuelta en un pie.','Colgarse de un brazo, con el hombro activo, 5 segundos.'],
+    progresion:['Medio giro colgada.','El giro entero con un pie rozando la rueda.','El giro entero en el aire.','Al revés, la vuelta en suspensión: empuja el lado de la rueda con una pierna, quédate colgada y espera a que dé una vuelta entera a tu alrededor.'],
+    errores:['Soltar antes de que el brazo esté estirado y vertical.','Colgarte del hombro flojo.','Abrir las piernas en el aire: recogidas giras más.'],
+    seguridad:'Con el hombro caliente y sin dolor. Aprende antes a bajar: si te quedas a medias, pies a la rueda y vuelta al centrado.' },
+
+  { id:'cyr-caminar', nombre:'Caminar en la rueda', alias:'Walking inside the wheel', aparato:'cyr', nivel:1, inicio:true, desde:['cyr-rueda','cyr-cambio'],
+    pasos:['De perfil dentro de la rueda, con las dos manos por encima de la cabeza, un pie donde la rueda toca el suelo y el otro un poco más arriba, delante.','Empuja la rueda hacia delante: el pie de delante baja al suelo con ella.','Da el paso con el pie de atrás y cambia la mano, siempre por encima de la cabeza.','Un paso, una mano: sigue a la rueda sin correr.'],
+    requisitos:['Mantener la rueda vertical en parado, de perfil.'],
+    progresion:['En línea recta, despacio.','En círculo: inclina la rueda hacia dentro y guíala con una sola mano.','Con un chassé y un cuarto de giro, para pasar al vals.'],
+    errores:['Pisar lejos de la vertical: la rueda se adelanta.','Dejar las manos atrás: cámbialas en cada paso.'] },
+
+  { id:'cyr-glissades', nombre:'Glissades', alias:'Glissades', aparato:'cyr', nivel:1, desde:desdeVals('cyr-glissades'),
+    pasos:['Vals.','En la media vuelta atrás, baja los pies al suelo: una pierna doblada detrás de la rueda y la otra estirada delante.','En la media vuelta adelante, estira la de detrás y dobla la de delante.','Sigue el vals así: el pie de la pierna doblada se apoya y el de la estirada se desliza por el suelo y dibuja el círculo.'],
+    requisitos:['Vals seguro.'],
+    progresion:['Con saltos: en la media vuelta adelante, junta los pies delante, empuja la rueda con las manos y salta en vertical; cae con un pie delante y otro detrás.'],
+    errores:['Levantar del suelo el pie que se desliza: se pierde el dibujo.','Cargar el peso en las manos: los pies llevan el ritmo.'],
+    seguridad:'Los pies están fuera de la rueda: apártalos de donde toca el suelo.' },
+
+  { id:'cyr-colgada', nombre:'Colgada agrupada', alias:'Hanging tucked', otros:['Hanging with two bent arms'], aparato:'cyr', nivel:1, desde:desdeSpin('cyr-colgada'),
+    pasos:['Centra con las manos cerca de lo alto de la rueda.','Dobla un poco las piernas.','Salta y tira de los brazos a la vez: te quedas colgada con los codos doblados y abiertos, la cabeza por delante de la rueda y las rodillas recogidas.','Aguanta el giro sin moverte.','Baja los dos pies a la vez a la rueda y sigue.'],
+    requisitos:['Centrado con velocidad.','Aguantar colgada con los brazos doblados 5 segundos.'],
+    errores:['Saltar con la rueda inclinada: se cae hacia ese lado. Primero, centrada.','Dejar caer los hombros al colgarte.','Bajar un pie y luego el otro: la rueda se ladea.'] },
+
+  { id:'cyr-vals-colgado', nombre:'Vals colgado', alias:'Hanging waltz', otros:['Basic step without feet'], aparato:'cyr', nivel:2, desde:desdeVals('cyr-vals-colgado','cyr-colgada'),
+    pasos:['Vals con los pies juntos y las piernas dobladas, hasta quedar casi colgada de los brazos estirados.','Quita peso de los pies poco a poco y levántalos, recogidos por debajo de la rueda. Media vuelta adelante.','Media vuelta atrás: los brazos y el abdomen hacen lo que hacían las piernas.','Sigue el ritmo con tirones cortos: cadera y abdomen para inclinar la rueda, y brazos para acompañarla.'],
+    requisitos:['Vals con los pies juntos.','Colgada agrupada.'],
+    progresion:['Vals con los pies juntos y las piernas cada vez más dobladas.','De puntillas, con casi todo el peso en los brazos.','Sin pies, dos o tres vueltas.','Con las piernas abiertas o estiradas.'],
+    errores:['Parar el movimiento al levantar los pies: el ritmo no cambia.','Hombros pasivos: cuelga activa.'] },
+
+  { id:'cyr-superman', nombre:'Superman', alias:'Superman', italiano:'Superman', otros:['Straight hang'], aparato:'cyr', nivel:2, desde:desdeSpin('cyr-superman','cyr-colgada','cyr-vals-colgado'),
+    pasos:['Centra, con la rueda bastante vertical y las manos cerca de lo alto.','Déjate llevar hacia donde gira la rueda y levanta la primera pierna hacia atrás.','Junta la otra: el cuerpo en arco, con los talones arriba y los hombros abiertos, empujando contra la rueda.','Mantén la mirada al frente y déjate ir con el giro. Para bajar, junta y dobla las piernas y pon los pies en la rueda.'],
+    requisitos:['Colgada agrupada.','Hombros abiertos y fuerza de espalda.'],
+    progresion:['Con un pie en la rueda y la otra pierna atrás.','Las dos piernas, media vuelta.','Entrando directa: pones la rueda a girar, la centras y, en vez de subir el segundo pie, levantas los dos talones atrás.','De lado: desde el développé, una pierna se cruza por detrás de la otra hacia la rueda, el cuerpo cae un poco hacia el giro y la otra la sigue.'],
+    errores:['Subir las piernas doblando la cadera: es el pecho el que se abre.','Empezar con la rueda inclinada.','Mirar al suelo.'],
+    seguridad:'Las piernas barren un círculo grande: nadie cerca.' },
+
+  { id:'cyr-axilas', nombre:'Colgada de axilas', alias:'Arm-lock position', otros:['Arm position'], aparato:'cyr', nivel:2, desde:desdeSpin('cyr-axilas','cyr-colgada'),
+    pasos:['Centra, con las manos juntas en lo alto de la rueda.','Dobla las piernas.','Salta y pasa los codos por encima de la rueda.','Fija la rueda con las axilas y los brazos, con el cuerpo largo, y aguanta el giro.','Baja deslizando los brazos hasta colgar de las manos y pon los pies en la rueda.'],
+    requisitos:['Colgada agrupada.','Colgarte de las axilas en una barra sin que te duela.'],
+    progresion:['Salto y bajada, sin girar, con tu profe sujetando la rueda.','Centrada, una vuelta.','Sigue en vals así, con el cuerpo estirado, tirando y empujando con los brazos.'],
+    errores:['Saltar hacia delante en vez de hacia arriba.','Soltar la presión de los brazos: la rueda resbala.'] },
+
+  { id:'cyr-codo', nombre:'Colgada de un codo', alias:'Hanging from one elbow', aparato:'cyr', nivel:2, desde:desdeSpin('cyr-codo','cyr-colgada','cyr-axilas'),
+    pasos:['Centra.','Pasa un brazo por encima de la rueda.','Engancha el codo en lo más alto y recoge las piernas.','Suelta la otra mano: cuelgas del codo, con el cuerpo justo debajo de la rueda.','Coge la rueda con la mano libre y baja los pies.'],
+    requisitos:['Colgada agrupada.','Colgada de axilas.'],
+    progresion:['Los dos codos: primero el del lado hacia el que giras y, en la transición, el otro.','Un codo, con la otra mano todavía en la rueda.','Un codo solo.'],
+    errores:['Enganchar el codo a un lado: la rueda se inclina hacia ahí.','Dejar las piernas lejos del cuerpo.'] },
+
+  { id:'cyr-bola', nombre:'Bola a un brazo', alias:'Hanging from one arm', otros:['Cannon ball'], aparato:'cyr', nivel:3, desde:['cyr-superman','cyr-giro-suspension','cyr-codo'],
+    pasos:['Superman.','Dobla las piernas, con las rodillas por delante.','Espera a que la mano de arriba quede justo en lo alto de la rueda, encima de tu cabeza: ya estás de perfil.','Tira de ese hombro, suelta la otra mano y agárrate la rodilla: una bola colgada de un brazo. Una vuelta entera.','Abre, apoya los pies y coge la rueda.'],
+    requisitos:['Superman limpio.','Colgarse de un brazo, con el hombro activo, 10 segundos.'],
+    errores:['Soltar antes de que la mano esté en lo alto: la rueda cae hacia el otro lado.','Colgar del hombro flojo.','Abrir la bola antes de tiempo.'],
+    seguridad:'El hombro es lo que más se lesiona en la rueda Cyr: si molesta, no cuelgues de un brazo.' },
+
+  { id:'cyr-escalada', nombre:'Escalada', alias:'Climbing', otros:['Hanging with one arm bent'], aparato:'cyr', nivel:2, desde:desdeSpin('cyr-escalada','cyr-vals','cyr-colgada'), dinamico:true,
+    pasos:['Centra.','Baja un poco la mano izquierda por su lado de la rueda. En la media vuelta adelante, el peso va al pie derecho.','Salta con ese pie a la vez que tiras de los brazos y empuja con la pierna derecha contra el lado de la rueda: subes dentro de ella.','Aguanta ahí arriba una vuelta entera, con el tronco tranquilo.','Baja a la posición de inicio. También se puede hacer en cada vals.'],
+    requisitos:['Colgada agrupada.','Dominadas.'],
+    errores:['Tirar solo con los brazos: la pierna empuja a la vez.','Saltar tarde, con el pie ya lejos del suelo.'] },
+
+  { id:'cyr-salto-apoyo', nombre:'Salto a apoyo', alias:'Straight jump into front support', otros:['Jump up to a straight arm grip'], aparato:'cyr', nivel:3, desde:desdeSpin('cyr-salto-apoyo','cyr-escalada','cyr-axilas'), dinamico:true,
+    pasos:['Centra y gira un poco los puños hacia delante.','Carga las piernas, con el tronco vertical.','Salta recto hacia arriba, empujando la rueda contra el suelo, y deja un poco de espacio entre ella y el cuerpo.','Estira los brazos: en apoyo, por encima de la rueda, apretada contra los muslos. Estírate hasta las puntas de los pies.','Tras una vuelta, baja con control y pon los pies en la rueda.'],
+    requisitos:['Centrado muy estable.','Apoyo de brazos estirados en una barra, 15 segundos.'],
+    progresion:['El apoyo en una barra baja, desde un salto.','En la rueda parada, sujeta por tu profe.','Centrada, con media vuelta en apoyo.','Una vuelta entera y, luego, bajar directamente al vals colgado.','Sin parar en el apoyo: sigue subiendo y pon los pies en la rueda, junto a las manos.'],
+    errores:['Saltar hacia delante: la rueda se inclina contigo.','Doblar los brazos arriba.','Saltar sin sentir antes la vertical.'],
+    seguridad:'Estás por encima de la rueda y girando. Apréndelo con alguien de seguridad y, si notas que se inclina, baja en cuanto puedas, sin soltarla.' },
+
+  { id:'cyr-picado', nombre:'Picado', alias:'Diving', otros:['Dive','Horizontal tilt'], aparato:'cyr', nivel:1, desde:desdeVals('cyr-picado'), dinamico:true,
+    pasos:['Vals.','En la media vuelta atrás, junta las piernas (la derecha va con la izquierda) y dobla las rodillas.','En la media vuelta adelante, estira las piernas empujando el lado de la rueda con los pies y lánzate con las manos hacia el suelo: el cuerpo queda horizontal, colgado de un brazo y apoyado en el otro.','En la media vuelta atrás, dobla las piernas y sube los brazos y el tronco hasta la vertical.'],
+    requisitos:['Vals con los pies juntos.'],
+    progresion:['Una inclinación pequeña, sin llegar a la horizontal.','Horizontal, uno y volver al vals.','Con un brazo doblado y una pierna levantada.','De espaldas: la misma inclinación en la media vuelta atrás, con la pelvis por delante.'],
+    errores:['Doblar la cadera en la horizontal: el cuerpo, largo y abierto, y la espalda guía el movimiento.','Frenar con los brazos en vez de empujar con los pies.'],
+    seguridad:'Cada vez que una mano pase entre la rueda y el suelo, ábrela y estira los dedos. Practícalo hasta que te salga sin pensar.' },
+
+  { id:'cyr-paloma', nombre:'Paloma', alias:'Front handspring', italiano:'Ribaltata', otros:['Handspring','FHS','Ribaltata avanti'], aparato:'cyr', nivel:2, desde:desdeVals('cyr-paloma','cyr-picado','cyr-moneda'), dinamico:true,
+    pasos:['Frena el ritmo del vals.','En la media vuelta adelante, pasa todo el peso al pie derecho y deja caer el cuerpo hacia delante y hacia ese lado, un poco fuera de la rueda.','Empuja la rueda contra el suelo con la mano derecha: brazo estirado, hombro abierto y dedos bien abiertos. Las dos piernas, dobladas.','Cuando la mano está en el suelo, lleva la rueda por encima de la cabeza: estira las piernas contra ella y abre la pelvis y los hombros.','Vuelve a la vertical con el peso en un pie y sigue el vals. Se pueden encadenar.'],
+    requisitos:['Picado.','Moneda.','Paloma o pino en el suelo, con los hombros abiertos.'],
+    progresion:['Picado cada vez más inclinado.','Con ayuda: tu profe acompaña la rueda y la cadera.','Una paloma y volver al vals.','Varias seguidas.','De perfil, o cayendo sobre una sola pierna.'],
+    errores:['Doblar el brazo que llega al suelo.','Tirarse antes de que la rueda baje: es el peso del cuerpo el que la inclina.','Mirarse los pies: la cabeza va con los brazos.'],
+    seguridad:'Mano abierta y dedos estirados al pasar por el suelo. Con tu profe hasta que salga siempre igual.' },
+
+  { id:'cyr-flic', nombre:'Flic atrás', alias:'Back handspring', italiano:'Flic-flac', otros:['Flic','Backward flip','BHS','Ribaltata indietro'], aparato:'cyr', nivel:3, desde:desdeVals('cyr-flic','cyr-paloma','cyr-flores'), dinamico:true,
+    pasos:['Frena el ritmo del vals.','En la media vuelta atrás, baja mucho, como si te sentaras, y pasa el peso al pie izquierdo.','Mientras caes hacia atrás, ábrete entera (hombros, espalda, pelvis y rodillas), un poco fuera de la rueda, y lleva la mano izquierda al suelo con el brazo estirado y los dedos abiertos.','Cabeza abajo, la otra mano ayuda tirando de la rueda; las piernas siguen dobladas.','Al pasar, recoge las piernas y vuelve a la vertical.'],
+    requisitos:['Paloma, varias seguidas.','Puente y flic flac en el suelo.'],
+    progresion:['La S, para acostumbrarte a abrirte atrás: media rueda lateral cerrada y, cuando la segunda mano llega al suelo, llevas la rueda encima de la cabeza, abres hombros y cadera y terminas de espaldas.','Picado de espaldas en la media vuelta atrás.','El flic con tu profe acompañando.','Uno sin ayuda y volver al vals.'],
+    errores:['Girar la cabeza para buscar el suelo antes de abrir los hombros.','Saltar: se cae sentándose, no se salta.','Doblar el brazo de apoyo.'],
+    seguridad:'Solo con tu profe al principio. Dedos estirados: la rueda pasa por encima de la mano si la cierras.' },
+
+  { id:'cyr-surfista', nombre:'Surfista', alias:'Surfer', otros:['Surf'], aparato:'cyr', nivel:2, desde:desdeSpin('cyr-surfista','cyr-developpe','cyr-picado'), dinamico:true,
+    pasos:['Centra y cambia la mano derecha a agarre cubital, más hacia el otro lado.','Haz un développé con la pierna izquierda.','Al volver a la media vuelta adelante, cae en picado.','Dobla la pierna izquierda sin apoyarla y suelta el brazo izquierdo. Pégalos al cuerpo y tira de la rueda con el brazo estirado para acercarte a ella: surfeas en horizontal.','Tras la vuelta, las piernas bajan en la media vuelta atrás y el pie libre vuelve a la rueda.'],
+    requisitos:['Picado horizontal.','Développé.'],
+    progresion:['Picado con una mano y un pie sueltos un momento.','Surfista quieta, una vuelta.','Dinámica: baja y vuelve a subir a la horizontal varias veces, con la pierna de apoyo.'],
+    errores:['Alejarte de la rueda: cuanto más cerca, más estable.','Dejar caer la cadera.'],
+    seguridad:'Mano abierta si pasa por el suelo, y sitio de sobra alrededor.' },
+
+  { id:'cyr-rueda', nombre:'Rueda lateral', alias:'Cartwheel', italiano:'Ruota', otros:['Straight cartwheel','Rueda de carro'], aparato:'cyr', nivel:1, inicio:true, desde:['cyr-caminar','cyr-cambio'], dinamico:true,
+    pasos:['De pie dentro de la rueda, con un pie algo más arriba de lo normal en el lado hacia el que vas.','Empuja la rueda contra el suelo con ese pie y síguela con el cuerpo tenso y las piernas bien abiertas.','Pasan por el suelo una mano y luego la otra, con los brazos estirados y los dedos abiertos.','La rueda sigue en línea recta, como un aro, con el cuerpo dentro.','Llegan los pies, uno detrás del otro, y estás de pie otra vez. Puedes seguir.'],
+    requisitos:['Rueda lateral en el suelo.','Cuerpo tenso con las piernas y los brazos abiertos en X.'],
+    progresion:['Balancea la rueda de un pie al otro, sin llegar a las manos.','Hasta la primera mano y volver.','La rueda entera con tu profe acompañando.','Varias seguidas, y hacia el otro lado.'],
+    errores:['Doblar la cadera o dejar que la barriga se caiga.','Doblar los brazos al pasar por el suelo.','Mirar las manos: la dirección la dan las manos y los pies; imagina el recorrido antes de salir.'],
+    seguridad:'Las manos pasan entre la rueda y el suelo: ábrelas y estira los dedos, siempre. Comprueba que tienes sitio: cada rueda avanza más de cinco metros.' },
+
+  { id:'cyr-rueda-circulo', nombre:'Rueda en círculo', alias:'Big spiral', otros:['Circular cartwheel'], aparato:'cyr', nivel:1, desde:['cyr-rueda','cyr-vals','cyr-moneda','cyr-cambio'], dinamico:true,
+    pasos:['Empieza como la rueda lateral, pero con la rueda inclinada hacia dentro del círculo y el cuerpo un poco por fuera.','Empuja con el pie y con el brazo un poco hacia dentro: la rueda dibuja una curva.','Pasan las manos, con los dedos abiertos.','Mantén la inclinación: cuanto más inclinada, más pequeño es el círculo.','De pie, sigue en el círculo o endereza la rueda para pasar al vals.'],
+    requisitos:['Rueda lateral en línea recta.'],
+    progresion:['Un círculo grande.','Cada vez más pequeño.','El ocho: al llegar de pie, medio giro hacia el otro lado y otra rueda en círculo en la dirección contraria.'],
+    errores:['Inclinar el cuerpo sin inclinar la rueda: se cae hacia dentro.','Dejar de empujar: la rueda se frena y se tumba.'],
+    seguridad:'Dedos estirados al pasar por el suelo. Si la rueda se tumba, acompáñala hasta el suelo con una mano.' },
+
+  { id:'cyr-moneda', nombre:'Moneda', alias:'Coin', italiano:'Moneta', otros:['Coin spin','Big coin'], aparato:'cyr', nivel:1, desde:desdeVals('cyr-moneda','cyr-rueda-circulo','cyr-picado'), dinamico:true,
+    pasos:['Frena el ritmo del vals y hazlo más amplio.','En la media vuelta adelante, inclina la rueda y baja: la mano derecha empuja la rueda contra el suelo con el brazo estirado y la otra tira de ella hacia arriba.','Luego baja la izquierda. El cuerpo, tenso y dentro de la rueda; los pies, con las piernas dobladas, la llevan hacia arriba.','Cuando pasa la segunda mano, empuja el suelo con un pie y luego con el otro, estirando las piernas, mientras los brazos tiran.','Repite o, para salir, empuja con las piernas, endereza la rueda y vuelve al vals.'],
+    requisitos:['Vals amplio y lento.','Rueda en círculo.'],
+    progresion:['Caer hasta la primera mano y volver.','Una moneda entera con tu profe acompañando la rueda.','Varias seguidas.','Cambiando de lado.'],
+    errores:['Salir de la rueda al caer: desequilíbrate hacia delante, pero quédate dentro.','Doblar la cadera o arquearte: el cuerpo, en hueco.','Dejar de empujar con los pies: la rueda se tumba.'],
+    seguridad:'En cada vuelta pasan las dos manos entre la rueda y el suelo: ábrelas y estira los dedos del todo cada vez.' },
+
+  { id:'cyr-moneda-pequena', nombre:'Moneda pequeña', alias:'Small coin', otros:['Small forward coins'], aparato:'cyr', nivel:2, desde:['cyr-moneda'], dinamico:true,
+    pasos:['Encadena monedas grandes.','Acelera: tira y empuja más deprisa con brazos y piernas, y lleva menos la rueda hacia arriba con los pies.','La rueda se tumba y gira cada vez más rápido: mano, mano…','…pie, pie, sin dejar de mirar hacia dónde vas.','Para salir, empuja fuerte con las piernas, endereza la rueda y vuelve al vals.'],
+    requisitos:['Moneda, varias seguidas.'],
+    errores:['Perder la tensión del cuerpo: se toca el suelo con la cadera.','Frenar el ritmo: es la velocidad la que sujeta la rueda.'],
+    seguridad:'Va muy deprisa y muy cerca del suelo: no la intentes hasta que abrir los dedos te salga solo. Si se te va, estira el cuerpo y deja que la rueda acabe de caer despacio, con las manos por dentro.' },
+
+  { id:'cyr-cambio', nombre:'Cambio de lado', alias:'Change of direction', otros:['Right/left transfer'], aparato:'cyr', nivel:1, inicio:true, desde:['cyr-rueda','cyr-caminar'],
+    pasos:['De pie en la rueda, con un pie donde toca el suelo y todo el peso en él, y el otro, con la pierna doblada, más arriba en el lado.','Empuja la rueda contra el suelo con el segundo pie y dobla la pierna del primero.','La rueda pasa al otro lado y resbala por tus manos, siempre delante del cuerpo.','Empuja con el otro pie y vuelve. La mano contraria a la pierna de apoyo es la que mantiene la rueda en equilibrio.'],
+    requisitos:['Mantener la rueda vertical en parado.'],
+    progresion:['De un lado a otro, despacio.','Cada vez más amplio.','De una moneda o una rueda hacia la derecha a una hacia la izquierda.'],
+    errores:['Agarrar fuerte: la rueda tiene que resbalar por las manos.','Dejar que la rueda se vaya detrás de ti.'] },
+
+  { id:'cyr-moneda-atras', nombre:'Moneda hacia atrás', alias:'Backward coin', otros:['Reverse bridge'], aparato:'cyr', nivel:3, desde:['cyr-moneda','cyr-moneda-pequena','cyr-flic'], dinamico:true,
+    pasos:['Frena el ritmo del vals.','En la media vuelta atrás, déjate caer de espaldas, muy abierta y con los brazos estirados, hasta que la mano izquierda llegue al suelo. El cuerpo sale por delante de la rueda.','Con los hombros abiertos, empuja el suelo con la segunda mano mientras los pies aguantan la rueda detrás.','Pasa el peso de la mano al primer pie sin prisa, con el cuerpo abierto, y luego al segundo.','Los brazos tiran, la rueda se levanta y sigues el vals.'],
+    requisitos:['Moneda.','Flic atrás.','Puente cómodo, con los hombros abiertos.'],
+    progresion:['La S: media moneda hacia delante y media hacia atrás.','Una moneda atrás con tu profe.','Varias seguidas.'],
+    errores:['Cerrar la cadera o las rodillas a mitad: toda la moneda va abierta.','Poner la mano antes de desequilibrarte.','Soltar la presión de los pies: la rueda se te viene encima.'],
+    seguridad:'De espaldas no ves el suelo: hazla con tu profe hasta que la S te salga siempre igual. Dedos estirados en cada mano.' },
+
+  { id:'cyr-spin-mano', nombre:'Giro sobre una mano', alias:'Spinning on one arm', otros:['Centreing on one arm'], aparato:'cyr', nivel:2, desde:['cyr-moneda','cyr-moneda-pequena'], dinamico:true,
+    pasos:['Monedas pequeñas, para coger velocidad, y luego más amplias, con los pies bien metidos en la rueda.','Cuando la mano derecha llega al suelo, lleva la rueda con los pies justo encima de la cabeza.','El cuerpo queda recto, cabeza abajo, dentro de la rueda: gira sobre esa mano.','Tira con la otra mano para quedarte ahí.','Para salir, deja que los pies bajen uno detrás de otro, como en la moneda.'],
+    requisitos:['Moneda pequeña con velocidad.','Pino a la pared, 45 segundos, con las manos a la anchura de la rueda.'],
+    progresion:['Pino dentro de la rueda parada, sujeta por tu profe.','Monedas en las que la rueda pase cada vez más alta.','Una vuelta sobre la mano y salir.','Con las dos manos sin tocar el suelo, empujando con los brazos estirados para girar sobre el punto que queda entre ellas.'],
+    errores:['Dejar ir la pelvis hacia atrás: se pierde la línea y la rueda cae.','Pararse antes de tiempo: hay que llegar con velocidad.','Quitar presión a los pies: son los que sujetan la rueda arriba.'],
+    seguridad:'Mano abierta y dedos estirados: giras encima de ella. Aprende antes a bajar los pies con control.' },
+
+  { id:'cyr-vals-manos', nombre:'Vals sobre las manos', alias:'Waltz on hands', otros:['Basic step reversed'], aparato:'cyr', nivel:3, desde:['cyr-spin-mano'], dinamico:true,
+    pasos:['Gira cabeza abajo sobre la mano derecha.','Empuja la rueda con los pies un poco más allá de la cabeza: el peso pasa a la mano izquierda y el cuerpo se abre.','Trae la rueda de vuelta hacia la vertical y vuelve a la derecha.','Sigue de una mano a la otra, con el mismo metrónomo que en el vals. Los pies no pierden el contacto con la rueda.','Para salir, deja caer los pies uno detrás de otro.'],
+    requisitos:['Giro sobre una mano.','Pino de resistencia con las manos separadas, 1 minuto.'],
+    progresion:['Cabeza abajo en la rueda, con tu profe sujetándola: aguanta y, luego, balancea adelante y atrás.','De la primera mano a la segunda y volver.','Dos o tres pasos seguidos.','Cambiando la velocidad y el recorrido: en círculo o en línea recta.'],
+    errores:['Doblar los brazos.','Dejar los pies flojos: son ellos los que mueven la rueda.','Cerrar los hombros.'],
+    seguridad:'Para cuando los hombros se cansen, no después. Dedos estirados en cada apoyo.' },
+
+  { id:'cyr-salida', nombre:'Salida simple', alias:'Simple exit', aparato:'cyr', nivel:1, desde:desdeVals('cyr-salida',...CYR_SPIN), final:true,
+    pasos:['Haz el vals cada vez más pequeño y más lento.','En la media vuelta adelante, baja el pie derecho al suelo, delante de la rueda.','Baja el otro y suelta una mano; la otra sigue en la rueda.','Acompaña la rueda con esa mano hasta pararla, o deja que siga girando sola y contrólala.'],
+    requisitos:['Vals seguro.'],
+    progresion:['En la media vuelta adelante.','En la media vuelta atrás.','Sin manos: centrada, las sueltas a la vez, das una vuelta y bajas los dos pies juntos delante cuando la rueda se inclina.'],
+    errores:['Soltar la rueda con las dos manos: se va sola hacia cualquiera.','Salir con mucha velocidad. Si tienes que parar de golpe, planta bien los pies en el suelo.'],
+    seguridad:'Una mano en la rueda siempre, hasta que esté parada.' },
+
+  { id:'cyr-salida-colgada', nombre:'Salida colgada', alias:'Exit from hanging', aparato:'cyr', nivel:2, desde:['cyr-colgada','cyr-vals-colgado','cyr-superman','cyr-axilas','cyr-codo','cyr-bola','cyr-escalada','cyr-salto-apoyo'], final:true,
+    pasos:['Dobla las piernas hasta colgar de los brazos estirados.','En la media vuelta atrás, saca la pierna izquierda por delante.','Lleva la otra junto a ella: cuelgas con la rueda detrás.','Pon un pie en el suelo y luego el otro, sin dejar de mover la rueda con las manos.','Puedes terminar con media vuelta hacia la rueda y pararla con las dos manos.'],
+    requisitos:['Colgada agrupada.','Salida simple.'],
+    errores:['Pisar con la rueda encima: los pies van lejos, por delante.','Frenar la rueda con la espalda.'] }
 ];

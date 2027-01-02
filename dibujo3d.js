@@ -82,7 +82,7 @@ const Dibujo3D = (() => {
     return { I: de('I'), D: de('D') };
   }
 
-  function levantar(pose, profundidad = {}, HOMBRO_Z = HOMBRO, CADERA_Z = CADERA, rodillas = null) {
+  function levantar(pose, profundidad = {}, HOMBRO_Z = HOMBRO, CADERA_Z = CADERA, rodillas = null, fondo = null) {
     const hI = pose.hombroI || pose.cuello, hD = pose.hombroD || pose.cuello;
     const abierto = Math.min(1, dist2D(hI, hD) / (2 * HOMBRO));
     const perfil = 1 - abierto;
@@ -139,6 +139,13 @@ const Dibujo3D = (() => {
     girar(pr.piernaD, P.caderaD, 'pieD', ['rodillaD', 'pieD']);
     girar(pr.tronco, P.cadera, 'cuello',
       ['espalda', 'cuello', 'cabeza', 'centroHombros', 'hombroI', 'codoI', 'manoI', 'hombroD', 'codoD', 'manoD']);
+    // Rueda Cyr: las manos y los pies que la agarran van a su profundidad.
+    for (const fin in fondo) {
+      const [z, cuenta] = fondo[fin], l = fin.slice(-1), mano = fin.startsWith('mano');
+      const raiz = P[(mano ? 'hombro' : 'cadera') + l], medio = P[(mano ? 'codo' : 'rodilla') + l];
+      medio[2] += ((raiz[2] + z) / 2 - medio[2]) * cuenta;
+      P[fin][2] += (z - P[fin][2]) * cuenta;
+    }
     return P;
   }
 
@@ -632,7 +639,7 @@ const Dibujo3D = (() => {
   function calcularEscena(estado) {
     const { pose, aparato, mira, profundidad, portor, profundidadPortor, zPortor, portor2, profundidadPortor2, zPortor2 } = estado;
     const pies = estado.pies || aparato.some(p => p[0] === 'tela' || p[0] === 'tela2');
-    const { P, telas } = pies ? conTelas(estado, profundidad) : { P: levantar(pose, profundidad), telas: [] };
+    const { P, telas } = pies ? conTelas(estado, profundidad) : { P: levantar(pose, profundidad, HOMBRO, CADERA, null, estado.fondo), telas: [] };
     const cuerpo = piezas(P, 'cuerpo', !!pies);
     if (pies) {
       for (const l of ['I', 'D']) {
@@ -657,7 +664,24 @@ const Dibujo3D = (() => {
     for (const { otra, pts, cola } of telas) {
       for (let i = 1; i < pts.length; i++) ap.push({ a: pts[i - 1], b: pts[i], ra: R_TELA, rb: R_TELA, color: (otra ? 'otra' : 'ap') + (i > cola ? 'Cola' : ''), sesgo: .5, contorno: 1 });
     }
+    // Rueda Cyr: el aro y, luego, todo junto girado e inclinado (app.js).
+    if (estado.rueda) {
+      const { aro: puntos, uniones } = trazoRueda(estado), { punto: girar } = giroDeRueda(estado);
+      for (const [pts, r, color] of [[puntos, 2.5, 'ap'], ...uniones.map(u => [u, 3, 'anclaje'])]) {
+        for (let n = 1; n < pts.length; n++) ap.push({ a: de2D(pts[n - 1], pts[n - 1][2]), b: de2D(pts[n], pts[n][2]), ra: r, rb: r, color });
+      }
+      for (const p of [...cuerpo, ...ap]) for (const e of ['a', 'b', 'c']) if (p[e]) p[e] = girar(p[e]);
+    }
     return { cuerpo, ap };
+  }
+
+  // Rueda Cyr: lleva un punto, o una dirección, del plano de la figura a donde queda con la
+  // figura y la rueda giradas e inclinadas (`girarConRueda`, en app.js). `deshacer`, al revés.
+  function giroDeRueda(estado) {
+    const ver = girarConRueda(estado), mover = q => { const v = ver([q[0] + 100, 120 - q[1]], q[2]); return de2D(v, v[2]); };
+    const cero = mover([0, 0, 0]), ejes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(e => resta(mover(e), cero));
+    return { punto: mover, direccion: v => suma(suma(por(ejes[0], v[0]), ejes[1], v[1]), ejes[2], v[2]),
+      deshacer: q => { const v = resta(q, cero); return ejes.map(e => punto(e, v)); } };
   }
 
   // El aro: `giro` en grados desde el plano del dibujo (0, de frente; 90, de canto). Si es
@@ -795,7 +819,7 @@ const Dibujo3D = (() => {
     const entero = seSuavizaEntero(estado), fijado = parcial || !entero && correccion(estado) || {};
     const { pose, mueve } = estado, { aparato, sueltas } = separar(estado.aparato);
     const cerca = estado.vuelta < 0 ? -1 : 1;    // qué lado pasa por delante al darse la vuelta
-    const { P, telas, L } = conTelas({ ...estado, pies: 1 }, estado.profundidad, HOMBRO_M * cerca, CADERA_M * cerca, estado.tramo && rodillasEntre(estado.tramo, estado.espejo));
+    const { P, telas, L } = conTelas({ ...estado, pies: 1 }, estado.profundidad, HOMBRO_M * cerca, CADERA_M * cerca, estado.tramo && rodillasEntre(estado.tramo, estado.espejo), estado.fondo);
     // Los anclajes no se dibujan: las cuerdas y las telas siguen hacia arriba, fuera del cuadro.
     const anclajes = aparato.filter(p => p[0] === 'anclaje').map(p => p[1]);
     const lejos = (a, b) => [a[0] + (a[0] - b[0]) * 3, a[1] + (a[1] - b[1]) * 3];
@@ -813,6 +837,8 @@ const Dibujo3D = (() => {
     for (const [tipo, c, r, giro] of alto) {
       if (tipo === 'aro') tubos.push({ pts: aro(de2D(c), ejeAro(giro), r, 48), r: 1.9, barra: true, aro: { c: de2D(c), eje: ejeAro(giro), r }, color: C.ap });
     }
+    const rueda = estado.rueda && tuboRueda(estado, C);
+    if (rueda) tubos.push(rueda);
     for (const { otra, grueso, pts, cola } of telas) {
       const [de, a] = otra ? [C.otra, C.otraCola] : [C.ap, C.apCola], n = Math.min(cola, pts.length - 1), r = R_TELA * grueso;
       // Hacia arriba sigue recta, como viene; si ahí va floja o torcida, en vertical.
@@ -826,7 +852,7 @@ const Dibujo3D = (() => {
     abrirHombros(P, L);
 
     if (mueve) for (const j in P) P[j] = suma(P[j], mueve);
-    const barras = tubos.filter(t => t.barra);
+    const barras = tubos.filter(t => t.barra && t !== rueda);
     if (fijado.cuerpo) for (const j in P) P[j] = suma(P[j], fijado.cuerpo);
     else {
       const antes = P.cadera;
@@ -839,7 +865,8 @@ const Dibujo3D = (() => {
     // A mitad de camino, con pareja, todo sale de lo que guarda `alisar`: aquí no hace falta calcularlo.
     const guardado = otros.length && entero && !parcial && estado.tramo.i !== estado.tramo.j;
     if (otros.length && !guardado) emparejar(cuerpo, otros, estado.tramo);
-    if (suelo !== null && !guardado) {
+    if (rueda) pisarRueda(cuerpo, rueda, estado.fondo);
+    else if (suelo !== null && !guardado) {
       const antes = P.cadera;
       asentar([cuerpo, ...otros], suelo, estado.suelo);
       const baja = resta(P.cadera, antes);
@@ -886,6 +913,8 @@ const Dibujo3D = (() => {
       P['codo' + l] = fijado['codo' + l] || suma(P['codo' + l], resta(codo, P['codo' + l]), suave(0, .5, cierra));
       P['mano' + l] = hasta;
       manos[l] = { cierra, eje: total ? eje : [0, 1, 0], radio: total ? radio / total : 1.5 };
+      // En la rueda, la palma va por detrás del aro y por dentro: lo empuja hacia fuera.
+      if (rueda) manos[l].palma = suma(por(cuerpo.L.frente, -1), unit(resta(rueda.aro.c, hasta)), .6);
     }
     if (fijado.solo) return { manoI: P.manoI, manoD: P.manoD, codoI: P.codoI, codoD: P.codoD };
     // Y los brazos, ya en su sitio: la cuerda los rodea, menos donde la agarra la mano.
@@ -905,6 +934,7 @@ const Dibujo3D = (() => {
     const mundo = { P, lados: cuerpo.L, mira: cuerpo.mira, manos, tubos, suelo, haySuelo: estado.suelo, paredes: sueltas.pared.map(p => p.map(q => de2D(q))),
       otros: otros.map(o => ({ P: o.P, lados: o.L, mira: o.mira, manos: { I: { cierra: 0 }, D: { cierra: 0 }, ...o.manos }, color: C.ap })) };
     if (entero && !parcial) alisar(mundo, estado);
+    if (rueda && !parcial) girarMundo(mundo, estado, rueda, C);
     return mundo;
   }
 
@@ -920,7 +950,7 @@ const Dibujo3D = (() => {
 
   // Lo que no es ni una cuerda, ni una tela, ni una barra se pinta aparte.
   function separar(piezas) {
-    const sueltas = { lazo: [], envoltura: [], dedos: [], pared: [] };
+    const sueltas = { lazo: [], envoltura: [], dedos: [], pared: [], rueda: [] };
     const aparato = piezas.filter(([tipo, ...p]) => !sueltas[tipo] || void sueltas[tipo].push(tipo === 'pared' ? p : p[0]));
     return { aparato, sueltas };
   }
@@ -1225,6 +1255,93 @@ const Dibujo3D = (() => {
     }
   }
 
+  // ---------- La rueda Cyr ----------
+  //
+  // Todo se calcula en el plano de la figura, como en los demás dibujos, y al final la figura
+  // y la rueda giran y se inclinan juntas. Solo entonces se sabe qué toca el suelo.
+
+  const R_RUEDA = 2.3, PLANTA = 3.4;       // el tubo, y del tobillo a la planta
+  function tuboRueda(estado, C) {
+    const pts = trazoRueda(estado).aro.map(p => de2D(p, p[2])), c = por(suma(pts[0], pts[36]), .5);
+    return { pts, r: R_RUEDA, barra: true, rueda: true, aro: { c, eje: unit(cruz(resta(pts[0], c), resta(pts[18], c))), r: RUEDA_R }, color: C.ap };
+  }
+
+  // Los pies van encima del aro, no en su eje: sube el cuerpo entero lo que pidan los dos y
+  // luego cada pierna ajusta lo que falte. El aro queda debajo del puente del pie.
+  function pisarRueda(c, { pts, aro: { c: centro } }, fondo = {}) {
+    const pies = ['I', 'D'].map(l => ({ l, peso: fondo['pie' + l]?.[1] || 0 })).filter(p => p.peso > .01);
+    const sitio = l => {
+      const p = c.P['pie' + l], q = pts.reduce((a, b) => Math.hypot(...resta(b, p)) < Math.hypot(...resta(a, p)) ? b : a);
+      const n = unit(resta(centro, q)), eje = unit(cruz(n, cruz(resta(pts[18], centro), resta(pts[0], centro))));
+      // Lo que el pie cruza el aro (de frente, todo; de perfil, nada) se echa hacia atrás.
+      const hacia = c.L.frente, cruza = suma(hacia, eje, -punto(hacia, eje));
+      return { n, mueve: suma(por(n, R_RUEDA + PLANTA), suma(cruza, n, -punto(cruza, n)), -4.5) };
+    };
+    if (pies.length) {
+      const total = pies.reduce((s, p) => s + p.peso, 0), lugares = pies.map(p => ({ ...p, ...sitio(p.l), de: c.P['pie' + p.l] }));
+      const todo = por(lugares.reduce((s, p) => suma(s, p.mueve, p.peso), [0, 0, 0]), Math.max(...pies.map(p => p.peso)) / total);
+      for (const j in c.P) c.P[j] = suma(c.P[j], todo);
+      for (const p of lugares) llevar(c.P, 'pie', p.l, suma(p.de, p.mueve), p.peso);
+      c.L = lados(c.P, c.mira);
+      for (const p of lugares) plantar(c, 'pie', p.l, p.n, p.peso);
+    }
+    pisar(c, null);
+  }
+
+  // Gira e inclina la figura con la rueda, y apoya en el suelo lo que llegue a él: los pies y las
+  // manos que no van en el aro, y las manos que lo empujan contra el suelo, que se abren.
+  function girarMundo(mundo, estado, rueda, C) {
+    const { punto: lleva, direccion, deshacer } = giroDeRueda(estado), baja = R_RUEDA - 3.4, suelo = mundo.suelo ?? SUELO_M;
+    const mover = q => suma(lleva(q), [0, baja, 0]), { P, manos } = mundo;
+    const girarLados = ({ T, H, frente, ...L }) => ({ T: direccion(T), H: direccion(H), frente: direccion(frente),
+      ...Object.fromEntries(['I', 'D'].map(l => [l, Object.fromEntries(Object.entries(L[l]).map(([parte, e]) =>
+        [parte, { d: direccion(e.d), delante: direccion(e.delante), fuera: direccion(e.fuera) }]))])) });
+    for (const j in P) P[j] = mover(P[j]);
+    rueda.pts = rueda.pts.map(mover);
+    for (const u of trazoRueda(estado).uniones) mundo.tubos.push({ pts: u.map(p => mover(de2D(p, p[2]))), r: R_RUEDA + .5, color: por(C.ap || [0, 0, 0], .45) });
+    const c = { P, L: girarLados(mundo.lados), mira: mundo.mira }, pisan = {};
+    for (const l of ['I', 'D']) {
+      const m = manos[l], libre = 1 - (estado.fondo?.['pie' + l]?.[1] || 0), pie = P['pie' + l], alto = Math.abs(pie[1] - suelo - PLANTA);
+      for (const q of ['eje', 'palma']) if (m[q]) m[q] = direccion(m[q]);
+      pisan[l] = libre * (1 - suave(4, 9, alto));
+      llevar(P, 'pie', l, [pie[0], suelo + PLANTA, pie[2]], pisan[l]);
+      const mano = P['mano' + l], sube = mano[1] - suelo, enRueda = m.cierra > .5;
+      if (enRueda && sube < 9) {
+        // El aro pasa entre la palma y el suelo: los dedos, estirados, o se los pillaría.
+        const n = unit(resta(mover(rueda.aro.c), mano));
+        llevar(P, 'mano', l, suma(mano, n, R_RUEDA + 1.6), 1);
+        manos[l] = { cierra: 0, apoya: { n, dedos: llano(suma(c.L.frente, unit(resta(mano, P['codo' + l])), .35), n), peso: 1 } };
+      } else if (!enRueda && sube < 10) {
+        const peso = 1 - suave(4, 10, sube);
+        llevar(P, 'mano', l, [mano[0], suelo + 2.4, mano[2]], peso);
+        manos[l] = { cierra: 0, apoya: { n: [0, 1, 0], dedos: dedosDe(c, l, [0, 1, 0]), peso } };
+      }
+    }
+    const pies = c.L, arriba = [0, 1, 0];
+    mundo.lados = girarLados(lados(Object.fromEntries(Object.entries(P).map(([j, p]) => [j, deshacer(suma(p, [0, -baja, 0]))])), mundo.mira));
+    for (const l of ['I', 'D']) {
+      // El pie gira con la figura; se aplana si pisa el suelo, y nunca lo atraviesa con la punta.
+      const e = mundo.lados[l].espinilla, tumbado = llano(e.delante, arriba), antes = pies[l].pie, pie = P['pie' + l];
+      let d = unit(suma(antes.d, resta(tumbado, antes.d), pisan[l]));
+      const minimo = limitar((suelo + 1.2 - pie[1]) / 15, -1, 1);
+      if (d[1] < minimo) d = suma(por(llano(suma(d, tumbado, .3), arriba), Math.sqrt(1 - minimo ** 2)), arriba, minimo);
+      mundo.lados[l].pie = { d, delante: llano(suma(antes.delante, resta(arriba, antes.delante), pisan[l]), d), fuera: e.fuera };
+      P['talon' + l] = suma(pie, d, -3);
+      P['punta' + l] = suma(pie, d, 15);
+    }
+    marcasSuelo(mundo, estado, suelo, C);
+  }
+
+  // Si la rueda avanza en línea recta, es el suelo el que corre: unas marcas lo dejan ver.
+  function marcasSuelo(mundo, estado, suelo, C) {
+    if (!(estado.tramo?.fig.fotogramas || []).some(f => f.avance)) return;
+    const CADA = 42, LEJOS = 5 * CADA;
+    for (let n = -5; n <= 5; n++) {
+      const x = n * CADA - (((estado.avance || 0) % CADA) + CADA) % CADA, largo = 44 * (1 - suave(LEJOS - 2 * CADA, LEJOS, Math.abs(x)));
+      if (largo > 1) mundo.tubos.push({ pts: [[x, suelo + 1, -largo], [x, suelo + 1, largo]], r: .6, color: mezcla(C.ap || [0, 0, 0], [150, 140, 128], .6) });
+    }
+  }
+
   // ---------- Contactos ----------
   //
   // Las posturas se dibujaron para un monigote de palo, y el maniquí abulta más. Una barra
@@ -1371,13 +1488,17 @@ const Dibujo3D = (() => {
   // Lo que hay que ver de la figura: el centro y el alto de lo que ocupa el cuerpo en todos
   // sus pasos. Es el mismo en toda la figura, para que la cámara no se mueva sola.
   function encuadre(fig) {
-    const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
+    const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9], redondo = [];
     fig.fotogramas.forEach((f, i) => {
-      const e = estadoDibujo(fig, i, i, 1), { P, otros, suelo } = escenaManiqui(e, {});
+      const e = estadoDibujo(fig, i, i, 1), { P, otros, suelo, tubos } = escenaManiqui(e, {});
       for (const Q of [P, ...otros.map(o => o.P)]) for (const j in Q) for (const c of [0, 1, 2]) { min[c] = Math.min(min[c], Q[j][c]); max[c] = Math.max(max[c], Q[j][c]); }
+      if (e.rueda) redondo.push(...Object.values(P));
       if (suelo !== null) min[1] = Math.min(min[1], suelo);
+      for (const t of tubos) if (t.rueda) for (const q of t.pts) { redondo.push(q); for (const c of [0, 1, 2]) { min[c] = Math.min(min[c], q[c]); max[c] = Math.max(max[c], q[c]); } }
     });
-    const lados = Math.hypot(max[0] - min[0], max[2] - min[2]), ancho = lados + 34, alto = (max[1] - min[1]) * 1.06 + 62;
+    // La rueda da vueltas: en horizontal ocupa un círculo, no un cuadrado.
+    const lados = redondo.length ? 2 * Math.max(...redondo.map(q => Math.hypot(q[0] - (min[0] + max[0]) / 2, q[2] - (min[2] + max[2]) / 2)))
+      : Math.hypot(max[0] - min[0], max[2] - min[2]), ancho = lados + 34, alto = (max[1] - min[1]) * 1.06 + 62;
     // `caja`: lo que ocupa la figura en horizontal y hacia abajo, desde el centro. Con suelo, la pared va detrás.
     return { centro: por(suma(min, max), .5), ancho: Math.max(ancho, alto / 1.2), caja: [lados / 2, (max[1] - min[1]) / 2] };
   }
@@ -1609,7 +1730,9 @@ const Dibujo3D = (() => {
     ctx.beginPath();
     const linea = (p, q) => { const A = proy(p), B = proy(q); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); };
     const medio = Math.round((lienzo / 2.4 - 20) / 20) * 20;
-    for (let x = -medio; x <= medio; x += 20) linea([x, SUELO, -40], [x, SUELO, 40]);
+    // Si la rueda avanza, es el suelo el que pasa por debajo.
+    const paso = -(((estado.avance || 0) % 20) + 20) % 20;
+    for (let x = -medio + paso; x <= medio + .01; x += 20) if (x >= -medio) linea([x, SUELO, -40], [x, SUELO, 40]);
     for (let z = -40; z <= 40; z += 20) linea([-medio, SUELO, z], [medio, SUELO, z]);
     ctx.stroke();
     ctx.restore();
