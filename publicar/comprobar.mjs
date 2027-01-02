@@ -77,6 +77,9 @@ if (!DATOS.some(f => sintaxisRota.has(f))) {
 const esTexto = v => typeof v === 'string' && v.trim() !== '';
 const esListaDeTextos = v => Array.isArray(v) && v.every(esTexto);
 
+// Las figuras que nombra un requisito: «[Nido](tra-nido) cómodo.»
+const ENLACE = /\[([^\]]+)\]\(([^)]+)\)/g;
+
 const CAMPOS_FIGURA = new Set(['id', 'nombre', 'alias', 'italiano', 'otros', 'aparato', 'nivel', 'pasos', 'requisitos',
   'errores', 'desde', 'seguridad', 'progresion', 'dinamico', 'inicio', 'final']);
 
@@ -111,6 +114,14 @@ if (datos) {
     }
 
     for (const t of TRUCOS) {
+      for (const r of esListaDeTextos(t.requisitos) ? t.requisitos : []) {
+        const mal = msg => error('tricks.js', `${t.id}: ${msg} en el requisito «${r}».`, `id:'${t.id}'`);
+        for (const [, , id] of r.matchAll(ENLACE)) {
+          if (id === t.id) mal('el enlace lleva a ella misma');
+          else if (!ids.has(id)) mal(`el enlace «${id}» no es ninguna figura`);
+        }
+        if (/[[\]]/.test(r.replace(ENLACE, ''))) mal('hay un enlace mal escrito (se escribe [Nido](tra-nido))');
+      }
       for (const d of Array.isArray(t.desde) ? t.desde : []) {
         if (d === t.id) aviso('tricks.js', `${t.id}: \`desde\` la incluye a ella misma. ¿A propósito?`, `id:'${t.id}'`);
         else if (!ids.has(d)) error('tricks.js', `${t.id}: \`desde\` nombra «${d}», que no es ninguna figura.`, `id:'${t.id}'`);
