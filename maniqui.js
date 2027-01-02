@@ -296,7 +296,8 @@ const Maniqui = (() => {
       // vC.z: 1 en el suelo, que va un punto más oscuro que la pared.
       float l = llega(vP, mix(3.2, 2.4, vC.z), 40, 1. + vC.z);
       vec2 q = (vP.xy * lente.xy * 520. / (520. - vP.z) + lente.zw) * .8; float brillo = 1. - .13 * dot(q, q);
-      sale = vec4(fondo * brillo * mix(1., .93, vC.z) * mix(mix(.80, .72, vC.z), 1., l), 1.); return;
+      // vV.x: lo que le falta al suelo, si se está yendo; por detrás se ve la pared.
+      sale = vec4(fondo * brillo * mix(1., .93, vC.z) * mix(mix(.80, .72, vC.z), 1., l), 1. - vV.x); return;
     }
     vec3 N = normalize(vN), V = normalize(vec3(0, 0, 520) - vP);
     if (dot(N, V) < 0.) N = -N;
@@ -359,19 +360,20 @@ const Maniqui = (() => {
   const A_LUZ = (() => { const x = unit(cruz([0, 1, 0], LUZ)), y = cruz(LUZ, x); return [0, 1, 2].flatMap(i => [x[i], y[i], LUZ[i]]); })();
 
   // El suelo, en cuadros (uno grande se deformaría con la perspectiva), y por debajo de la pared.
-  function piso(centro, y) {
+  function piso(centro, y, hay) {
     const N = 22, A = 34, base = nV;
     reservar((N + 1) ** 2, 2 * N * N);
-    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) vertice(centro[0] + (i - N / 2) * A, y, centro[2] + (j - N / 2) * A, [0, 0, 1], 0, 0, 0, 0);
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) vertice(centro[0] + (i - N / 2) * A, y, centro[2] + (j - N / 2) * A, [0, 0, 1], 1 - hay, 0, 0, 0);
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const a = base + i * (N + 1) + j;
       for (const n of [a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1]) indices[nI++] = n;
     }
   }
 
-  // Pinta en `ctx` (w × h). `mundo`: { P, lados, manos, tubos }, y si los hay `suelo` (su altura),
-  // `otros` (los portores: { P, lados, manos, color }) y `paredes` ([de, a], de canto). `cam`: { giro,
-  // alto, centro, esc (píxeles por unidad), cx, cy, caja }. `fondo`: el color de la pared.
+  // Pinta en `ctx` (w × h). `mundo`: { P, lados, manos, tubos }, y si los hay `suelo` (su altura) con
+  // `haySuelo` (de 0 a 1: si no está entero, se transparenta), `otros` (los portores: { P, lados, manos,
+  // color }) y `paredes` ([de, a], de canto). `cam`: { giro, alto, centro, esc (píxeles por unidad), cx, cy,
+  // caja }. `fondo`: el color de la pared.
   function pintar(ctx, w, h, mundo, cam, fondo) {
     // En pantallas de poca densidad se pinta al doble y se reduce, para que el borde no salga dentado.
     const destino = [w, h], doble = w < 560 ? 2 : 1;
@@ -404,7 +406,8 @@ const Maniqui = (() => {
     for (const j in mundo.P) lejos = Math.min(lejos, punto(filas[2], resta(mundo.P[j], cam.centro)));
     // Con suelo, siempre a la misma distancia: así la esquina no se mueve con el cuerpo.
     const conSuelo = typeof mundo.suelo === 'number' && cam.centro[1] + 520 * sh > mundo.suelo + 6;
-    if (conSuelo && cam.caja) lejos = -(cam.caja[0] * ch + (cam.centro[1] - mundo.suelo) * Math.abs(sh)) - 6;
+    const hay = conSuelo ? mundo.haySuelo : 0;
+    if (conSuelo && cam.caja) lejos += (-(cam.caja[0] * ch + (cam.centro[1] - mundo.suelo) * Math.abs(sh)) - 6 - lejos) * hay;
     const z = Math.max(lejos - 24, -230), k = (520 - z) / 520;
     const medio = Math.max(w, h) / cam.esc * k;
     // Coordenadas de la pared, en los ejes de la cámara: se deshace el giro para usar el mismo sombreador.
@@ -414,7 +417,7 @@ const Maniqui = (() => {
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
       vertice(...alMundo([x0 + a * medio, y0 + b * medio, z]), [0, 0, 0], 0, 0, 0, 0);
     for (const n of [0, 1, 2, 0, 2, 3]) indices[nI++] = vertices + n;
-    if (conSuelo) piso(cam.centro, mundo.suelo);
+    if (conSuelo) piso(cam.centro, mundo.suelo, hay);
     const delFondo = nI - deCuerpo;
 
     gl.bufferData(gl.ARRAY_BUFFER, datos.subarray(0, nV * POR_VERTICE), gl.DYNAMIC_DRAW);
@@ -444,7 +447,9 @@ const Maniqui = (() => {
     gl.uniform1i(u.sombra, 0);
     gl.drawElements(gl.TRIANGLES, deCuerpo, gl.UNSIGNED_INT, 0);
     gl.uniform1i(u.pared, 1);
+    if (hay && hay < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
     gl.drawElements(gl.TRIANGLES, delFondo, gl.UNSIGNED_INT, deCuerpo * 4);
+    gl.disable(gl.BLEND);
     ctx.drawImage(cv, 0, cv.height - h, w, h, 0, 0, ...destino);
     return true;
   }

@@ -569,13 +569,15 @@ const Dibujo3D = (() => {
     const P = levantar(estado.pose, profundidad, ...medidas), L = lados(P, estado.vuelta ? 0 : estado.mira || 1, estado.rota);
     ponerPies(P, L, estado.flexion, estado.pies);
     const telas = estado.aparato.filter(p => p[0] === 'tela' || p[0] === 'tela2')
-      .map(([tipo, A, B, k]) => {
+      .map(([tipo, A, B, k, suelta = 1]) => {
+        // La que sale de la otra empieza más fina, para que no asome hasta separarse.
+        const grueso = Math.min(1, .4 + 1.5 * suelta);
         // La cola, lo que cuelga del último punto pegado al cuerpo, va más oscura: en
         // una envoltura hay que distinguirla de la tela que viene de arriba.
         const fin = Math.min(ultimoPegado(A), ultimoPegado(B));
-        if (A.length !== B.length) return { otra: tipo === 'tela2', ...entreCurvas(P, L, A, B, k) };
+        if (A.length !== B.length) return { otra: tipo === 'tela2', grueso, ...entreCurvas(P, L, A, B, k) };
         const { pts, indice } = curva(puntosTela(P, L, A, B, k));
-        return { otra: tipo === 'tela2', pts, cola: fin < 0 ? Infinity : indice[fin] };
+        return { otra: tipo === 'tela2', grueso, pts, cola: fin < 0 ? Infinity : indice[fin] };
       });
     return { P, telas, L };
   }
@@ -811,12 +813,12 @@ const Dibujo3D = (() => {
     for (const [tipo, c, r, giro] of alto) {
       if (tipo === 'aro') tubos.push({ pts: aro(de2D(c), ejeAro(giro), r, 48), r: 1.9, barra: true, aro: { c: de2D(c), eje: ejeAro(giro), r }, color: C.ap });
     }
-    for (const { otra, pts, cola } of telas) {
-      const [de, a] = otra ? [C.otra, C.otraCola] : [C.ap, C.apCola], n = Math.min(cola, pts.length - 1);
+    for (const { otra, grueso, pts, cola } of telas) {
+      const [de, a] = otra ? [C.otra, C.otraCola] : [C.ap, C.apCola], n = Math.min(cola, pts.length - 1), r = R_TELA * grueso;
       // Hacia arriba sigue recta, como viene; si ahí va floja o torcida, en vertical.
       const viene = unit(resta(pts[0], pts[Math.min(8, pts.length - 1)])), techo = suma(pts[0], viene[1] > .85 ? viene : [0, 1, 0], 200);
-      tubos.push({ pts: [techo, ...pts.slice(0, n + 1)], r: R_TELA, curva: true, color: de });
-      if (n < pts.length - 1) tubos.push({ pts: pts.slice(n), r: R_TELA - .06, curva: true, color: a });
+      tubos.push({ pts: [techo, ...pts.slice(0, n + 1)], r, curva: true, color: de });
+      if (n < pts.length - 1) tubos.push({ pts: pts.slice(n), r: r - .06, curva: true, color: a });
     }
 
     // De frente, los hombros se abren y bajan un poco: el pecho es más ancho que el del monigote.
@@ -839,7 +841,7 @@ const Dibujo3D = (() => {
     if (otros.length && !guardado) emparejar(cuerpo, otros, estado.tramo);
     if (suelo !== null && !guardado) {
       const antes = P.cadera;
-      asentar([cuerpo, ...otros], suelo);
+      asentar([cuerpo, ...otros], suelo, estado.suelo);
       const baja = resta(P.cadera, antes);
       for (const l of ['I', 'D']) original[l] = suma(original[l], baja);
     }
@@ -900,7 +902,7 @@ const Dibujo3D = (() => {
       // Suelto, el lazo cuelga abierto.
       else tubos.push({ pts: aro(suma(de2D(q, tubos.find(t => dist2D(q, [t.pts.at(-1)[0] + 100, 120 - t.pts.at(-1)[1]]) < 1)?.pts.at(-1)[2] || 0), [0, -5.5, 0]), [0, 0, 1], 5), r: 1.3, color: C.ap });
     }
-    const mundo = { P, lados: cuerpo.L, mira: cuerpo.mira, manos, tubos, suelo, paredes: sueltas.pared.map(p => p.map(q => de2D(q))),
+    const mundo = { P, lados: cuerpo.L, mira: cuerpo.mira, manos, tubos, suelo, haySuelo: estado.suelo, paredes: sueltas.pared.map(p => p.map(q => de2D(q))),
       otros: otros.map(o => ({ P: o.P, lados: o.L, mira: o.mira, manos: { I: { cierra: 0 }, D: { cierra: 0 }, ...o.manos }, color: C.ap })) };
     if (entero && !parcial) alisar(mundo, estado);
     return mundo;
@@ -1020,7 +1022,7 @@ const Dibujo3D = (() => {
   const SUELO_M = SUELO - 3.4;             // el tobillo queda a esa altura del suelo
 
   // Los pies de quien toca el suelo no lo atraviesan: el tobillo se dobla lo justo.
-  function pisar(c, suelo) {
+  function pisar(c, suelo, cuanto = 1) {
     const f = { I: c.flexion?.I ?? TOBILLO, D: c.flexion?.D ?? TOBILLO };
     for (const l of ['I', 'D']) {
       if (c.apoyado?.[l] !== undefined) f[l] = c.apoyado[l];
@@ -1032,7 +1034,7 @@ const Dibujo3D = (() => {
         const y = 15 * (e.delante[1] * Math.sin(g * RAD) + e.d[1] * Math.cos(g * RAD)), falta = Math.max(0, -alto - y) * 40 + Math.abs(g - f[l]);
         if (falta < peor) { peor = falta; mejor = g; }
       }
-      f[l] = mejor;
+      f[l] += (mejor - f[l]) * cuanto;
     }
     ponerPies(c.P, c.L, f);
   }
@@ -1052,30 +1054,31 @@ const Dibujo3D = (() => {
     return llano(suma(por(llano(d, n), tumbado), llano(Math.hypot(...atras) > .2 ? atras : L.T, n), 1 - tumbado), n);
   }
 
-  // Todo el grupo descansa en el suelo: ni lo atraviesa ni se queda flotando por poco.
-  function asentar(cuerpos, suelo) {
+  // Todo el grupo descansa en el suelo: ni lo atraviesa ni se queda flotando por poco. `cuanto`
+  // suelo hay: 1, entero; menos, si se está yendo (en un combo, de una figura de pie a una en el aire).
+  function asentar(cuerpos, suelo, cuanto = 1) {
     for (let n = 0; n < 2; n++) {
       let bajo = 1e9;
       for (const c of cuerpos) {
-        pisar(c, suelo);
+        pisar(c, suelo, cuanto);
         for (const k of capsulas(c.P)) for (const [q, t] of [[k.a, 0], [k.b, 1]]) bajo = Math.min(bajo, q[1] - radioEn(k.r, t));
         bajo = Math.min(bajo, c.P.manoI[1] - 2.4, c.P.manoD[1] - 2.4, c.P.codoI[1] - 3, c.P.codoD[1] - 3);
       }
-      const hueco = bajo - suelo, sube = hueco < 0 ? -hueco : -hueco * (1 - suave(5, 13, hueco));
+      const hueco = bajo - suelo, sube = cuanto * (hueco < 0 ? -hueco : -hueco * (1 - suave(5, 13, hueco)));
       for (const c of cuerpos) for (const j in c.P) c.P[j] = suma(c.P[j], [0, sube, 0]);
     }
     for (const c of cuerpos) {
       for (const l of ['I', 'D']) {
-        const peso = c.manos[l] ? 0 : 1 - suave(4, 10, c.P['mano' + l][1] - suelo);
+        const peso = c.manos[l] ? 0 : cuanto * (1 - suave(4, 10, c.P['mano' + l][1] - suelo));
         if (peso) {
           llevar(c.P, 'mano', l, [c.P['mano' + l][0], suelo + 2.4, c.P['mano' + l][2]], peso);
           c.manos[l] = { cierra: 0, apoya: { n: [0, 1, 0], dedos: dedosDe(c, l, [0, 1, 0]), peso } };
         }
         const pie = c.P['pie' + l], alto = pie[1] - suelo - 3.4;
-        if (alto > 0 && alto < 7 && c.L[l].espinilla.d[1] < -.6) llevar(c.P, 'pie', l, [pie[0], suelo + 3.4, pie[2]], 1 - suave(3, 7, alto));
+        if (alto > 0 && alto < 7 && c.L[l].espinilla.d[1] < -.6) llevar(c.P, 'pie', l, [pie[0], suelo + 3.4, pie[2]], cuanto * (1 - suave(3, 7, alto)));
       }
       c.L = lados(c.P, c.mira);
-      pisar(c, suelo);
+      pisar(c, suelo, cuanto);
     }
   }
 

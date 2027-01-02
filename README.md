@@ -446,7 +446,7 @@ En los dibujos:
   según hacia dónde mira la figura; si una figura de perfil mira al revés del
   convenio, lleva `miraAlOtroLado` (explicado al principio de `dibujos.js`).
   El color del pelo es `--pelo` en `styles.css`.
-- **Maniquí de madera**: todas las figuras se ven de tres maneras, que se eligen encima del
+- **Maniquí de madera**: todas las figuras, y los combos animados, se ven de tres maneras, que se eligen encima del
   dibujo: 2D, 3D (el de siempre) y maniquí, un muñeco de madera articulado con manos que
   agarran y sombra en la pared. Se recuerda la última elegida
   (`cuaderno-aereo-dibujo`). Usa las mismas poses, y como abulta más que el monigote, se
@@ -454,7 +454,12 @@ En los dibujos:
   («Contactos», en `dibujo3d.js`). Si en una postura no queda bien, se retoca con el
   campo `maniqui` del fotograma (explicado al principio de `dibujos.js`), sin tocar los otros
   dos dibujos. Se pinta en `maniqui.js` (WebGL 2, sin librerías); si el navegador no lo
-  tiene, sale el 3D de siempre. En los combos y en las rutinas aún no sale.
+  tiene, sale el 3D de siempre. En las rutinas aún no sale.
+- **El maniquí en los combos**: al empalmar dos figuras (`dibujoCombo` y `empalme`, en `app.js`), el
+  giro del maniquí se calcula aparte, porque puede llevar otra postura que el dibujo plano, y de
+  perfil no cambia de lado los brazos ni las piernas: con volumen se vería el salto. Si la primera
+  figura empieza en el suelo y la siguiente va en el aire, el suelo se transparenta poco a poco. Y una
+  tela sola son las dos juntas: al pasar a una figura que las separa, la segunda sale de la primera.
 - **Suelo y portores del maniquí**: las figuras con `suelo` tienen suelo de verdad: el cuerpo
   descansa en él, y los pies y las palmas se apoyan planos. Los portores son otro maniquí, teñido
   del color del aparato; las manos y los pies que coinciden en el dibujo se agarran o se apoyan
