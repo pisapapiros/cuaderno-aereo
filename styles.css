@@ -202,16 +202,24 @@ footer{color:var(--muted);font-size:var(--t-xs);text-align:center;padding:8px 24
   position:sticky; bottom:calc(6px + env(safe-area-inset-bottom)); z-index:5; background:var(--bg);
 }
 .btn.guardar{flex:0 0 auto;padding:0 18px}
+.btn.compartir{flex:0 0 48px;padding:0}
+/* En los móviles más estrechos, sin icono en Guardar para que «Otro combo» quepa en una línea */
+@media(max-width:359px){
+  .combo-acciones{gap:8px}
+  .combo-acciones .guardar{padding:0 12px}
+  .combo-acciones .guardar .ico{display:none}
+}
+.btn.pegar{width:100%;min-height:44px;padding:10px 14px;margin-top:14px;font-size:var(--t-s)}
 .btn.guardar[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .btn.guardar[aria-pressed="true"] .ico{fill:currentColor}
 /* Lista de guardados */
 /* El nombre entero, sin recortar: dos combos pueden diferenciarse solo en la última figura */
 .card.guardado{padding-right:12px;border-radius:10px}
 .card.guardado .ico-siguiente{color:var(--muted)}
-/* Hoja de un combo guardado: título con lápiz para cambiar el nombre */
-.titulo-combo{display:flex;align-items:flex-start;gap:8px}
-.titulo-combo h2{flex:1;min-width:0;padding-top:8px}
-.btn-lapiz{
+/* El título de una ficha o de un combo, con botones al lado (compartir, cambiar el nombre) */
+.titulo-hoja{display:flex;align-items:flex-start;gap:4px;margin-right:-10px}
+.titulo-hoja h2{flex:1;min-width:0;padding-top:8px}
+.btn-titulo{
   flex:0 0 auto; width:44px; height:44px; display:grid; place-items:center; padding:0;
   background:none; border:none; border-radius:50%; color:var(--muted); cursor:pointer;
 }
