@@ -61,6 +61,7 @@ const ICONOS = {
   filtros: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/>',
   engranaje: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.1a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.9-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.9l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   marcador: '<path d="M6.5 3.5h11v17l-5.5-4.2-5.5 4.2z"/>',
+  compartir: '<path d="M12 15V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>',
   lapiz: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
   barajar: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3"/><path d="M4 17h3c1.5 0 2.6-1.2 3.6-2.8M13.4 9.8C14.4 8.2 15.5 7 17 7h3"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
@@ -1429,6 +1430,9 @@ function openSheet(t, enteras = []) {
   grab.className = 'grabber';
   const h2 = document.createElement('h2');
   h2.textContent = t.nombre;
+  const titulo = document.createElement('div');
+  titulo.className = 'titulo-hoja';
+  titulo.append(h2, botonCompartir(`Compartir ${t.nombre}`, () => paraCompartirFigura(t)));
   const alias = document.createElement('div');
   alias.className = 'alias';
   alias.append(enIdioma('EN', 'Inglés', 'en', t.alias));
@@ -1446,7 +1450,7 @@ function openSheet(t, enteras = []) {
     volver.addEventListener('click', volverFicha);
     top.append(volver);
   }
-  top.append(h2, alias);
+  top.append(titulo, alias);
   if (t.otros && t.otros.length) {
     const otros = document.createElement('div');
     otros.className = 'otros';
@@ -1551,6 +1555,8 @@ const cEls = {
   vistaGenerar: document.getElementById('c-vista-generar'),
   vistaGuardados: document.getElementById('c-vista-guardados'),
   guardar: document.getElementById('c-guardar'),
+  compartir: document.getElementById('c-compartir'),
+  pegar: document.getElementById('c-pegar'),
   cuenta: document.getElementById('c-cuenta'),
   lista: document.getElementById('c-lista'),
   hoja: document.getElementById('hoja-combo'),
@@ -2119,20 +2125,21 @@ function fechaCorta(ms) {
   if (d.getFullYear() !== new Date().getFullYear()) opciones.year = 'numeric';
   return d.toLocaleDateString('es-ES', opciones);
 }
-// «Telas · 4 figuras · 1 dic»
+// «Telas · 4 figuras · 1 dic» (sin fecha, si te lo han pasado y no lo has guardado)
 const resumenGuardado = (g, pasos) => {
   const n = figurasDe(pasos);
-  return `${APARATOS[g.aparato].nombre} · ${n} ${n === 1 ? 'figura' : 'figuras'} · ${fechaCorta(g.creado)}`;
+  return `${APARATOS[g.aparato].nombre} · ${n} ${n === 1 ? 'figura' : 'figuras'} · ${g.creado ? fechaCorta(g.creado) : 'te lo han pasado'}`;
 };
 
 // Aviso abajo («Combo borrado · Deshacer»). Se va solo, salvo mientras tiene el foco.
+// `donde`: el diálogo abierto, si lo hay, porque lo que queda debajo no se ve.
 const aviso = document.getElementById('aviso');
 let avisoTimer = null;
 const quitarAviso = () => { clearTimeout(avisoTimer); aviso.replaceChildren(); };
 // En «Generar» y en «Rutinas», el aviso va por encima de los botones de abajo.
 const colocarAviso = () => aviso.classList.toggle('sobre-cta',
   (!document.getElementById('view-combos').hidden && !cEls.vistaGenerar.hidden) || !document.getElementById('view-rutinas').hidden);
-function avisar(texto, accion) {
+function avisar(texto, accion, donde = document.body) {
   clearTimeout(avisoTimer);
   const caja = document.createElement('div');
   caja.className = 'aviso-caja';
@@ -2150,16 +2157,25 @@ function avisar(texto, accion) {
   caja.addEventListener('focusin', () => clearTimeout(avisoTimer));
   caja.addEventListener('focusout', () => { avisoTimer = setTimeout(quitarAviso, 3000); });
   colocarAviso();
+  donde.append(aviso);
   aviso.replaceChildren(caja);
   avisoTimer = setTimeout(quitarAviso, 6000);
 }
 
-function pintarGuardar() {
-  const g = guardadoDe(comboActual);
-  cEls.guardar.disabled = !comboActual.length;
-  cEls.guardar.setAttribute('aria-pressed', String(!!g));
-  cEls.guardar.replaceChildren(icono('marcador'), g ? 'Guardado' : 'Guardar');
+function pintarBotonGuardar(b, guardado) {
+  b.setAttribute('aria-pressed', String(!!guardado));
+  b.replaceChildren(icono('marcador'), guardado ? 'Guardado' : 'Guardar');
 }
+
+function pintarGuardar() {
+  cEls.guardar.disabled = cEls.compartir.disabled = !comboActual.length;
+  pintarBotonGuardar(cEls.guardar, guardadoDe(comboActual));
+}
+
+const nuevoGuardado = ({ aparato, pasos, nombre }) => ({
+  id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+  aparato, pasos, creado: Date.now(), ...(nombre && { nombre })
+});
 
 const alCambiarGuardados = () => { saveGuardados(); pintarGuardar(); pintarGuardados(); };
 
@@ -2168,12 +2184,7 @@ function alternarGuardado() {
   if (!comboActual.length) return;
   const ya = guardadoDe(comboActual);
   if (ya) return borrarGuardado(ya.id);
-  guardados.unshift({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    aparato: comboActual[0].t.aparato,
-    pasos: firma(comboActual),
-    creado: Date.now()
-  });
+  guardados.unshift(nuevoGuardado({ aparato: comboActual[0].t.aparato, pasos: firma(comboActual) }));
   alCambiarGuardados();
   avisar('Combo guardado', { texto: 'Ver guardados', fn: () => setSubvista('guardados') });
 }
@@ -2275,7 +2286,8 @@ function editarNombre(g, pasos, h2, lapiz) {
 }
 
 // Hoja de un combo guardado: la misma lista, animación y seguridad que en «Generar».
-function abrirGuardado(g) {
+// `ajeno`: te lo han pasado y aún no es tuyo, así que se guarda en vez de borrarse.
+function abrirGuardado(g, { ajeno = false } = {}) {
   const d = cEls.hoja, b = cEls.hojaBody;
   const pasos = pasosDe(g);
   d.dataset.id = g.id;
@@ -2287,18 +2299,18 @@ function abrirGuardado(g) {
   const grab = document.createElement('div');
   grab.className = 'grabber';
   const titulo = document.createElement('div');
-  titulo.className = 'titulo-combo';
+  titulo.className = 'titulo-hoja';
   const h2 = document.createElement('h2');
   h2.id = 'hoja-combo-titulo';
   h2.tabIndex = -1;
   h2.textContent = nombreDe(g, pasos);
   const lapiz = document.createElement('button');
   lapiz.type = 'button';
-  lapiz.className = 'btn-lapiz';
+  lapiz.className = 'btn-titulo';
   lapiz.append(icono('lapiz'));
   lapiz.setAttribute('aria-label', 'Cambiar nombre');
   lapiz.addEventListener('click', () => editarNombre(g, pasos, h2, lapiz));
-  titulo.append(h2, lapiz);
+  titulo.append(h2, ...(ajeno ? [] : [lapiz]), botonCompartir('Compartir este combo', () => paraCompartirCombo(g)));
   const meta = document.createElement('div');
   meta.className = 'alias';
   meta.textContent = resumenGuardado(g, pasos);
@@ -2308,17 +2320,30 @@ function abrirGuardado(g) {
 
   const actions = document.createElement('div');
   actions.className = 'sheet-actions';
-  const borrar = document.createElement('button');
-  borrar.className = 'btn';
-  borrar.type = 'button';
-  borrar.textContent = 'Borrar';
-  borrar.addEventListener('click', () => { borrarGuardado(g.id); d.close(); });
+  const accion = document.createElement('button');
+  accion.type = 'button';
+  if (ajeno) {
+    accion.className = 'btn primary';
+    const mio = () => guardados.find(x => x.pasos === g.pasos);
+    pintarBotonGuardar(accion, mio());
+    accion.addEventListener('click', () => {
+      const ya = mio();
+      if (ya) guardados = guardados.filter(x => x !== ya);
+      else guardados.unshift(nuevoGuardado(g));
+      alCambiarGuardados();
+      pintarBotonGuardar(accion, !ya);
+    });
+  } else {
+    accion.className = 'btn';
+    accion.textContent = 'Borrar';
+    accion.addEventListener('click', () => { borrarGuardado(g.id); d.close(); });
+  }
   const cerrar = document.createElement('button');
   cerrar.className = 'btn';
   cerrar.type = 'button';
   cerrar.textContent = 'Cerrar';
   cerrar.addEventListener('click', () => d.close());
-  actions.append(borrar, cerrar);
+  actions.append(accion, cerrar);
 
   b.append(top, ...nodos, bloqueSeguridad(pasos), actions);
   d.showModal();
@@ -2344,6 +2369,11 @@ function buildGuardados() {
     chip('Guardados', () => sub.vista === 'guardados', () => setSubvista('guardados'), { cls: 'segmento' })
   );
   cEls.guardar.addEventListener('click', alternarGuardado);
+  cEls.compartir.append(icono('compartir'));
+  cEls.compartir.addEventListener('click', () => compartir(cEls.compartir,
+    paraCompartirCombo({ aparato: comboActual[0].t.aparato, pasos: firma(comboActual) })));
+  cEls.pegar.hidden = !navigator.clipboard?.readText;
+  cEls.pegar.addEventListener('click', pegarEnlace);
   cEls.hoja.addEventListener('click', e => { if (e.target === cEls.hoja) cEls.hoja.close(); });
   // Al cambiar el nombre o borrar, la fila que abrió la hoja se ha vuelto a
   // pintar, así que el foco no tiene adónde volver: se lleva a la fila nueva
@@ -2357,6 +2387,112 @@ function buildGuardados() {
   });
   pintarGuardar();
   pintarGuardados();
+}
+
+/* ---------- Compartir ---------- */
+
+// Una figura o un combo se pasan con un enlace a esta misma app, sin servidor.
+// Lo que abre va detrás de la almohadilla:
+//   …/#figura=tra-nido
+//   …/#nombre=Calentar&combo=ftel-llave-cadera.ftel-sirena.vtel-llave-cadera
+// El combo es su `firma` con puntos, porque con «|» hay chats que cortan el
+// enlace. Va al final para que tampoco lo corten en un signo del nombre.
+const enlaceDe = datos => `${location.origin}${location.pathname}#${new URLSearchParams(datos)}`;
+
+const paraCompartirFigura = t => ({
+  title: t.nombre,
+  text: `${t.nombre} (${t.alias}) · ${APARATOS[t.aparato].nombre}, ${NIVELES[t.nivel].toLowerCase()}`,
+  url: enlaceDe({ figura: t.id })
+});
+
+function paraCompartirCombo({ aparato, pasos, nombre }) {
+  const figuras = nombreAuto(pasosDe({ pasos }));
+  const que = `Combo de ${nombreEnFrase(aparato)}`;
+  return {
+    title: nombre || que,
+    text: nombre ? `${nombre} · ${que}: ${figuras}` : `${que}: ${figuras}`,
+    url: enlaceDe({ ...(nombre && { nombre }), combo: pasos.replaceAll('|', '.') })
+  };
+}
+
+// El menú de compartir del móvil. Si no lo hay, se copia el enlace.
+async function compartir(boton, datos) {
+  if (navigator.share) {
+    try { return await navigator.share(datos); }
+    catch (e) { if (e.name === 'AbortError') return; }   // lo has cerrado sin compartir
+  }
+  try {
+    await navigator.clipboard.writeText(`${datos.text}\n${datos.url}`);
+    avisar('Enlace copiado', null, boton.closest('dialog') || undefined);
+  } catch (e) {
+    prompt('Copia el enlace:', datos.url);
+  }
+}
+
+function botonCompartir(etiqueta, datos) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn-titulo';
+  b.append(icono('compartir'));
+  b.setAttribute('aria-label', etiqueta);
+  b.addEventListener('click', () => compartir(b, datos()));
+  return b;
+}
+
+// Lo que abre un enlace, o el primero que haya en un texto pegado: una figura,
+// un combo o, si no se entiende o nombra algo que aquí no está, `roto`. null si
+// no hay ninguno. Lo ha podido escribir cualquiera: solo valen `id` de la app.
+function leerEnlace(texto) {
+  for (const [, trozo] of texto.matchAll(/#(\S+)/g)) {
+    const datos = new URLSearchParams(trozo);
+    if (datos.has('figura')) {
+      const id = datos.get('figura').replace(/[^a-z0-9]+$/, '');
+      return tiene(porId, id) ? { figura: porId[id] } : { roto: true };
+    }
+    if (datos.has('combo')) {
+      const pasos = datos.get('combo').replace(/[^a-z0-9]+$/, '').split('.');
+      const figuras = pasosDe({ pasos: pasos.join('|') }).map(p => p.t).filter(Boolean);
+      const vale = pasos.length <= 40 && pasos.every(p => /^[fv][a-z0-9-]+$/.test(p)) && pasos[0][0] === 'f'
+        && figuras.length && figuras.every(t => t.aparato === figuras[0].aparato);
+      if (!vale) return { roto: true };
+      const nombre = (datos.get('nombre') || '').trim().slice(0, 80);
+      return { combo: { id: 'compartido', aparato: figuras[0].aparato, pasos: pasos.join('|'), ...(nombre && { nombre }) } };
+    }
+  }
+  return null;
+}
+
+// Abre lo que te han pasado. Devuelve false si en el texto no había ningún enlace.
+function abrirEnlace(texto) {
+  const e = leerEnlace(texto);
+  if (!e) return false;
+  for (const d of [els.sheet, cEls.hoja, cEls.ajustes]) if (d.open) d.close();
+  if (e.figura) openSheet(e.figura);
+  else if (e.combo) {
+    const mio = guardados.find(g => g.pasos === e.combo.pasos);
+    abrirGuardado(mio || e.combo, { ajeno: !mio });
+  } else {
+    alCerrarHoja();
+    avisar('No encuentro lo que te han pasado. Si es nuevo, cierra la app y vuelve a abrirla.', null, els.elegir.open ? els.elegir : undefined);
+  }
+  return true;
+}
+
+// El enlace se queda en la dirección mientras lo miras, por si el navegador
+// recarga la página al volver a ella, y se quita al cerrar. Quien entra por
+// primera vez con un enlace elige aparato después.
+function alCerrarHoja() {
+  if (els.sheet.open || cEls.hoja.open) return;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (!aparatoGuardado && !els.elegir.open) abrirElegir();
+}
+
+// En el iPhone los enlaces se abren en Safari, que no comparte lo guardado con
+// la app instalada: allí se copia el enlace y se abre desde «Guardados».
+async function pegarEnlace() {
+  let texto = '';
+  try { texto = await navigator.clipboard.readText(); } catch (e) { return; }
+  if (!abrirEnlace(texto)) avisar('No hay ningún enlace copiado. Copia el que te han pasado y vuelve a tocar.');
 }
 
 /* ---------- El aparato: el título y la pantalla de elegir ---------- */
@@ -2483,6 +2619,7 @@ els.sheet.addEventListener('cancel', e => {
   e.preventDefault();
   volverFicha();
 });
+for (const d of [els.sheet, cEls.hoja]) d.addEventListener('close', alCerrarHoja);
 els.q.addEventListener('input', e => { state.q = e.target.value; render(); });
 
 if (state.aparato) combo.aparato = state.aparato;
@@ -2494,7 +2631,10 @@ pintarTitulo();
 pintarFiltros();
 pintarResumen();
 render();
-if (!aparatoGuardado) abrirElegir();
+if (!aparatoGuardado && !leerEnlace(location.hash)) abrirElegir();
+// Con todo cargado: la ficha usa también rutinas.js y ajustes.js.
+document.addEventListener('DOMContentLoaded', () => abrirEnlace(location.hash));
+window.addEventListener('hashchange', () => abrirEnlace(location.hash));
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

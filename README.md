@@ -16,6 +16,7 @@ pensada para consultar desde el móvil durante el entrenamiento.
 - Cada combo trae un reto creativo (parar con una palmada y seguir a otro ritmo o en otra dirección, enlaces libres, otra música, en bucle, a tres alturas, con otra calidad de movimiento, relevo…), y la app puede dar las palmadas.
 - Calentamientos y estiramientos guiados de 5, 10 o 15 minutos, distintos cada vez: un temporizador a pantalla completa con el monigote, voz y pitidos, para hacerlos sin mirar el móvil, y una tira con los días de la semana que has entrenado.
 - Marca las figuras que estás trabajando y guarda los combos que te gusten (se guardan en el navegador).
+- Comparte una figura o un combo con un enlace que abre justo eso en otro móvil. Un combo que te pasan se puede guardar con los tuyos.
 - En los ajustes (el engranaje de arriba) cambias el pelo del muñeco 3D: peinado, color, largo, textura, volumen y flequillo.
 - Instalable en la pantalla de inicio y utilizable sin cobertura.
 
@@ -595,7 +596,8 @@ con el mismo dibujo, lista y avisos de seguridad. Se guardan en el navegador
 (`localStorage`) y solo con los `id` de las figuras, así que lo que cambies en
 una figura se ve también en los combos guardados. Por eso **no cambies el `id`
 de una figura que ya existe**: los combos guardados (y las figuras marcadas)
-la perderían, y en su lugar saldría «Una figura que ya no está en la app».
+la perderían, y en su lugar saldría «Una figura que ya no está en la app». Lo
+mismo les pasaría a los enlaces que ya se han compartido.
 
 Debajo de cada combo generado sale un reto creativo (se quita en Ajustar,
 «Reto creativo»). Son los juegos para crear del mismo manual de la FEDEC y
@@ -604,6 +606,29 @@ una palmada y seguir con otra; con «Palmadas con la app», la app dice «¡Para
 y «¡Sigue…!» a ratos al azar (con la voz de las rutinas y unos pitidos que
 suenan aunque estén en silencio), con lo que devuelve `sigue(n)`. Esos no salen
 en los aparatos de suelo, y los que llevan `aparatos` solo salen en esos.
+
+### Compartir
+
+El botón de compartir de una ficha, de «Generar» y de un combo guardado abre el menú
+de compartir del móvil (o copia el enlace, si no lo hay) con un texto y un enlace a la
+propia app. No hay servidor: lo que abre va en el enlace, detrás de la almohadilla.
+
+- Una figura: `#figura=tra-nido`.
+- Un combo: `#nombre=Calentar&combo=ftel-llave-cadera.ftel-sirena.vtel-llave-cadera`.
+  Son los mismos pasos que se guardan en el navegador, separados por puntos. El nombre
+  solo va si lo has cambiado.
+
+**El enlace lleva la ruta secreta**: quien lo recibe entra en toda la app, no solo en lo
+que le pasas. Al cambiar la clave (ver «Publicar y cambiar el enlace») dejan de funcionar
+también los enlaces compartidos.
+
+`leerEnlace`, en `app.js`, solo acepta `id` que estén en la app, y el nombre se pinta
+siempre como texto. Si a un combo le falta alguna figura, se abre igual y lo dice en su
+sitio; si no se entiende nada, sale un aviso.
+
+En el iPhone, los enlaces se abren en Safari aunque la app esté instalada, y Safari y la
+app no comparten lo guardado. Para guardar un combo en la app instalada: copiar el enlace
+y tocar Combos → Guardados → «Abrir un enlace copiado».
 
 ### Rutinas
 
